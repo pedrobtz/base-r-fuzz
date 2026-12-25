@@ -89,7 +89,7 @@ jobs:
         shell: msys2 {0}
         working-directory: r
         run: |
-          set -ex
+          set -ex -o pipefail
           export PATH="/c/rtools-base-toolchain/bin:/c/Users/$USER/AppData/Roaming/TinyTeX/bin/windows:$PATH"
           export TAR="/usr/bin/tar"
           export TAR_OPTIONS="--force-local"
@@ -107,7 +107,14 @@ jobs:
           curl --retry 3 -fsSL "$tcltk" -o ../tcltk.zip
           unzip -q ../tcltk.zip
           cd src/gnuwin32
-          make -j4 all recommended
+          # in sequence: 'recommended' needs the MkRules that 'all' makes
+          make -j4 all 2>&1 | tee ../../build.log
+          make -j4 recommended
+          # compiler warnings in the files the patch touches: the patched
+          # build must have none
+          if grep -E -A3 '(trio|util)\.c:[0-9]+:[0-9]+: warning' ../../build.log; then
+            [ "${{ matrix.variant }}" = unpatched ]
+          fi
 
       - name: Run the targeted probes
         id: probe

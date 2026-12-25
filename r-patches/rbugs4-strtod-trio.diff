@@ -100,12 +100,10 @@
      {
 --- a/src/main/util.c
 +++ b/src/main/util.c
-@@ -2183,8 +2183,43 @@
-    That is the same as R_strtod but ignores endptr.  Also used by
-    gnuwin32/windlgs/src/ttest.c, exported and in Utils.h (and
+@@ -2185,6 +2185,41 @@
     documented in R-exts only since R 4.4.1 )
-+*/
-+
+ */
+ 
 +#if !defined(HAVE_LONG_DOUBLE) || (SIZEOF_LONG_DOUBLE <= SIZEOF_DOUBLE)
 +/* Without a long double wider than double (arm64 macOS and Windows,
 +   32-bit ARM, --disable-long-double), the scaling in R_strtod5 is often
@@ -115,7 +113,7 @@
 +   library's strtod, which is correctly rounded there.  strtod wants
 +   the decimal point of the current C locale.  Returns false if out
 +   of memory.
- */
++*/
 +# include <locale.h>
 +# define USE_C_STRTOD
 +static bool C_strtod(const char *start, const char *pdec, const char *end,
@@ -125,7 +123,7 @@
 +    size_t lp = pdec ? strlen(point) : 0,
 +	len = (end - start) + (pdec ? lp - 1 : 0);
 +    char sbuf[128], *buf = (len < sizeof(sbuf)) ? sbuf : malloc(len + 1);
- 
++
 +    if (!buf) return false;
 +    if (pdec) {
 +	size_t n1 = pdec - start;
@@ -156,7 +154,7 @@
  	    ans = 10*ans + (*p - '0');
      if (ndigits == 0) {
  	ans = NA_REAL;
-@@ -2330,6 +2366,17 @@
+@@ -2330,6 +2366,19 @@
  	expn += expsign * n;
      }
  
@@ -170,17 +168,17 @@
 +	    goto done;
 +	}
 +    }
++#else
++    (void) start; (void) pdec;
 +#endif
      /* avoid unnecessary underflow for large negative exponents */
      if (expn + ndigits < -300) {
  	for (n = 0; n < ndigits; n++) ans /= 10.0;
 --- a/tests/reg-tests-1e.R
 +++ b/tests/reg-tests-1e.R
-@@ -4976,7 +4976,27 @@
-     identical(a[["b", "c", "e"]], 2L)
- })
+@@ -4978,6 +4978,26 @@
  ## same results as before, which took 2-4 times as long for the tenth name
-+
+ 
  
 +## Decimal conversions where long double is double (arm64 macOS and
 +## Windows): R_strtod() was often 1 ulp or more out (PR#19091), and on
@@ -201,6 +199,7 @@
 +    identical(sprintf("%.20e", 0.1), "1.00000000000000005551e-01")
 +    identical(format(0.1, digits = 17), "0.10000000000000001")
 +})
++
  
  
- 
+ ## keep at end
