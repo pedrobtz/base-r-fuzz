@@ -10,7 +10,11 @@ outdir <- if (length(args) >= 1) args[[1]] else "."
 label <- if (length(args) >= 2) args[[2]] else "local"
 dir.create(outdir, showWarnings = FALSE, recursive = TRUE)
 
-hex <- function(x) sprintf("%a", x)
+## The bytes of a double, most significant first: exact everywhere, and
+## independent of sprintf("%a"), which trio also implements.
+hex <- function(x)
+  paste0("0x", paste(rev(as.character(writeBin(x, raw(), endian = "little"))),
+                     collapse = ""))
 
 ## The same 100,000 finite doubles on every platform: random bit
 ## patterns (R's RNG and readBin are platform independent).
@@ -38,6 +42,8 @@ probes <- c(
   'as.numeric("0.9999999999999999")' = hex(as.numeric("0.9999999999999999")),
   'as.numeric("1.8000000000000003")' = hex(as.numeric("1.8000000000000003")),
   'sprintf("%a", 0.1)' = sprintf("%a", 0.1),
+  '[info] sprintf("%a", .Machine$double.xmax)' =
+    sprintf("%a", .Machine$double.xmax),
   'sprintf("%5.1f|%-8.3e|%+g", pi, pi, pi)' =
     sprintf("%5.1f|%-8.3e|%+g", pi, pi, pi),
   'sprintf("%f %e", Inf, NaN)' = sprintf("%f %e", Inf, NaN),

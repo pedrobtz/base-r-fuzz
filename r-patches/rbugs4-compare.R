@@ -49,6 +49,8 @@ md_row <- function(...) paste0("| ", paste(..., sep = " | "), " |")
 out <- c("## r-bugs#4 patch on Windows: probes", "",
          md_row("Probe", paste(labels, collapse = " | ")),
          md_row(paste(rep("---", length(labels) + 1), collapse = " | ")))
+## Rows marked [info] are shown but not gated.  Parsed values are shown
+## as the bytes of the double, most significant first.
 for (r in rows) {
   vals <- vapply(labels, cell, "", r = r)
   out <- c(out, md_row(esc(r), paste(esc(vals), collapse = " | ")))
@@ -79,7 +81,7 @@ for (b in grep("-patched$", builds, value = TRUE)) {
       problems <- c(problems, sprintf("%s: %s is %s", b, s,
                                       if (is.null(v) || is.na(v)) "missing" else v))
   }
-  for (r in setdiff(rows, own)) {
+  for (r in setdiff(rows, c(own, grep("^\\[info\\]", rows, value = TRUE)))) {
     if (!identical(unname(cell(b, r)), unname(cell(ref, r))))
       problems <- c(problems, sprintf("%s: %s is %s, glibc gives %s",
                                       b, r, cell(b, r), cell(ref, r)))

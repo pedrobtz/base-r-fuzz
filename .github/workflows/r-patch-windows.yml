@@ -109,6 +109,8 @@ jobs:
           cd src/gnuwin32
           # in sequence: 'recommended' needs the MkRules that 'all' makes
           make -j4 all 2>&1 | tee ../../build.log
+          # as 'make distribution' does: grid's tests need png(type = "cairo")
+          make cairodevices 2>&1 | tee -a ../../build.log
           make -j4 recommended
           # compiler warnings in the files the patch touches: the patched
           # build must have none
