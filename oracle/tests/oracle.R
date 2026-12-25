@@ -15,6 +15,12 @@ check(identical(bits(c_strtod("1e300")), "7e37e43c8800759c"), "strtod of 1e300")
 check(identical(c_strtod("1.7976931348623157e+308"), .Machine$double.xmax), "strtod of DBL_MAX")
 check(identical(bits(c_strtod("2.2250738585072009e-308")), "000fffffffffffff"), "strtod of 2.2250738585072009e-308")
 check(is.na(c_strtod("1.5x")), "a partial parse is NA")
+# Stage 2: harnesses/lib/decimal.R takes exact decimals from snprintf(),
+# and decimal_parse needs ties and near-ties rounded correctly.
+check(identical(c_snprintf("%.60e", 0.1), "1.000000000000000055511151231257827021181583404541015625000000e-01"), "%.60e of 0.1 is exact")
+check(identical(c_strtod("1.00000000000000011102230246251565404236316680908203125"), 1), "strtod of the tie above 1 rounds to even")
+check(identical(c_strtod("1.000000000000000111022302462515654042363166809082031250000001"), 1 + 2^-52), "strtod just above the tie above 1")
+check(identical(c_strtod("0x1.000000000000081p0"), 1 + 2^-52), "strtod of hex digits past 53 bits")
 check(inherits(try(c_snprintf("%s", 1), silent = TRUE), "try-error"), "a non-float format is refused")
 
 cat("oracle self-test passed:", R.version.string, R.version$platform, "\n")
