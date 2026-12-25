@@ -3,10 +3,13 @@
 # strings, many leading or trailing zeros, exponents near the ends of the
 # range, cases halfway between two doubles, and hexadecimal constants.
 #
-# Oracle: the C runtime's strtod(), which is correctly rounded on glibc,
-# macOS and the UCRT. When R and strtod() disagree, exact decimal
-# arithmetic (harnesses/lib/decimal.R) decides which is right, so a wrong
-# oracle shows up as its own fingerprint instead of as an R bug.
+# Oracle: the C runtime's strtod(), checked by exact decimal arithmetic
+# (harnesses/lib/decimal.R) whenever R disagrees with it. glibc's and
+# macOS's are correctly rounded. The UCRT's is not past about 768
+# significant digits (it drops the rest, so a string just above a tie
+# rounds as the tie), and there the exact arithmetic picks the correctly
+# rounded neighbour instead. Only when none of strtod()'s neighbours is
+# right is the oracle reported, as "strtod: oracle".
 #
 # Only strings in the syntax both sides document are tested: C99's
 # strtod() and ?NumericConstants agree on decimals and on "0x" hex with an
@@ -50,9 +53,15 @@ significant_digits <- function(s) {
 
 # Input classes: hex or decimal, then where the value lands, then, for
 # ordinary decimals, how many digits R accumulates (15 are exact in a
-# double, 19 in x87's long double).
+# double, 19 in x87's long double). A decimal of 309 digits or more is
+# its own class whatever its value: R_strtod accumulates every digit, and
+# 309 of them overflow a double.
 input_class <- function(s, value) {
   hex <- grepl("^[+-]?0[xX]", s)
+  n <- significant_digits(s)
+  if (!hex && n >= 309L) {
+    return("309+ digits")
+  }
   a <- abs(value)
   range <- if (a == 0 && significant_digits(s) == 0L) {
     "zero"
@@ -69,8 +78,7 @@ input_class <- function(s, value) {
   if (range != "ordinary") {
     return(range)
   }
-  n <- significant_digits(s)
-  band <- if (n <= 15L) "1..15" else if (n <= 19L) "16..19" else "20+"
+  band <- if (n <= 15L) "1..15" else if (n <= 19L) "16..19" else "20..308"
   paste("ordinary", band, "digits")
 }
 
@@ -110,9 +118,28 @@ test_one_input <- function(data) {
     return(invisible())
   }
   # Who is right? Only asked on a disagreement: it costs about a
-  # millisecond.
+  # millisecond. A wrong strtod() is replaced by its correctly rounded
+  # neighbour, and R checked against that.
   exact <- dec_parse(sub("^[+-]", "", s))
-  oracle_ok <- if (is.null(exact)) TRUE else dec_rounds_to(exact, abs(reference))
+  oracle_ok <- TRUE
+  if (!is.null(exact) && !dec_rounds_to(exact, abs(reference))) {
+    # Two doubles either side, staying within [0, Inf].
+    candidates <- abs(reference)
+    for (i in 1:2) {
+      low <- candidates[[1L]]
+      high <- candidates[[length(candidates)]]
+      candidates <- c(if (low > 0) next_down(low), candidates, if (is.finite(high)) next_up(high))
+    }
+    right <- Filter(function(y) dec_rounds_to(exact, y), candidates)
+    oracle_ok <- length(right) == 1L
+    if (oracle_ok) {
+      reference <- (if (startsWith(s, "-")) -1 else 1) * right[[1L]]
+      wrong <- vapply(ours, function(v) is.na(v) || !same_double(v, reference), NA)
+      if (!any(wrong)) {
+        return(invisible())
+      }
+    }
+  }
   class <- input_class(s, reference)
   # as.numeric() and the parser share R_strtod: when both are wrong the
   # same way that is one line, and a difference between them is two.

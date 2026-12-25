@@ -26,7 +26,8 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest, windows-11-arm]
         r: [release, devel]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    # The nightly spends 600 s on each harness, and every stage adds some.
+    timeout-minutes: 120
     defaults:
       run:
         shell: bash

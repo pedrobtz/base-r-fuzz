@@ -41,3 +41,162 @@ double_roundtrip: format digits=17: parse: ordinary 1e0..1e15	windows-aarch64	pe
 double_roundtrip: format digits=17: parse: ordinary 1e16..1e22	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
 double_roundtrip: format digits=17: parse: ordinary 1e23..1e307	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
 double_roundtrip: format digits=17: parse: near DBL_MAX	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+decimal_parse: as.numeric and parse: 1 ulp: subnormal	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates and scales in long double, which is double here
+decimal_parse: as.numeric and parse: 1 ulp: near DBL_MAX	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates and scales in long double, which is double here
+decimal_parse: as.numeric and parse: 1 ulp: ordinary 1..15 digits	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates and scales in long double, which is double here
+decimal_parse: as.numeric and parse: 1 ulp: ordinary 16..19 digits	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates and scales in long double, which is double here
+decimal_parse: as.numeric and parse: 1 ulp: ordinary 20..308 digits	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates and scales in long double, which is double here
+decimal_parse: as.numeric and parse: 1 ulp: 309+ digits	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates and scales in long double, which is double here
+decimal_parse: as.numeric and parse: more than 1 ulp: subnormal	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates and scales in long double, which is double here
+decimal_parse: as.numeric and parse: more than 1 ulp: near DBL_MAX	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates and scales in long double, which is double here
+decimal_parse: as.numeric and parse: more than 1 ulp: ordinary 1..15 digits	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates and scales in long double, which is double here
+decimal_parse: as.numeric and parse: more than 1 ulp: ordinary 16..19 digits	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates and scales in long double, which is double here
+decimal_parse: as.numeric and parse: more than 1 ulp: ordinary 20..308 digits	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates and scales in long double, which is double here
+decimal_parse: as.numeric and parse: more than 1 ulp: 309+ digits	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates and scales in long double, which is double here
+decimal_parse: as.numeric and parse: 1 ulp: hex subnormal	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates hex digits in long double, which is double here (not in the draft fix)
+decimal_parse: as.numeric and parse: 1 ulp: hex ordinary	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates hex digits in long double, which is double here (not in the draft fix)
+decimal_parse: as.numeric and parse: 1 ulp: hex near DBL_MAX	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates hex digits in long double, which is double here (not in the draft fix)
+decimal_parse: as.numeric and parse: 1 ulp: subnormal	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates and scales in long double, which is double here
+decimal_parse: as.numeric and parse: 1 ulp: near DBL_MAX	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates and scales in long double, which is double here
+decimal_parse: as.numeric and parse: 1 ulp: ordinary 1..15 digits	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates and scales in long double, which is double here
+decimal_parse: as.numeric and parse: 1 ulp: ordinary 16..19 digits	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates and scales in long double, which is double here
+decimal_parse: as.numeric and parse: 1 ulp: ordinary 20..308 digits	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates and scales in long double, which is double here
+decimal_parse: as.numeric and parse: 1 ulp: 309+ digits	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates and scales in long double, which is double here
+decimal_parse: as.numeric and parse: more than 1 ulp: subnormal	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates and scales in long double, which is double here
+decimal_parse: as.numeric and parse: more than 1 ulp: near DBL_MAX	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates and scales in long double, which is double here
+decimal_parse: as.numeric and parse: more than 1 ulp: ordinary 1..15 digits	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates and scales in long double, which is double here
+decimal_parse: as.numeric and parse: more than 1 ulp: ordinary 16..19 digits	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates and scales in long double, which is double here
+decimal_parse: as.numeric and parse: more than 1 ulp: ordinary 20..308 digits	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates and scales in long double, which is double here
+decimal_parse: as.numeric and parse: more than 1 ulp: 309+ digits	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates and scales in long double, which is double here
+decimal_parse: as.numeric and parse: 1 ulp: hex subnormal	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates hex digits in long double, which is double here (not in the draft fix)
+decimal_parse: as.numeric and parse: 1 ulp: hex ordinary	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates hex digits in long double, which is double here (not in the draft fix)
+decimal_parse: as.numeric and parse: 1 ulp: hex near DBL_MAX	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates hex digits in long double, which is double here (not in the draft fix)
+double_format: deparse digits17: parse: subnormal	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+double_format: deparse digits17: parse: ordinary 1e-308..1e-23	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+double_format: deparse digits17: parse: ordinary 1e-22..1e-1	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+double_format: deparse digits17: parse: ordinary 1e0..1e15	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+double_format: deparse digits17: parse: ordinary 1e16..1e22	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+double_format: deparse digits17: parse: ordinary 1e23..1e307	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+double_format: deparse digits17: parse: near DBL_MAX	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+double_format: deparse digits17: parse: subnormal	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+double_format: deparse digits17: parse: ordinary 1e-308..1e-23	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+double_format: deparse digits17: parse: ordinary 1e-22..1e-1	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+double_format: deparse digits17: parse: ordinary 1e0..1e15	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+double_format: deparse digits17: parse: ordinary 1e16..1e22	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+double_format: deparse digits17: parse: ordinary 1e23..1e307	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+double_format: deparse digits17: parse: near DBL_MAX	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+double_format: sprintf %.17g: digits: subnormal	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: sprintf %.17g: digits: ordinary 1e-308..1e-23	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: sprintf %.17g: digits: ordinary 1e-22..1e-1	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: sprintf %.17g: digits: ordinary 1e0..1e15	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: sprintf %.17g: digits: ordinary 1e16..1e22	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: sprintf %.17g: digits: ordinary 1e23..1e307	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: sprintf %.17g: digits: near DBL_MAX	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: sprintf %e: digits: subnormal	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: sprintf %e: digits: ordinary 1e-308..1e-23	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: sprintf %e: digits: ordinary 1e-22..1e-1	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: sprintf %e: digits: ordinary 1e0..1e15	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: sprintf %e: digits: ordinary 1e16..1e22	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: sprintf %e: digits: ordinary 1e23..1e307	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: sprintf %e: digits: near DBL_MAX	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: sprintf %f: digits: ordinary 1e-308..1e-23	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: sprintf %f: digits: ordinary 1e-22..1e-1	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: sprintf %f: digits: ordinary 1e0..1e15	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: sprintf %f: digits: ordinary 1e16..1e22	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: sprintf %f: digits: ordinary 1e23..1e307	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: sprintf %f: digits: near DBL_MAX	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: sprintf %g: digits: subnormal	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: sprintf %g: digits: ordinary 1e-308..1e-23	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: sprintf %g: digits: ordinary 1e-22..1e-1	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: sprintf %g: digits: ordinary 1e0..1e15	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: sprintf %g: digits: ordinary 1e16..1e22	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: sprintf %g: digits: ordinary 1e23..1e307	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: sprintf %g: digits: near DBL_MAX	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: format digits=17: digits: subnormal	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: format digits=17: digits: ordinary 1e-308..1e-23	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: format digits=17: digits: ordinary 1e-22..1e-1	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: format digits=17: digits: ordinary 1e0..1e15	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: format digits=17: digits: ordinary 1e16..1e22	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: format digits=17: digits: ordinary 1e23..1e307	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: format digits=17: digits: near DBL_MAX	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: formatC %e: digits: subnormal	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: formatC %e: digits: ordinary 1e-308..1e-23	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: formatC %e: digits: ordinary 1e-22..1e-1	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: formatC %e: digits: ordinary 1e0..1e15	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: formatC %e: digits: ordinary 1e16..1e22	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: formatC %e: digits: ordinary 1e23..1e307	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: formatC %e: digits: near DBL_MAX	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: formatC %f: digits: ordinary 1e-308..1e-23	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: formatC %f: digits: ordinary 1e-22..1e-1	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: formatC %f: digits: ordinary 1e0..1e15	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: formatC %f: digits: ordinary 1e16..1e22	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: formatC %f: digits: ordinary 1e23..1e307	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: formatC %f: digits: near DBL_MAX	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: formatC %g: digits: subnormal	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: formatC %g: digits: ordinary 1e-308..1e-23	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: formatC %g: digits: ordinary 1e-22..1e-1	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: formatC %g: digits: ordinary 1e0..1e15	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: formatC %g: digits: ordinary 1e16..1e22	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: formatC %g: digits: ordinary 1e23..1e307	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: formatC %g: digits: near DBL_MAX	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: deparse digits17: format: subnormal	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: deparse digits17: format: ordinary 1e-308..1e-23	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: deparse digits17: format: ordinary 1e-22..1e-1	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: deparse digits17: format: ordinary 1e0..1e15	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: deparse digits17: format: ordinary 1e16..1e22	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: deparse digits17: format: ordinary 1e23..1e307	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: deparse digits17: format: near DBL_MAX	windows-aarch64	pedrobtz/r-bugs#4	trio formats in long double, which is double here
+double_format: sprintf %.17g: digits: subnormal	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: sprintf %.17g: digits: ordinary 1e-308..1e-23	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: sprintf %.17g: digits: ordinary 1e-22..1e-1	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: sprintf %.17g: digits: ordinary 1e0..1e15	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: sprintf %.17g: digits: ordinary 1e16..1e22	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: sprintf %.17g: digits: ordinary 1e23..1e307	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: sprintf %.17g: digits: near DBL_MAX	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: sprintf %e: digits: subnormal	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: sprintf %e: digits: ordinary 1e-308..1e-23	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: sprintf %e: digits: ordinary 1e-22..1e-1	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: sprintf %e: digits: ordinary 1e0..1e15	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: sprintf %e: digits: ordinary 1e16..1e22	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: sprintf %e: digits: ordinary 1e23..1e307	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: sprintf %e: digits: near DBL_MAX	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: sprintf %f: digits: ordinary 1e-308..1e-23	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: sprintf %f: digits: ordinary 1e-22..1e-1	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: sprintf %f: digits: ordinary 1e0..1e15	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: sprintf %f: digits: ordinary 1e16..1e22	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: sprintf %f: digits: ordinary 1e23..1e307	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: sprintf %f: digits: near DBL_MAX	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: sprintf %g: digits: subnormal	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: sprintf %g: digits: ordinary 1e-308..1e-23	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: sprintf %g: digits: ordinary 1e-22..1e-1	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: sprintf %g: digits: ordinary 1e0..1e15	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: sprintf %g: digits: ordinary 1e16..1e22	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: sprintf %g: digits: ordinary 1e23..1e307	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: sprintf %g: digits: near DBL_MAX	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: format digits=17: digits: subnormal	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: format digits=17: digits: ordinary 1e-308..1e-23	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: format digits=17: digits: ordinary 1e-22..1e-1	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: format digits=17: digits: ordinary 1e0..1e15	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: format digits=17: digits: ordinary 1e16..1e22	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: format digits=17: digits: ordinary 1e23..1e307	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: format digits=17: digits: near DBL_MAX	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: formatC %e: digits: subnormal	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: formatC %e: digits: ordinary 1e-308..1e-23	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: formatC %e: digits: ordinary 1e-22..1e-1	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: formatC %e: digits: ordinary 1e0..1e15	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: formatC %e: digits: ordinary 1e16..1e22	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: formatC %e: digits: ordinary 1e23..1e307	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: formatC %e: digits: near DBL_MAX	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: formatC %f: digits: ordinary 1e-308..1e-23	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: formatC %f: digits: ordinary 1e-22..1e-1	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: formatC %f: digits: ordinary 1e0..1e15	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: formatC %f: digits: ordinary 1e16..1e22	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: formatC %f: digits: ordinary 1e23..1e307	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: formatC %f: digits: near DBL_MAX	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: formatC %g: digits: subnormal	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: formatC %g: digits: ordinary 1e-308..1e-23	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: formatC %g: digits: ordinary 1e-22..1e-1	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: formatC %g: digits: ordinary 1e0..1e15	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: formatC %g: digits: ordinary 1e16..1e22	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: formatC %g: digits: ordinary 1e23..1e307	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+double_format: formatC %g: digits: near DBL_MAX	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
