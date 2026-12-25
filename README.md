@@ -24,7 +24,8 @@ pedrobtz/r-bugs. [PLAN.md](PLAN.md) has the design and the stages.
 ## Running a harness locally
 
 ```sh
-Rscript -e 'install.packages("zufuzz", repos = c("https://pedrobtz.r-universe.dev", "https://cloud.r-project.org"))'
+Rscript -e 'install.packages("zufuzz", repos = c(
+  "https://pedrobtz.r-universe.dev", "https://cloud.r-project.org"))'
 R CMD INSTALL oracle
 Rscript oracle/tests/oracle.R
 Rscript scripts/run.R double_roundtrip 60
@@ -66,12 +67,14 @@ fingerprinted by its class and the first line of its message.
 
 ## findings/known.tsv
 
-One row per known fingerprint and platform, tab-separated:
+One row per known fingerprint and platform, tab-separated. The platforms
+are `linux-x86_64`, `macos-aarch64`, `windows-x86_64` and
+`windows-aarch64`, from `Sys.info()` and `R.version$arch`.
 
 | column | meaning |
 | --- | --- |
 | `fingerprint` | the full fingerprint, harness name included |
-| `platform` | `<os>-<arch>` as R reports it: `linux-x86_64`, `macos-aarch64`, `windows-x86_64`, `windows-aarch64`, or `*` for all |
+| `platform` | `<os>-<arch>`, such as `windows-aarch64`, or `*` for all |
 | `issue` | the r-bugs issue, such as `pedrobtz/r-bugs#4` |
 | `note` | what the bug is, in a few words |
 

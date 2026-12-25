@@ -27,6 +27,9 @@ jobs:
         r: [release, devel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
     env:
       # Pull requests get a short run; the nightly spends ten minutes per harness.
       BUDGET: ${{ github.event_name == 'schedule' && '600' || inputs.budget || '60' }}
@@ -51,7 +54,6 @@ jobs:
         run: Rscript oracle/tests/oracle.R
 
       - name: Run every harness
-        shell: bash
         run: |
           status=0
           for path in harnesses/*.R; do
