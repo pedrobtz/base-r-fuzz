@@ -114,7 +114,8 @@ is_documented <- function(check, cls) {
 
 # iconv(sub = "Unicode"/"c99") never returns on bytes it cannot name in
 # R <= 4.6.x (PR#19207, fixed in R-devel r90659). Calling it would hang
-# the run, so a child R tries it once, with a time limit, and the result
+# the run, since zufuzz has no per-input timeout in run-once mode
+# (zufuzz#205), so a child R tries it once, with a time limit, and the result
 # is cached per R build. Where it hangs, the inputs that could reach that
 # path are not run and get one fingerprint saying so: ill-formed input,
 # and U+FFFE and U+FFFF, which R's utf8toucs() rejects.

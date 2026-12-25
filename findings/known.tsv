@@ -236,3 +236,72 @@ decimal_parse: as.numeric and parse: 1 ulp: 309+ digits	windows-x86_64	pedrobtz/
 decimal_parse: as.numeric and parse: 1 ulp: hex subnormal	windows-x86_64	pedrobtz/r-bugs#7	R_strtod rounds twice through the 80-bit long double, and 10^k is inexact past 10^27
 decimal_parse: as.numeric and parse: 1 ulp: hex ordinary	windows-x86_64	pedrobtz/r-bugs#7	R_strtod rounds twice through the 80-bit long double, and 10^k is inexact past 10^27
 decimal_parse: as.numeric and parse: 1 ulp: hex near DBL_MAX	windows-x86_64	pedrobtz/r-bugs#7	R_strtod rounds twice through the 80-bit long double, and 10^k is inexact past 10^27
+utf8_iconv: iconv UTF-8>UTF-8 [raw input]: input returned unchanged, should fail: stray continuation byte	*	pedrobtz/r-bugs#8	a failed raw element is returned unchanged, not NULL
+utf8_iconv: iconv UTF-8>UTF-8 [raw input]: input returned unchanged, should fail: truncated sequence	*	pedrobtz/r-bugs#8	a failed raw element is returned unchanged, not NULL
+utf8_iconv: iconv UTF-8>UTF-8 [raw input]: input returned unchanged, should fail: overlong	*	pedrobtz/r-bugs#8	a failed raw element is returned unchanged, not NULL
+utf8_iconv: iconv UTF-8>UTF-8 [raw input]: input returned unchanged, should fail: surrogate	*	pedrobtz/r-bugs#8	a failed raw element is returned unchanged, not NULL
+utf8_iconv: iconv UTF-8>UTF-8 [raw input]: input returned unchanged, should fail: > U+10FFFF	*	pedrobtz/r-bugs#8	a failed raw element is returned unchanged, not NULL
+utf8_iconv: iconv UTF-8>latin1 [raw input]: input returned unchanged, should fail: valid 2-byte	*	pedrobtz/r-bugs#8	a failed raw element is returned unchanged, not NULL
+utf8_iconv: iconv UTF-8>latin1 [raw input]: input returned unchanged, should fail: valid 3-byte	*	pedrobtz/r-bugs#8	a failed raw element is returned unchanged, not NULL
+utf8_iconv: iconv UTF-8>latin1 [raw input]: input returned unchanged, should fail: valid 4-byte	*	pedrobtz/r-bugs#8	a failed raw element is returned unchanged, not NULL
+utf8_iconv: iconv UTF-8>latin1 [raw input]: input returned unchanged, should fail: BOM	*	pedrobtz/r-bugs#8	a failed raw element is returned unchanged, not NULL
+utf8_iconv: iconv UTF-8>latin1 [raw input]: input returned unchanged, should fail: noncharacter	*	pedrobtz/r-bugs#8	a failed raw element is returned unchanged, not NULL
+utf8_iconv: iconv UTF-8>latin1 [raw input]: input returned unchanged, should fail: embedded NUL	*	pedrobtz/r-bugs#8	a failed raw element is returned unchanged, not NULL
+utf8_iconv: iconv UTF-8>latin1 [raw input]: input returned unchanged, should fail: stray continuation byte	*	pedrobtz/r-bugs#8	a failed raw element is returned unchanged, not NULL
+utf8_iconv: iconv UTF-8>latin1 [raw input]: input returned unchanged, should fail: truncated sequence	*	pedrobtz/r-bugs#8	a failed raw element is returned unchanged, not NULL
+utf8_iconv: iconv UTF-8>latin1 [raw input]: input returned unchanged, should fail: overlong	*	pedrobtz/r-bugs#8	a failed raw element is returned unchanged, not NULL
+utf8_iconv: iconv UTF-8>latin1 [raw input]: input returned unchanged, should fail: surrogate	*	pedrobtz/r-bugs#8	a failed raw element is returned unchanged, not NULL
+utf8_iconv: iconv UTF-8>latin1 [raw input]: input returned unchanged, should fail: > U+10FFFF	*	pedrobtz/r-bugs#8	a failed raw element is returned unchanged, not NULL
+utf8_iconv: iconv UTF-8>UTF-16LE sub=?: wrong bytes: stray continuation byte	*	pedrobtz/r-bugs#9	sub is written as ASCII bytes into UTF-16/32 output
+utf8_iconv: iconv UTF-8>UTF-16LE sub=?: wrong bytes: truncated sequence	*	pedrobtz/r-bugs#9	sub is written as ASCII bytes into UTF-16/32 output
+utf8_iconv: iconv UTF-8>UTF-16LE sub=?: wrong bytes: overlong	*	pedrobtz/r-bugs#9	sub is written as ASCII bytes into UTF-16/32 output
+utf8_iconv: iconv UTF-8>UTF-16LE sub=?: wrong bytes: surrogate	*	pedrobtz/r-bugs#9	sub is written as ASCII bytes into UTF-16/32 output
+utf8_iconv: iconv UTF-8>UTF-16LE sub=?: wrong bytes: > U+10FFFF	*	pedrobtz/r-bugs#9	sub is written as ASCII bytes into UTF-16/32 output
+utf8_iconv: iconv UTF-8>UTF-16LE sub=Unicode: wrong bytes: stray continuation byte	*	pedrobtz/r-bugs#9	sub is written as ASCII bytes into UTF-16/32 output
+utf8_iconv: iconv UTF-8>UTF-16LE sub=Unicode: wrong bytes: truncated sequence	*	pedrobtz/r-bugs#9	sub is written as ASCII bytes into UTF-16/32 output
+utf8_iconv: iconv UTF-8>UTF-16LE sub=Unicode: wrong bytes: overlong	*	pedrobtz/r-bugs#9	sub is written as ASCII bytes into UTF-16/32 output
+utf8_iconv: iconv UTF-8>UTF-16LE sub=Unicode: wrong bytes: surrogate	*	pedrobtz/r-bugs#9	sub is written as ASCII bytes into UTF-16/32 output
+utf8_iconv: iconv UTF-8>UTF-16LE sub=Unicode: wrong bytes: > U+10FFFF	*	pedrobtz/r-bugs#9	sub is written as ASCII bytes into UTF-16/32 output
+utf8_iconv: iconv UTF-8>UTF-32LE sub=?: wrong bytes: stray continuation byte	*	pedrobtz/r-bugs#9	sub is written as ASCII bytes into UTF-16/32 output
+utf8_iconv: iconv UTF-8>UTF-32LE sub=?: wrong bytes: truncated sequence	*	pedrobtz/r-bugs#9	sub is written as ASCII bytes into UTF-16/32 output
+utf8_iconv: iconv UTF-8>UTF-32LE sub=?: wrong bytes: overlong	*	pedrobtz/r-bugs#9	sub is written as ASCII bytes into UTF-16/32 output
+utf8_iconv: iconv UTF-8>UTF-32LE sub=?: wrong bytes: surrogate	*	pedrobtz/r-bugs#9	sub is written as ASCII bytes into UTF-16/32 output
+utf8_iconv: iconv UTF-8>UTF-32LE sub=?: wrong bytes: > U+10FFFF	*	pedrobtz/r-bugs#9	sub is written as ASCII bytes into UTF-16/32 output
+utf8_iconv: iconv UTF-8>UTF-32LE sub=Unicode: wrong bytes: stray continuation byte	*	pedrobtz/r-bugs#9	sub is written as ASCII bytes into UTF-16/32 output
+utf8_iconv: iconv UTF-8>UTF-32LE sub=Unicode: wrong bytes: truncated sequence	*	pedrobtz/r-bugs#9	sub is written as ASCII bytes into UTF-16/32 output
+utf8_iconv: iconv UTF-8>UTF-32LE sub=Unicode: wrong bytes: overlong	*	pedrobtz/r-bugs#9	sub is written as ASCII bytes into UTF-16/32 output
+utf8_iconv: iconv UTF-8>UTF-32LE sub=Unicode: wrong bytes: surrogate	*	pedrobtz/r-bugs#9	sub is written as ASCII bytes into UTF-16/32 output
+utf8_iconv: iconv UTF-8>UTF-32LE sub=Unicode: wrong bytes: > U+10FFFF	*	pedrobtz/r-bugs#9	sub is written as ASCII bytes into UTF-16/32 output
+utf8_iconv: iconv UTF-8>latin1 sub=Unicode: wrong bytes: BOM	*	pedrobtz/r-bugs#10	utf8toucs() rejects U+FFFE and U+FFFF (R-devel)
+utf8_iconv: iconv UTF-8>latin1 sub=Unicode: wrong bytes: noncharacter	*	pedrobtz/r-bugs#10	utf8toucs() rejects U+FFFE and U+FFFF (R-devel)
+utf8_iconv: iconv UTF-8>latin1 sub=Unicode: wrong bytes: stray continuation byte	*	pedrobtz/r-bugs#10	utf8toucs() rejects U+FFFE and U+FFFF (R-devel)
+utf8_iconv: iconv UTF-8>latin1 sub=Unicode: wrong bytes: truncated sequence	*	pedrobtz/r-bugs#10	utf8toucs() rejects U+FFFE and U+FFFF (R-devel)
+utf8_iconv: iconv UTF-8>latin1 sub=Unicode: wrong bytes: overlong	*	pedrobtz/r-bugs#10	utf8toucs() rejects U+FFFE and U+FFFF (R-devel)
+utf8_iconv: iconv UTF-8>latin1 sub=Unicode: wrong bytes: surrogate	*	pedrobtz/r-bugs#10	utf8toucs() rejects U+FFFE and U+FFFF (R-devel)
+utf8_iconv: iconv UTF-8>latin1 sub=c99: wrong bytes: BOM	*	pedrobtz/r-bugs#10	utf8toucs() rejects U+FFFE and U+FFFF (R-devel)
+utf8_iconv: iconv UTF-8>latin1 sub=c99: wrong bytes: noncharacter	*	pedrobtz/r-bugs#10	utf8toucs() rejects U+FFFE and U+FFFF (R-devel)
+utf8_iconv: iconv UTF-8>latin1 sub=c99: wrong bytes: stray continuation byte	*	pedrobtz/r-bugs#10	utf8toucs() rejects U+FFFE and U+FFFF (R-devel)
+utf8_iconv: iconv UTF-8>latin1 sub=c99: wrong bytes: truncated sequence	*	pedrobtz/r-bugs#10	utf8toucs() rejects U+FFFE and U+FFFF (R-devel)
+utf8_iconv: iconv UTF-8>latin1 sub=c99: wrong bytes: overlong	*	pedrobtz/r-bugs#10	utf8toucs() rejects U+FFFE and U+FFFF (R-devel)
+utf8_iconv: iconv UTF-8>latin1 sub=c99: wrong bytes: surrogate	*	pedrobtz/r-bugs#10	utf8toucs() rejects U+FFFE and U+FFFF (R-devel)
+utf8_iconv: iconv UTF-8>latin1 sub=Unicode: wrong bytes: > U+10FFFF	*	pedrobtz/r-bugs#11	ill-formed bytes past U+10FFFF named as code points (R-devel)
+utf8_iconv: iconv UTF-8>latin1 sub=c99: wrong bytes: > U+10FFFF	*	pedrobtz/r-bugs#11	ill-formed bytes past U+10FFFF named as code points (R-devel)
+utf8_iconv: iconv UTF-8>UTF-8 sub=Unicode: wrong bytes: > U+10FFFF	windows-x86_64	pedrobtz/r-bugs#11	ill-formed bytes past U+10FFFF named as code points (R-devel)
+utf8_iconv: iconv UTF-8>UTF-8 sub=c99: wrong bytes: > U+10FFFF	windows-x86_64	pedrobtz/r-bugs#11	ill-formed bytes past U+10FFFF named as code points (R-devel)
+utf8_iconv: iconv UTF-8>UTF-8 sub=Unicode: wrong bytes: > U+10FFFF	windows-aarch64	pedrobtz/r-bugs#11	ill-formed bytes past U+10FFFF named as code points (R-devel)
+utf8_iconv: iconv UTF-8>UTF-8 sub=c99: wrong bytes: > U+10FFFF	windows-aarch64	pedrobtz/r-bugs#11	ill-formed bytes past U+10FFFF named as code points (R-devel)
+utf8_decode: nchar chars allowNA: wrong count: valid 4-byte	windows-x86_64	pedrobtz/r-bugs#12	nchar() counts UTF-16 units of unmarked strings
+utf8_decode: nchar chars allowNA: wrong count: BOM	windows-x86_64	pedrobtz/r-bugs#12	nchar() counts UTF-16 units of unmarked strings
+utf8_decode: nchar chars allowNA: wrong count: noncharacter	windows-x86_64	pedrobtz/r-bugs#12	nchar() counts UTF-16 units of unmarked strings
+utf8_decode: nchar chars: wrong count: valid 4-byte	windows-x86_64	pedrobtz/r-bugs#12	nchar() counts UTF-16 units of unmarked strings
+utf8_decode: nchar chars: wrong count: BOM	windows-x86_64	pedrobtz/r-bugs#12	nchar() counts UTF-16 units of unmarked strings
+utf8_decode: nchar chars: wrong count: noncharacter	windows-x86_64	pedrobtz/r-bugs#12	nchar() counts UTF-16 units of unmarked strings
+utf8_decode: nchar chars allowNA: wrong count: valid 4-byte	windows-aarch64	pedrobtz/r-bugs#12	nchar() counts UTF-16 units of unmarked strings
+utf8_decode: nchar chars allowNA: wrong count: BOM	windows-aarch64	pedrobtz/r-bugs#12	nchar() counts UTF-16 units of unmarked strings
+utf8_decode: nchar chars allowNA: wrong count: noncharacter	windows-aarch64	pedrobtz/r-bugs#12	nchar() counts UTF-16 units of unmarked strings
+utf8_decode: nchar chars: wrong count: valid 4-byte	windows-aarch64	pedrobtz/r-bugs#12	nchar() counts UTF-16 units of unmarked strings
+utf8_decode: nchar chars: wrong count: BOM	windows-aarch64	pedrobtz/r-bugs#12	nchar() counts UTF-16 units of unmarked strings
+utf8_decode: nchar chars: wrong count: noncharacter	windows-aarch64	pedrobtz/r-bugs#12	nchar() counts UTF-16 units of unmarked strings
+utf8_decode: nchar chars allowNA: invalid not NA: > U+10FFFF	linux-x86_64	pedrobtz/r-bugs#13	glibc mbstowcs() accepts UTF-8 past U+10FFFF
+utf8_decode: nchar chars: invalid no error: > U+10FFFF	linux-x86_64	pedrobtz/r-bugs#13	glibc mbstowcs() accepts UTF-8 past U+10FFFF
+utf8_iconv: iconv sub=Unicode/c99: not run: never returns in this R (PR#19207)	*	R PR#19207	iconv(sub = "Unicode") loops in R <= 4.6.2; fixed in R-devel r90659
