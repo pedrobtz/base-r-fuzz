@@ -12,8 +12,9 @@
 # cancel and the round trip happens to hold.
 #
 # Every check runs on every input. The error has one line per failing
-# check and side, "<check>: <side>: <input class>", and never the value, so that
-# each line is a stable fingerprint. The value is in the artifact's bytes.
+# check and side, "<check>: <side>: <input class>", and never the value,
+# so that each line is a stable fingerprint. The value is in the
+# artifact's bytes.
 library(zufuzz)
 library(oracle)
 
