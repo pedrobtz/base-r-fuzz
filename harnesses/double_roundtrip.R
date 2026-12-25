@@ -7,11 +7,12 @@
 # the oracle package) tells which side broke:
 #   - format: R's text does not denote x, because strtod(text) != x;
 #   - parse:  R reads its own text differently from strtod(text).
-# Both sides can break at once. Either one is a finding, even when the two
-# errors cancel and the round trip happens to hold.
+# Both sides can break at once, and then each gets its own line, since
+# they are separate bugs. Either one is a finding, even when the two errors
+# cancel and the round trip happens to hold.
 #
 # Every check runs on every input. The error has one line per failing
-# check, "<check>: <side>: <input class>", and never the value, so that
+# check and side, "<check>: <side>: <input class>", and never the value, so that
 # each line is a stable fingerprint. The value is in the artifact's bytes.
 library(zufuzz)
 library(oracle)
@@ -55,9 +56,9 @@ check_text <- function(name, text, x) {
   ours <- suppressWarnings(as.numeric(text))
   side <- c(
     if (is.na(reference) || !same_double(reference, x)) "format",
-    if (is.na(ours) || is.na(reference) || !same_double(ours, reference)) "parse"
+    if (!is.na(reference) && (is.na(ours) || !same_double(ours, reference))) "parse"
   )
-  if (length(side)) paste(name, paste(side, collapse = "+"), sep = ": ")
+  if (length(side)) paste(name, side, sep = ": ")
 }
 
 test_one_input <- function(data) {
