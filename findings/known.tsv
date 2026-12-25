@@ -200,3 +200,39 @@ double_format: formatC %g: digits: ordinary 1e0..1e15	windows-x86_64	pedrobtz/r-
 double_format: formatC %g: digits: ordinary 1e16..1e22	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
 double_format: formatC %g: digits: ordinary 1e23..1e307	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
 double_format: formatC %g: digits: near DBL_MAX	windows-x86_64	pedrobtz/r-bugs#4	trio loses digits in its long double scaling and digit loops
+decimal_parse: as.numeric and parse: more than 1 ulp: hex subnormal	linux-x86_64	pedrobtz/r-bugs#5	R 4.6 hex branch squares a double 2^n that overflows at 2^1024; fixed in R-devel r90993
+decimal_parse: as.numeric and parse: more than 1 ulp: hex ordinary	linux-x86_64	pedrobtz/r-bugs#5	R 4.6 hex branch squares a double 2^n that overflows at 2^1024; fixed in R-devel r90993
+double_format: deparse hexNumeric: parse: subnormal	linux-x86_64	pedrobtz/r-bugs#5	R 4.6 hex branch squares a double 2^n that overflows at 2^1024; fixed in R-devel r90993
+decimal_parse: as.numeric and parse: more than 1 ulp: hex subnormal	macos-aarch64	pedrobtz/r-bugs#5	R 4.6 hex branch squares a double 2^n that overflows at 2^1024; fixed in R-devel r90993
+decimal_parse: as.numeric and parse: more than 1 ulp: hex ordinary	macos-aarch64	pedrobtz/r-bugs#5	R 4.6 hex branch squares a double 2^n that overflows at 2^1024; fixed in R-devel r90993
+double_format: deparse hexNumeric: parse: subnormal	macos-aarch64	pedrobtz/r-bugs#5	R 4.6 hex branch squares a double 2^n that overflows at 2^1024; fixed in R-devel r90993
+decimal_parse: as.numeric and parse: more than 1 ulp: hex subnormal	windows-x86_64	pedrobtz/r-bugs#5	R 4.6 hex branch squares a double 2^n that overflows at 2^1024; fixed in R-devel r90993
+decimal_parse: as.numeric and parse: more than 1 ulp: hex ordinary	windows-x86_64	pedrobtz/r-bugs#5	R 4.6 hex branch squares a double 2^n that overflows at 2^1024; fixed in R-devel r90993
+double_format: deparse hexNumeric: parse: subnormal	windows-x86_64	pedrobtz/r-bugs#5	R 4.6 hex branch squares a double 2^n that overflows at 2^1024; fixed in R-devel r90993
+decimal_parse: as.numeric and parse: more than 1 ulp: hex subnormal	windows-aarch64	pedrobtz/r-bugs#5	R 4.6 hex branch squares a double 2^n that overflows at 2^1024; fixed in R-devel r90993
+decimal_parse: as.numeric and parse: more than 1 ulp: hex ordinary	windows-aarch64	pedrobtz/r-bugs#5	R 4.6 hex branch squares a double 2^n that overflows at 2^1024; fixed in R-devel r90993
+double_format: deparse hexNumeric: parse: subnormal	windows-aarch64	pedrobtz/r-bugs#5	R 4.6 hex branch squares a double 2^n that overflows at 2^1024; fixed in R-devel r90993
+decimal_parse: as.numeric and parse: NaN: 309+ digits	linux-x86_64	pedrobtz/r-bugs#6	R_strtod accumulates every digit, overflowing to Inf and then NaN
+decimal_parse: as.numeric and parse: NaN: 309+ digits	macos-aarch64	pedrobtz/r-bugs#6	R_strtod accumulates every digit, overflowing to Inf and then NaN
+decimal_parse: as.numeric and parse: NaN: 309+ digits	windows-x86_64	pedrobtz/r-bugs#6	R_strtod accumulates every digit, overflowing to Inf and then NaN
+decimal_parse: as.numeric and parse: NaN: 309+ digits	windows-aarch64	pedrobtz/r-bugs#6	R_strtod accumulates every digit, overflowing to Inf and then NaN
+decimal_parse: as.numeric and parse: more than 1 ulp: 309+ digits	linux-x86_64	pedrobtz/r-bugs#6	R_strtod accumulates every digit, overflowing to Inf and then NaN
+decimal_parse: as.numeric and parse: more than 1 ulp: 309+ digits	windows-x86_64	pedrobtz/r-bugs#6	R_strtod accumulates every digit, overflowing to Inf and then NaN
+decimal_parse: as.numeric and parse: 1 ulp: subnormal	linux-x86_64	pedrobtz/r-bugs#7	R_strtod rounds twice through the 80-bit long double, and 10^k is inexact past 10^27
+decimal_parse: as.numeric and parse: 1 ulp: near DBL_MAX	linux-x86_64	pedrobtz/r-bugs#7	R_strtod rounds twice through the 80-bit long double, and 10^k is inexact past 10^27
+decimal_parse: as.numeric and parse: 1 ulp: ordinary 1..15 digits	linux-x86_64	pedrobtz/r-bugs#7	R_strtod rounds twice through the 80-bit long double, and 10^k is inexact past 10^27
+decimal_parse: as.numeric and parse: 1 ulp: ordinary 16..19 digits	linux-x86_64	pedrobtz/r-bugs#7	R_strtod rounds twice through the 80-bit long double, and 10^k is inexact past 10^27
+decimal_parse: as.numeric and parse: 1 ulp: ordinary 20..308 digits	linux-x86_64	pedrobtz/r-bugs#7	R_strtod rounds twice through the 80-bit long double, and 10^k is inexact past 10^27
+decimal_parse: as.numeric and parse: 1 ulp: 309+ digits	linux-x86_64	pedrobtz/r-bugs#7	R_strtod rounds twice through the 80-bit long double, and 10^k is inexact past 10^27
+decimal_parse: as.numeric and parse: 1 ulp: hex subnormal	linux-x86_64	pedrobtz/r-bugs#7	R_strtod rounds twice through the 80-bit long double, and 10^k is inexact past 10^27
+decimal_parse: as.numeric and parse: 1 ulp: hex ordinary	linux-x86_64	pedrobtz/r-bugs#7	R_strtod rounds twice through the 80-bit long double, and 10^k is inexact past 10^27
+decimal_parse: as.numeric and parse: 1 ulp: hex near DBL_MAX	linux-x86_64	pedrobtz/r-bugs#7	R_strtod rounds twice through the 80-bit long double, and 10^k is inexact past 10^27
+decimal_parse: as.numeric and parse: 1 ulp: subnormal	windows-x86_64	pedrobtz/r-bugs#7	R_strtod rounds twice through the 80-bit long double, and 10^k is inexact past 10^27
+decimal_parse: as.numeric and parse: 1 ulp: near DBL_MAX	windows-x86_64	pedrobtz/r-bugs#7	R_strtod rounds twice through the 80-bit long double, and 10^k is inexact past 10^27
+decimal_parse: as.numeric and parse: 1 ulp: ordinary 1..15 digits	windows-x86_64	pedrobtz/r-bugs#7	R_strtod rounds twice through the 80-bit long double, and 10^k is inexact past 10^27
+decimal_parse: as.numeric and parse: 1 ulp: ordinary 16..19 digits	windows-x86_64	pedrobtz/r-bugs#7	R_strtod rounds twice through the 80-bit long double, and 10^k is inexact past 10^27
+decimal_parse: as.numeric and parse: 1 ulp: ordinary 20..308 digits	windows-x86_64	pedrobtz/r-bugs#7	R_strtod rounds twice through the 80-bit long double, and 10^k is inexact past 10^27
+decimal_parse: as.numeric and parse: 1 ulp: 309+ digits	windows-x86_64	pedrobtz/r-bugs#7	R_strtod rounds twice through the 80-bit long double, and 10^k is inexact past 10^27
+decimal_parse: as.numeric and parse: 1 ulp: hex subnormal	windows-x86_64	pedrobtz/r-bugs#7	R_strtod rounds twice through the 80-bit long double, and 10^k is inexact past 10^27
+decimal_parse: as.numeric and parse: 1 ulp: hex ordinary	windows-x86_64	pedrobtz/r-bugs#7	R_strtod rounds twice through the 80-bit long double, and 10^k is inexact past 10^27
+decimal_parse: as.numeric and parse: 1 ulp: hex near DBL_MAX	windows-x86_64	pedrobtz/r-bugs#7	R_strtod rounds twice through the 80-bit long double, and 10^k is inexact past 10^27
