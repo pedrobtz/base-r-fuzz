@@ -1,0 +1,194 @@
+name: r-patch-windows
+
+# Builds R-devel on Windows (x86_64 and aarch64) at a pinned svn revision,
+# unpatched and with a patch from r-patches/, runs R's own checks on both,
+# and compares a set of targeted probes across builds and with glibc.
+# The build follows r-devel/actions (the r-devel/r-svn mirror's own CI)
+# and Tomas Kalibera's "Building R-devel and packages on Windows".
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "r-patches/**"
+      - ".github/workflows/r-patch-windows.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: r-patch-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # r-devel/r-svn commit for svn r91158 (2026-12-25, "warn on attempt to
+  # strip symbols").
+  R_SVN_SHA: c2d8ed1472ac82aeb25eaa1e03080a0916cd60a2
+  R_SVN_REV: "91158"
+  R_SVN_DATE: "2026-12-25"
+  R_PATCH: r-patches/rbugs4-strtod-trio.diff
+  # r-devel/actions, pinned
+  RDA_SHA: 2aa071941ea4ec0c3a52289e2bbac43a84a662d0
+
+jobs:
+  build:
+    name: ${{ matrix.arch }} ${{ matrix.variant }}
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, aarch64]
+        variant: [unpatched, patched]
+    runs-on: ${{ matrix.arch == 'aarch64' && 'windows-11-arm' || 'windows-latest' }}
+    timeout-minutes: 330
+    steps:
+      - name: Prepare git
+        shell: bash
+        run: git config --global core.autocrlf false
+
+      - name: Check out this repository
+        uses: actions/checkout@v5
+        with:
+          path: brf
+
+      - name: Check out R-devel at r${{ env.R_SVN_REV }}
+        uses: actions/checkout@v5
+        with:
+          repository: r-devel/r-svn
+          ref: ${{ env.R_SVN_SHA }}
+          path: r
+          fetch-depth: 1
+
+      - name: Prepare R source
+        shell: bash
+        working-directory: r
+        run: |
+          git log -1 --format='%H %s'
+          git log -1 --format=%B | grep "git-svn-id: .*@${R_SVN_REV} "
+          printf 'Revision: %s\nLast Changed Date: %s\n' "$R_SVN_REV" "$R_SVN_DATE" | tee SVNINFO > SVN-REVISION
+          tools/fetch-recommended
+
+      - name: Apply the patch
+        if: matrix.variant == 'patched'
+        shell: bash
+        working-directory: r
+        run: git apply --verbose "../brf/$R_PATCH"
+
+      - name: Apply the flang wrapper fix (as r-devel/actions does on ARM64)
+        if: matrix.arch == 'aarch64'
+        shell: bash
+        working-directory: r
+        run: |
+          curl --retry 3 -fsSL "https://raw.githubusercontent.com/r-devel/actions/$RDA_SHA/build-r-windows/winarm64-fc.patch" -o ../winarm64-fc.patch
+          git apply --verbose ../winarm64-fc.patch
+
+      - name: Set up build tools (Rtools45 toolchain, MSYS2, TinyTeX)
+        uses: r-devel/actions/setup-windows-tools@2aa071941ea4ec0c3a52289e2bbac43a84a662d0
+
+      - name: Build R and the recommended packages
+        id: build
+        shell: msys2 {0}
+        working-directory: r
+        run: |
+          set -ex
+          export PATH="/c/rtools-base-toolchain/bin:/c/Users/$USER/AppData/Roaming/TinyTeX/bin/windows:$PATH"
+          export TAR="/usr/bin/tar"
+          export TAR_OPTIONS="--force-local"
+          base=https://github.com/r-windows/rtools-chocolatey/releases/download/6768
+          if [ "${{ matrix.arch }}" = aarch64 ]; then
+            tcltk=$base/tcltk-aarch64-6768-6663.zip
+            printf 'USE_LLVM = 1\nWIN =\n' > src/gnuwin32/MkRules.local
+            clang --version
+          else
+            tcltk=$base/tcltk-6768-6663.zip
+            : > src/gnuwin32/MkRules.local
+            gcc --version
+          fi
+          curl --retry 3 -fsSL https://curl.se/ca/cacert.pem -o etc/curl-ca-bundle.crt
+          curl --retry 3 -fsSL "$tcltk" -o ../tcltk.zip
+          unzip -q ../tcltk.zip
+          cd src/gnuwin32
+          make -j4 all recommended
+
+      - name: Run the targeted probes
+        id: probe
+        if: steps.build.outcome == 'success'
+        shell: bash
+        run: |
+          r/bin/Rscript.exe brf/r-patches/rbugs4-probe.R out "${{ matrix.arch }}-${{ matrix.variant }}"
+
+      - name: Run the new regression test on its own
+        id: newtest
+        if: steps.build.outcome == 'success'
+        # expected to fail unpatched: that is the bug
+        continue-on-error: ${{ matrix.variant == 'unpatched' }}
+        shell: bash
+        run: |
+          # the block added to tests/reg-tests-1e.R by the patch
+          sed -n 's/^+//p' "brf/$R_PATCH" | sed -n '/^## Decimal conversions where long double is double/,/^})/p' > newtest.R
+          cat newtest.R
+          r/bin/Rscript.exe newtest.R
+
+      - name: make check-all
+        id: check
+        if: steps.build.outcome == 'success'
+        shell: msys2 {0}
+        working-directory: r/src/gnuwin32
+        run: |
+          export PATH="/c/rtools-base-toolchain/bin:/c/Users/$USER/AppData/Roaming/TinyTeX/bin/windows:$PATH"
+          export TAR="/usr/bin/tar"
+          export TAR_OPTIONS="--force-local"
+          make check-all
+
+      - name: Print failed tests
+        if: failure() && steps.build.outcome == 'success'
+        shell: bash
+        run: |
+          for f in r/tests/*.fail r/tests/*/*.fail; do
+            [ -f "$f" ] || continue
+            echo "::group::$f"; tail -n 100 "$f"; echo "::endgroup::"
+          done
+
+      - name: Record step outcomes
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p out
+          {
+            printf 'build\t%s\n' "${{ steps.build.outcome }}"
+            printf 'probe\t%s\n' "${{ steps.probe.outcome }}"
+            printf 'newtest\t%s\n' "${{ steps.newtest.outcome }}"
+            printf 'check-all\t%s\n' "${{ steps.check.outcome }}"
+          } > "out/status-${{ matrix.arch }}-${{ matrix.variant }}.tsv"
+          mkdir -p out/fail
+          cp r/tests/*.fail r/tests/*/*.fail out/fail/ 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rbugs4-${{ matrix.arch }}-${{ matrix.variant }}
+          path: out/
+
+  compare:
+    name: compare
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: rbugs4-*
+          path: out
+          merge-multiple: true
+
+      - name: Probe glibc R as the reference
+        run: Rscript r-patches/rbugs4-probe.R out linux-glibc
+
+      - name: Compare and write the job summary
+        run: Rscript r-patches/rbugs4-compare.R out "$GITHUB_STEP_SUMMARY"
