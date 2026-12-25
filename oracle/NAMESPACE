@@ -1,0 +1,3 @@
+useDynLib(oracle, .registration = TRUE)
+export(c_snprintf)
+export(c_strtod)

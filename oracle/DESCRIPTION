@@ -1,0 +1,12 @@
+Package: oracle
+Title: The C Runtime's Number Conversions, for Differential Fuzzing
+Version: 0.1.0
+Authors@R:
+    person("pedrobtz", email = "pedrobtz@gmail.com", role = c("aut", "cre"))
+Description: Exposes the C runtime's snprintf() and strtod() to R, so the
+    harnesses in base-r-fuzz can compare base R's formatting and parsing
+    with an independent implementation. Base R cannot reach these without
+    compiled code.
+License: GPL (>= 2)
+Encoding: UTF-8
+NeedsCompilation: yes

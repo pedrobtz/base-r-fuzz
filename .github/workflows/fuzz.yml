@@ -1,0 +1,68 @@
+name: fuzz
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      budget:
+        description: Seconds of fuzzing per harness
+        default: "300"
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fuzz-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  fuzz:
+    name: ${{ matrix.os }} (R ${{ matrix.r }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest, windows-11-arm]
+        r: [release, devel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      # Pull requests get a short run; the nightly spends ten minutes per harness.
+      BUDGET: ${{ github.event_name == 'schedule' && '600' || inputs.budget || '60' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: ${{ matrix.r }}
+          use-public-rspm: true
+
+      - name: Install zufuzz
+        shell: Rscript {0}
+        run: |
+          install.packages("zufuzz", repos = c("https://pedrobtz.r-universe.dev", "https://cloud.r-project.org"))
+          library(zufuzz)
+
+      - name: Install the oracle package
+        run: R CMD INSTALL oracle
+
+      - name: Check the oracle
+        run: Rscript oracle/tests/oracle.R
+
+      - name: Run every harness
+        shell: bash
+        run: |
+          status=0
+          for path in harnesses/*.R; do
+            case "$path" in *.gen.R) continue ;; esac
+            Rscript scripts/run.R "$(basename "$path" .R)" "$BUDGET" || status=1
+          done
+          exit $status
+
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: findings-${{ matrix.os }}-r-${{ matrix.r }}
+          path: run-output/
+          if-no-files-found: ignore

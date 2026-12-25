@@ -1,0 +1,15 @@
+fingerprint	platform	issue	note
+double_roundtrip: sprintf %.17g: parse: subnormal	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+double_roundtrip: sprintf %.17g: parse: ordinary 1e-308..1e-23	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+double_roundtrip: sprintf %.17g: parse: ordinary 1e-22..1e-1	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+double_roundtrip: sprintf %.17g: parse: ordinary 1e0..1e15	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+double_roundtrip: sprintf %.17g: parse: ordinary 1e16..1e22	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+double_roundtrip: sprintf %.17g: parse: ordinary 1e23..1e307	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+double_roundtrip: sprintf %.17g: parse: near DBL_MAX	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+double_roundtrip: format digits=17: parse: subnormal	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+double_roundtrip: format digits=17: parse: ordinary 1e-308..1e-23	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+double_roundtrip: format digits=17: parse: ordinary 1e-22..1e-1	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+double_roundtrip: format digits=17: parse: ordinary 1e0..1e15	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+double_roundtrip: format digits=17: parse: ordinary 1e16..1e22	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+double_roundtrip: format digits=17: parse: ordinary 1e23..1e307	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+double_roundtrip: format digits=17: parse: near DBL_MAX	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
