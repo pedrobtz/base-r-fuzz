@@ -5,11 +5,12 @@
 #
 # Oracle: the C runtime's strtod(), checked by exact decimal arithmetic
 # (harnesses/lib/decimal.R) whenever R disagrees with it. glibc's and
-# macOS's are correctly rounded. The UCRT's is not past about 768
-# significant digits (it drops the rest, so a string just above a tie
-# rounds as the tie), and there the exact arithmetic picks the correctly
-# rounded neighbour instead. Only when none of strtod()'s neighbours is
-# right is the oracle reported, as "strtod: oracle".
+# macOS's are correctly rounded. The UCRT's is not on strings of more
+# than about 768 significant digits (a string just above a tie rounds as
+# the tie, and some of 5000 digits are further off), and there the exact
+# arithmetic picks the correctly rounded double near strtod()'s answer
+# for the first 20 digits instead. Only when it finds none is the oracle
+# reported, as "strtod: oracle".
 #
 # Only strings in the syntax both sides document are tested: C99's
 # strtod() and ?NumericConstants agree on decimals and on "0x" hex with an
@@ -123,13 +124,19 @@ test_one_input <- function(data) {
   exact <- dec_parse(sub("^[+-]", "", s))
   oracle_ok <- TRUE
   if (!is.null(exact) && !dec_rounds_to(exact, abs(reference))) {
-    # Two doubles either side, staying within [0, Inf].
-    candidates <- abs(reference)
-    for (i in 1:2) {
-      low <- candidates[[1L]]
-      high <- candidates[[length(candidates)]]
-      candidates <- c(if (low > 0) next_down(low), candidates, if (is.finite(high)) next_up(high))
+    # Two doubles either side of strtod()'s answer and of its answer for
+    # the first 20 digits, which is within an ulp of the right one.
+    near <- function(y) {
+      out <- y
+      for (i in 1:2) {
+        low <- out[[1L]]
+        high <- out[[length(out)]]
+        out <- c(if (low > 0) next_down(low), out, if (is.finite(high)) next_up(high))
+      }
+      out
     }
+    short <- c_strtod(dec_format(dec(exact$d[seq_len(min(20L, length(exact$d)))], exact$e)))
+    candidates <- unique(c(near(abs(reference)), if (!is.na(short)) near(short)))
     right <- Filter(function(y) dec_rounds_to(exact, y), candidates)
     oracle_ok <- length(right) == 1L
     if (oracle_ok) {
