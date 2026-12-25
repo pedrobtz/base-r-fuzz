@@ -1,2 +1,94 @@
 # base-r-fuzz
-Differential fuzzing of base R with zufuzz; findings are drafted for R's Bugzilla
+
+Differential fuzzing of base R with
+[zufuzz](https://github.com/pedrobtz/zufuzz). Each harness calls base R
+on fuzzed inputs and compares the result with an oracle that knows the
+answer. Confirmed differences are drafted as R bug reports in
+pedrobtz/r-bugs. [PLAN.md](PLAN.md) has the design and the stages.
+
+## Layout
+
+- `harnesses/<name>.R`: one target and its oracle. It defines
+  `test_one_input(data)` and calls `zufuzz::fuzz()`.
+- `harnesses/<name>.gen.R` (optional): `generate(n)` returns `n` inputs
+  as raw vectors, and `describe(bytes)` says how the summary shows one.
+  Without it, inputs are random 8-byte strings.
+- `oracle/`: an R package whose C code calls the C runtime's `snprintf()`
+  and `strtod()` (`oracle::c_snprintf()`, `oracle::c_strtod()`), so that
+  a harness can check R against an independent implementation.
+  `oracle/tests/oracle.R` checks the oracle itself.
+- `corpus/<name>/`: seeds, plus every input that ever found a bug.
+- `findings/known.tsv`: the fingerprints of bugs already reported.
+- `scripts/run.R`: the runner.
+
+## Running a harness locally
+
+```sh
+Rscript -e 'install.packages("zufuzz", repos = c(
+  "https://pedrobtz.r-universe.dev", "https://cloud.r-project.org"))'
+R CMD INSTALL oracle
+Rscript oracle/tests/oracle.R
+Rscript scripts/run.R double_roundtrip 60
+```
+
+The arguments are the harness name, the fuzzing budget in seconds
+(default 60) and an optional seed (default: today's date as `YYYYMMDD`,
+or `FUZZ_SEED`). The runner:
+
+1. replays `corpus/<name>/`;
+2. fuzzes for the whole budget, in batches, without stopping at a
+   finding;
+3. groups the findings by fingerprint, replays the first input of each,
+   and marks each fingerprint known or new for this platform;
+4. writes `run-output/<name>/summary.md`, `fingerprints.tsv`, and up to
+   three artifacts (input and zufuzz sidecar) per fingerprint under
+   `findings/<hash>/`, with the fingerprint in `FINGERPRINT`.
+
+It exits 1 only on a new fingerprint, a corpus finding that is not
+known, or a harness that does not run. Known bugs are counted but do not
+fail the run. To reproduce one input, run
+`zufuzz::replay("harnesses/<name>.R", "<artifact>")`.
+
+## Fingerprints
+
+A harness reports a finding with
+`stop(errorCondition(message, class = "check_failure"))`. Each line of
+the message is one fingerprint: the check, the side that broke where the
+oracle can tell, and the input's class, never the value. For example:
+
+```text
+sprintf %.17g: parse: ordinary 1e23..1e307
+```
+
+The runner prefixes the harness name. zufuzz's own fingerprint is kept
+in `fingerprints.tsv`, but it is not used: it leaves the message out, so
+every check behind one `stop()` call would share it. Any other error is
+fingerprinted by its class and the first line of its message.
+
+## findings/known.tsv
+
+One row per known fingerprint and platform, tab-separated. The platforms
+are `linux-x86_64`, `macos-aarch64`, `windows-x86_64` and
+`windows-aarch64`, from `Sys.info()` and `R.version$arch`.
+
+| column | meaning |
+| --- | --- |
+| `fingerprint` | the full fingerprint, harness name included |
+| `platform` | `<os>-<arch>`, such as `windows-aarch64`, or `*` for all |
+| `issue` | the r-bugs issue, such as `pedrobtz/r-bugs#4` |
+| `note` | what the bug is, in a few words |
+
+When a run reports a new fingerprint, check its artifact. If it is a bug
+already drafted, add a row here. If it is a new bug, draft it in
+pedrobtz/r-bugs first, add its input to `corpus/<name>/`, and then add
+the row. The summary also lists known fingerprints a run did not see,
+which is how a fix in R-devel shows up.
+
+## CI
+
+`.github/workflows/fuzz.yml` runs every harness on Linux x86_64, macOS
+arm64, Windows x86_64 and Windows arm64, each on R release and R-devel,
+without failing fast. Pull requests fuzz for 60 seconds per harness, the
+nightly run for 600, and a manual run for the budget it is given. Each
+job writes its table to the job summary and uploads `run-output/` as the
+`findings-<os>-r-<version>` artifact.

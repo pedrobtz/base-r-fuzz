@@ -1,11 +1,65 @@
-# Target: double -> text -> double must return the same bits.
-# Oracle: with correctly rounded formatting and parsing, 17 significant digits
-# always identify a double, so any difference is a finding. No compiled oracle
-# is needed, but a finding does not say which side (format or parse) is wrong.
+# Target: double -> text -> double must return the same bits, through
+# sprintf("%.17g") and through format(digits = 17), each parsed back with
+# as.numeric().
+#
+# Oracle: 17 significant digits identify every double, so correctly rounded
+# formatting and parsing always round trip. The C runtime's strtod() (from
+# the oracle package) tells which side broke:
+#   - format: R's text does not denote x, because strtod(text) != x;
+#   - parse:  R reads its own text differently from strtod(text).
+# Both sides can break at once, and then each gets its own line, since
+# they are separate bugs. Either one is a finding, even when the two errors
+# cancel and the round trip happens to hold.
+#
+# Every check runs on every input. The error has one line per failing
+# check and side, "<check>: <side>: <input class>", and never the value,
+# so that each line is a stable fingerprint. The value is in the
+# artifact's bytes.
 library(zufuzz)
+library(oracle)
 
 same_double <- function(a, b) {
-  identical(a, b) && identical(writeBin(a, raw()), writeBin(b, raw()))
+  identical(writeBin(a, raw()), writeBin(b, raw()))
+}
+
+# Input classes, so that one bug gives a handful of fingerprints and a
+# second bug among them gets its own. The decade bands follow where
+# decimal conversion changes regime: 10^22 is the largest exact power of
+# ten, 2^53 (about 10^16) the end of exact integers.
+input_class <- function(x) {
+  a <- abs(x)
+  if (a == 0) {
+    return("zero")
+  }
+  if (a < .Machine$double.xmin) {
+    return("subnormal")
+  }
+  if (a >= 1e308) {
+    return("near DBL_MAX")
+  }
+  e <- floor(log10(a))
+  band <- if (e <= -23) {
+    "1e-308..1e-23"
+  } else if (e <= -1) {
+    "1e-22..1e-1"
+  } else if (e <= 15) {
+    "1e0..1e15"
+  } else if (e <= 22) {
+    "1e16..1e22"
+  } else {
+    "1e23..1e307"
+  }
+  paste("ordinary", band)
+}
+
+check_text <- function(name, text, x) {
+  reference <- c_strtod(text)
+  ours <- suppressWarnings(as.numeric(text))
+  side <- c(
+    if (is.na(reference) || !same_double(reference, x)) "format",
+    if (!is.na(reference) && (is.na(ours) || !same_double(ours, reference))) "parse"
+  )
+  if (length(side)) paste(name, side, sep = ": ")
 }
 
 test_one_input <- function(data) {
@@ -17,14 +71,15 @@ test_one_input <- function(data) {
     return(invisible())
   }
   failed <- c(
-    if (!same_double(as.numeric(sprintf("%.17g", x)), x)) "sprintf %.17g",
-    if (!same_double(as.numeric(format(x, digits = 17)), x)) "format digits=17"
+    check_text("sprintf %.17g", sprintf("%.17g", x), x),
+    check_text("format digits=17", format(x, digits = 17), x)
   )
-  # The message leaves x out on purpose: one fingerprint per failing check,
-  # not one per value. The value is in the artifact's bytes.
   if (length(failed)) {
-    stop("no round trip through ", paste(failed, collapse = " and "))
+    stop(errorCondition(
+      paste(failed, input_class(x), sep = ": ", collapse = "\n"),
+      class = "check_failure"
+    ))
   }
 }
 
-fuzz(test_one_input, engine = "auto")
+fuzz(test_one_input, engine = "none")
