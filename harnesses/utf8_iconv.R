@@ -65,8 +65,43 @@ documented <- list(
     platform = "macos-aarch64",
     check = "^iconv UTF-8>(UTF-8|UTF-16LE|UTF-32LE)( |$)",
     class = c("surrogate", "> U+10FFFF")
+  ),
+  # glibc's iconv passes the old 5- and 6-byte forms (RFC 2279) through
+  # from UTF-8 to UTF-8. ?iconv, as above: invalid inputs are not
+  # reliably detected.
+  list(
+    platform = "linux-x86_64",
+    check = "^iconv UTF-8>UTF-8( |$)",
+    class = "> U+10FFFF"
+  ),
+  # Windows gives the five bytes CP1252 leaves undefined (81, 8D, 8F, 90,
+  # 9D) a character of their own rather than "<xx>". ?Encoding: "How such
+  # characters are interpreted is system-dependent but as from R 3.5.0
+  # they are if possible interpreted as per Windows codepage 1252".
+  list(
+    platform = c("windows-x86_64", "windows-aarch64"),
+    check = "^enc2(utf8|native) \\[latin1\\]$",
+    class = "CP1252 undefined"
   )
 )
+
+# win_iconv converts some characters latin1 cannot hold to a "best fit"
+# (U+01D3 to "U") instead of failing. ?iconv, Value: "If conversion fails
+# for an element that element of the result is set to NA_character_. (NB:
+# whether conversion fails is implementation-specific.)" So on Windows a
+# character that iconv() converts to latin1 on its own counts as
+# representable, as what it converts to; everything else is checked as
+# elsewhere.
+best_fit <- platform %in% c("windows-x86_64", "windows-aarch64")
+best_fit_cache <- new.env()
+best_fit_of <- function(cp) {
+  key <- as.character(cp)
+  if (!exists(key, envir = best_fit_cache, inherits = FALSE)) {
+    r <- iconv(intToUtf8(cp), "UTF-8", "latin1", toRaw = TRUE)[[1L]]
+    assign(key, r, envir = best_fit_cache)
+  }
+  get(key, envir = best_fit_cache, inherits = FALSE)
+}
 
 is_documented <- function(check, cls) {
   for (d in documented) {
@@ -132,6 +167,10 @@ expected <- function(data, s, to, sub = NA) {
     cp <- s$cp[[u]]
     if (representable(cp, to)) {
       out[[u]] <- encode_cp(cp, to)
+      next
+    }
+    if (best_fit && to == "latin1" && !is.na(cp) && !is.null(best_fit_of(cp))) {
+      out[[u]] <- best_fit_of(cp)
       next
     }
     if (is.na(sub)) {
