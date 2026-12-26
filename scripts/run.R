@@ -240,7 +240,7 @@ record_sanitizer <- function(fp, key, bytes, report, order, origin) {
   writeLines(report$text, paste0(path, ".log"))
   jsonlite::write_json(list(
     sha1 = key, length = length(bytes), fingerprint = fp,
-    sanitizer = report[c("tool", "kind", "frame", "message", "frames")]
+    sanitizer = c(report[c("tool", "kind", "frame", "message")], list(frames = utils::head(report$frames, 20L)))
   ), paste0(path, ".json"), auto_unbox = TRUE, pretty = TRUE)
   record(fp, list(
     artifact = path, sidecar = list(length = length(bytes)), fingerprint = NA_character_

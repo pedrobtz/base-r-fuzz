@@ -82,6 +82,16 @@ jobs:
           /opt/R-san/bin/Rscript -e 'install.packages(c("codetools", "zufuzz"), repos = c("https://pedrobtz.r-universe.dev", "https://cloud.r-project.org"), Ncpus = 4L)'
           /opt/R-san/bin/Rscript -e 'library(zufuzz); print(sanitizer_status()); cat(R.version.string, "\n")'
 
+      # Once here rather than in every harness's job: the UTF-8 self-test
+      # takes about nine minutes on this R. The installed oracle is packed
+      # with R.
+      - name: Install and check the oracle package
+        run: |
+          /opt/R-san/bin/R CMD INSTALL oracle
+          /opt/R-san/bin/Rscript oracle/tests/oracle.R
+          /opt/R-san/bin/Rscript oracle/tests/utf8.R
+          /opt/R-san/bin/Rscript oracle/tests/integer.R
+
       - name: Say what was built
         run: |
           {
@@ -137,15 +147,6 @@ jobs:
           sudo chown "$(id -u):$(id -g)" /opt/R-san
           tar -C /opt -xzf "$RUNNER_TEMP/r-san.tar.gz"
           echo /opt/R-san/bin >> "$GITHUB_PATH"
-
-      - name: Install the oracle package
-        run: R CMD INSTALL oracle
-
-      - name: Check the oracle
-        run: |
-          Rscript oracle/tests/oracle.R
-          Rscript oracle/tests/utf8.R
-          Rscript oracle/tests/integer.R
 
       # WRE 4.3.3: "It can be helpful to increase the stack size, for
       # example to 40MB": ASan's frames are larger, and R would otherwise

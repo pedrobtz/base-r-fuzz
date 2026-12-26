@@ -155,6 +155,52 @@ Its rows in `findings/known.tsv` use the platform `*`, `r-release` or
 `r-devel`. The job writes `summary.md` and `differences.tsv` to the
 `compare-platforms` artifact, and fails only on a new fingerprint.
 
+## Sanitised R
+
+`.github/workflows/sanitised.yml` (Stage 10) runs every harness on
+R-devel built with AddressSanitizer and UndefinedBehaviorSanitizer, on
+Linux x86_64, so memory errors and undefined behaviour are findings too.
+One job builds R from trunk (`scripts/sanitised-r.sh`), keeps the build
+per svn revision in the Actions cache, and installs zufuzz. Then one job
+per harness, at most seven at a time, fuzzes it: 300 seconds on pull
+requests and 1800 nightly. Each job writes its table to the job summary
+and uploads `run-output/` as `findings-sanitised-<harness>`.
+
+R is built here because no image instruments it with both sanitizers:
+`rocker/r-devel-san` has built R with UBSan only since 2018, and r-hub's
+ASan images link the sanitizer runtimes into an R whose own code is not
+instrumented. The configuration is CRAN's gcc-ASAN one, with gcc 14,
+`float-cast-overflow` added and ASan made recoverable
+(`scripts/sanitised-r.sh` gives the reasons).
+
+With `BRF_SANITIZER` set, `scripts/run.R` gives each harness's child
+`halt_on_error=0` for both sanitizers, so a report leaves the batch
+running. The harness frames each input on stderr
+(`harnesses/lib/platform.R`), and `scripts/sanitizer.R` attributes every
+report to the input whose frame holds it. An input whose frame never
+closes ended the process: it is recorded with its report, and the
+inputs that never started run again in a fresh process. A report becomes
+the fingerprint
+
+```text
+decimal_parse: sanitizer: UBSan: signed-integer-overflow: src/main/arithmetic.c:R_strtod5
+```
+
+that is, the harness, the sanitizer, ASan's bug type or UBSan's check,
+and the top frame in R's sources, with the file relative to the source
+tree. It never holds an address, a line or a value. A report whose top
+frame is in a package says `package <pkg>: <file>:<function>`. An input
+that ends the process with no report gives `died: exit status <n>, no
+sanitizer report`. Reports from starting R or loading packages belong to
+no input. UBSan reports each source location once per process, so a
+count is the number of batches in which an input showed it first.
+
+`findings/sanitizer-exclusions.tsv` lists the reports that are not R
+bugs, each with its reason and citation, by the fingerprint without the
+harness name. They are counted and never fail a run. Known sanitizer
+findings are rows of `findings/known.tsv` for `linux-x86_64`, as for any
+other finding. Ordinary runs ignore those rows.
+
 ## Stage 3 R bugs
 
 `serialize_roundtrip` and `deparse_roundtrip` found these on R 4.6.2, on
