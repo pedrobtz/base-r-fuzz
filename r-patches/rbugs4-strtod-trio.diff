@@ -1,0 +1,205 @@
+--- a/src/extra/trio/trio.c
++++ b/src/extra/trio/trio.c
+@@ -2872,6 +2872,36 @@
+  *   and *l() math functions.
+  */
+ #if TRIO_FEATURE_FLOAT
++/*
++ * R modification: the C run-time's conversion, for TrioWriteDouble.
++ * Ask the UCRT for IEEE (to even) rounding of exact ties, which
++ * mingw-w64 before v13 does not, and for the '.' that trio writes.
++ */
++#if defined(_UCRT)
++# include <locale.h>
++# if !defined(_CRT_INTERNAL_PRINTF_STANDARD_ROUNDING)
++#  define _CRT_INTERNAL_PRINTF_STANDARD_ROUNDING 0x0020ULL
++# endif
++TRIO_PRIVATE int
++TrioCrtFormat(char *buffer, size_t size, const char *format, ...)
++{
++  static _locale_t locale = NULL;
++  va_list args;
++  int rc;
++
++  if (locale == NULL)
++    locale = _create_locale(LC_NUMERIC, "C");
++  va_start(args, format);
++  rc = __stdio_common_vsprintf(_CRT_INTERNAL_PRINTF_STANDARD_SNPRINTF_BEHAVIOR
++			       | _CRT_INTERNAL_PRINTF_STANDARD_ROUNDING,
++			       buffer, size, format, locale, args);
++  va_end(args);
++  return (rc < 0) ? -1 : rc;
++}
++#else
++# define TrioCrtFormat snprintf
++#endif
++
+ TRIO_PRIVATE void
+ TrioWriteDouble
+ TRIO_ARGS6((self, number, flags, width, precision, base),
+@@ -2964,6 +2994,60 @@
+       break;
+     }
+   
++  /*
++   * R modification: the digit generation below works in long double and
++   * is not exact.  Where long double is double (aarch64) it is wrong from
++   * about the 16th significant digit, and even with the x87 type some
++   * %.17g conversions are a unit out.  R uses trio only on Windows,
++   * whose C run-time (UCRT) converts exactly, so leave the decimal
++   * conversions of finite numbers to it (TrioCrtFormat).  Hex (%a) is
++   * exact here.
++   */
++  if (base != BASE_HEX
++      && (!(flags & FLAGS_LONGDOUBLE) || LDBL_MANT_DIG == DBL_MANT_DIG))
++    {
++      char format[16], buffer[512], *bp = buffer, *fp = format;
++      int length;
++
++      *fp++ = CHAR_IDENTIFIER;
++      if (flags & FLAGS_LEFTADJUST)
++	*fp++ = '-';
++      if (flags & FLAGS_SHOWSIGN)
++	*fp++ = '+';
++      if (flags & FLAGS_SPACE)
++	*fp++ = ' ';
++      if (flags & FLAGS_ALTERNATIVE)
++	*fp++ = '#';
++      if (flags & FLAGS_NILPADDING)
++	*fp++ = '0';
++      *fp++ = '*';
++      *fp++ = '.';
++      *fp++ = '*';
++      *fp = (flags & FLAGS_FLOAT_E) ? 'e' : (flags & FLAGS_FLOAT_G) ? 'g' : 'f';
++      if (flags & FLAGS_UPPER)
++	*fp += 'A' - 'a';
++      *++fp = NIL;
++
++      length = TrioCrtFormat(buffer, sizeof(buffer), format,
++			     width, precision, (double)number);
++      if (length >= (int)sizeof(buffer))
++	{
++	  bp = (char *)malloc(length + 1);
++	  if (bp)
++	    TrioCrtFormat(bp, length + 1, format,
++			  width, precision, (double)number);
++	}
++      if (length >= 0 && bp)
++	{
++	  for (i = 0; i < length; i++)
++	    self->OutStream(self, bp[i]);
++	  if (bp != buffer)
++	    free(bp);
++	  return;
++	}
++      /* otherwise fall back on trio's own conversion */
++    }
++
+   /* Normal numbers */
+   if (flags & FLAGS_LONGDOUBLE)
+     {
+--- a/src/main/util.c
++++ b/src/main/util.c
+@@ -2185,6 +2185,41 @@
+    documented in R-exts only since R 4.4.1 )
+ */
+ 
++#if !defined(HAVE_LONG_DOUBLE) || (SIZEOF_LONG_DOUBLE <= SIZEOF_DOUBLE)
++/* Without a long double wider than double (arm64 macOS and Windows,
++   32-bit ARM, --disable-long-double), the scaling in R_strtod5 is often
++   1 ulp out and can be several, and DBL_MAX gives Inf (PR#19091).
++   So convert the decimal number that R_strtod5 has checked, in
++   [start, end) with its decimal point (if any) at pdec, by the C
++   library's strtod, which is correctly rounded there.  strtod wants
++   the decimal point of the current C locale.  Returns false if out
++   of memory.
++*/
++# include <locale.h>
++# define USE_C_STRTOD
++static bool C_strtod(const char *start, const char *pdec, const char *end,
++		     double *ans)
++{
++    const char *point = localeconv()->decimal_point;
++    size_t lp = pdec ? strlen(point) : 0,
++	len = (end - start) + (pdec ? lp - 1 : 0);
++    char sbuf[128], *buf = (len < sizeof(sbuf)) ? sbuf : malloc(len + 1);
++
++    if (!buf) return false;
++    if (pdec) {
++	size_t n1 = pdec - start;
++	memcpy(buf, start, n1);
++	memcpy(buf + n1, point, lp);
++	memcpy(buf + n1 + lp, pdec + 1, end - pdec - 1);
++    } else
++	memcpy(buf, start, len);
++    buf[len] = '\0';
++    *ans = strtod(buf, NULL);
++    if (buf != sbuf) free(buf);
++    return true;
++}
++#endif
++
+ double R_strtod5(const char *str, char **endptr, char dec,
+ 		 Rboolean NA, int exact)
+ {
+@@ -2292,9 +2327,10 @@
+     } // end {hexadecimal case}
+ 
+     int ndigits = 0;
++    const char *start = p, *pdec = NULL;
+     for ( ; *p >= '0' && *p <= '9'; p++, ndigits++) ans = 10*ans + (*p - '0');
+     if (*p == dec)
+-	for (p++; *p >= '0' && *p <= '9'; p++, ndigits++, expn--)
++	for (pdec = p++; *p >= '0' && *p <= '9'; p++, ndigits++, expn--)
+ 	    ans = 10*ans + (*p - '0');
+     if (ndigits == 0) {
+ 	ans = NA_REAL;
+@@ -2330,6 +2366,19 @@
+ 	expn += expsign * n;
+     }
+ 
++#ifdef USE_C_STRTOD
++    /* With at most DBL_DIG digits and a power of ten up to 1e22, both
++       are exact in double and the scaling below rounds only once. */
++    if (ndigits > DBL_DIG || expn < -22 || expn > 22) {
++	double d;
++	if (C_strtod(start, pdec, p, &d)) {
++	    ans = d;
++	    goto done;
++	}
++    }
++#else
++    (void) start; (void) pdec;
++#endif
+     /* avoid unnecessary underflow for large negative exponents */
+     if (expn + ndigits < -300) {
+ 	for (n = 0; n < ndigits; n++) ans /= 10.0;
+--- a/tests/reg-tests-1e.R
++++ b/tests/reg-tests-1e.R
+@@ -4978,6 +4978,26 @@
+ ## same results as before, which took 2-4 times as long for the tenth name
+ 
+ 
++## Decimal conversions where long double is double (arm64 macOS and
++## Windows): R_strtod() was often 1 ulp or more out (PR#19091), and on
++## Windows sprintf() and format() lost digits from the 16th (trio).
++x <- c(.Machine$double.xmax, .Machine$double.xmin, 2^-1074,
++       10^seq(-310, 308, by = 1/8))
++x <- x[x > 0 & is.finite(x)]
++stopifnot(exprs = {
++    identical(as.numeric(sprintf("%.17g", x)), x) # 82% failed, DBL_MAX gave Inf
++    identical(as.numeric("1.7976931348623157e+308"), .Machine$double.xmax)
++    identical(as.numeric("1.8000000000000003"), 0x1.ccccccccccccep+0)
++    identical(0.9999999999999999, 1 - 2^-53)
++    identical(1e300, 0x1.7e43c8800759cp+996)
++    identical(as.numeric("2.2250738585072009e-308"), 0x0.fffffffffffffp-1022)
++    identical(sprintf("%.17g", 0.1), "0.10000000000000001")
++    identical(sprintf("%.0f", c(2^53 - 1, 1e23)),
++              c("9007199254740991", "99999999999999991611392"))
++    identical(sprintf("%.20e", 0.1), "1.00000000000000005551e-01")
++    identical(format(0.1, digits = 17), "0.10000000000000001")
++})
++
+ 
+ 
+ ## keep at end
