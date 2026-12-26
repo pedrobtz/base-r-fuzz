@@ -36,6 +36,9 @@ order.
 - **8. ALTREP** rbugs-35, rbugs-36, rbugs-37, rbugs-38a, rbugs-38b.
   Where: `sort.c`, `sort.R`, `altclasses.c`, `format.c`. On Bugzilla:
   new. Found by Stage 8.
+- **9. Rounding and accumulation** rbugs-41, rbugs-42, rbugs-43. Where:
+  `nmath/fround.c`, `nmath/fprec.c`, `main/summary.c`. On Bugzilla: new,
+  citing PR#17668 and PR#18889 for 41 and 42. Found by Stage 9.
 
 Group 1's patch goes on PR#19091, with a note on PR#19353. rbugs-20
 and rbugs-30 are extra commits in it.
