@@ -47,8 +47,9 @@ logarithm differs between machines. Rosetta 2's x87 emulation writes
 No Bugzilla report mentions trio or `%a` output on Windows. Patch
 ready: commit 2 of
 [pedrobtz/r-svn#15](https://github.com/pedrobtz/r-svn/pull/15), in
-[group 2](../reports/group-2-windows-formatting.md), which also counts
-the exponent's digits with integer arithmetic.
+group 2, which also counts the exponent's digits with integer
+arithmetic. Its Bugzilla text is in pedrobtz/r-findings
+`2026-12/group-2-windows-formatting.md` (private).
 
 ## Fingerprints
 

@@ -35,7 +35,8 @@ this.
 
 No report on trio's flags. Fixed by commit 4 of
 [pedrobtz/r-svn#15](https://github.com/pedrobtz/r-svn/pull/15), in
-[group 2](../reports/group-2-windows-formatting.md).
+group 2; its Bugzilla text is in pedrobtz/r-findings
+`2026-12/group-2-windows-formatting.md` (private).
 
 ## Fingerprints
 

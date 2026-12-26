@@ -37,9 +37,10 @@ architectures in PR #3.
 
 Patch ready: commit 1 of
 [pedrobtz/r-svn#15](https://github.com/pedrobtz/r-svn/pull/15), in
-[group 2](../reports/group-2-windows-formatting.md), which keeps exact
-ties rounding to even, as trio rounded them; the UCRT rounds them away
-from zero unless asked (issue #19).
+group 2, which keeps exact ties rounding to even, as trio rounded them;
+the UCRT rounds them away from zero unless asked (issue #19). Its
+Bugzilla text is in pedrobtz/r-findings
+`2026-12/group-2-windows-formatting.md` (private).
 
 ## Fingerprints
 

@@ -45,8 +45,9 @@ first commit could send these conversions to it as well.
 ## Bugzilla and R-devel
 
 No report on trio's `%a`. Not fixed by
-[group 2](../reports/group-2-windows-formatting.md), whose report
-mentions it in a "Not fixed" paragraph.
+group 2, whose report (pedrobtz/r-findings
+`2026-12/group-2-windows-formatting.md`, private) mentions it in a
+"Not fixed" paragraph.
 
 ## Fingerprints
 
