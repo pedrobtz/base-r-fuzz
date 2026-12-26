@@ -187,13 +187,15 @@ jobs:
           export TAR="/usr/bin/tar"
           export TAR_OPTIONS="--force-local"
           R=../r/bin
-          $R/Rscript.exe -e 'install.packages("digest", repos = "https://cloud.r-project.org", type = "source")'
-          $R/Rscript.exe -e 'install.packages("zufuzz", repos = "https://pedrobtz.r-universe.dev", type = "source")'
+          # zufuzz and its dependencies (digest, jsonlite, processx, ps, R6),
+          # all from source for this R-devel
+          $R/Rscript.exe -e 'install.packages("zufuzz", repos = c("https://pedrobtz.r-universe.dev", "https://cloud.r-project.org"), type = "source"); library(zufuzz)'
           $R/R.exe CMD INSTALL oracle
-          # what the C runtime itself does, for reading the harness results
+          status=0
+          $R/Rscript.exe oracle/tests/oracle.R || status=1
+          # the oracle's conversions, for reading the harness results
           $R/Rscript.exe -e 'library(oracle); x <- c(0.5, 2.5, 0.125, 1, .Machine$double.xmax, 2^-1074, 0x1.fffffffffffffp+234, 0x1.28p+0); f <- c("%.0f", "%.0f", "%.2f", "%a", "%a", "%a", "%.5a", "%.1a"); writeLines(paste(f, format(x), mapply(c_snprintf, f, x), sep = "\t"))' | tee "../oracle.tsv"
           label="${{ matrix.arch }}-${{ matrix.variant }}"
-          status=0
           for h in $HARNESSES; do
             $R/Rscript.exe scripts/run.R "$h" "$HARNESS_SECONDS" "$HARNESS_SEED" || status=1
             mkdir -p "../out/harness/$label/$h"
