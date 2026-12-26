@@ -15,12 +15,14 @@ filed yet. A duplicate has the same function and the same behaviour;
 related means an earlier report on the same code or input that does
 not cover this behaviour.
 
-There are 62 bugs. 6 duplicate an open or closed report,
+There are 67 bugs. 8 duplicate an open or closed report,
 5 are already fixed in R-devel (one of them, rbugs-40, duplicates a
-closed report too), 17 are related to an earlier report, and
-34 have no prior report. Stage 7's four (rbugs-31 to rbugs-34),
-Stage 8's seven (rbugs-35 to rbugs-40) and Stage 9's three (rbugs-41
-to rbugs-43) were checked on 2026-12-26 as well.
+closed report too), 19 are related to an earlier report, and
+35 have no prior report. Stage 7's four (rbugs-31 to rbugs-34),
+Stage 8's seven (rbugs-35 to rbugs-40), Stage 9's three (rbugs-41
+to rbugs-43) and Stage 10's five (rbugs-47a to rbugs-50) were checked
+on 2026-12-26 as well. Stage 10's are undefined behaviour that R's
+results do not show: UBSan reports them on a sanitized R-devel.
 
 ## Catalogue
 
@@ -58,7 +60,7 @@ to rbugs-43) were checked on 2026-12-26 as well.
 | [rbugs-16f](rbugs-16f.md) | 3 | none (seen while triaging Stage 3) | all | 4.6.2 | Malformed special forms deparse as valid ones: `` `if`(1) `` becomes `if (1) NULL` | [#16](https://github.com/pedrobtz/r-bugs/issues/16) | no prior report | none: the generator does not build malformed special forms |
 | [rbugs-17](rbugs-17.md) | 3 | serialize_roundtrip, deparse_roundtrip (the comparator) | all | 4.6.2, R-devel | `identical()` errors with protect stack overflow on two self-attributed environments | [#17](https://github.com/pedrobtz/r-bugs/issues/17) | no prior report; related to [PR#16441](https://bugs.r-project.org/show_bug.cgi?id=16441) | none: the generator now avoids these environments |
 | [rbugs-18](rbugs-18.md) | 3 | serialize_roundtrip, deparse_roundtrip (the generator) | all | 4.6.2, R-devel | Assigning a self-attributed environment into a list overflows the C stack and kills R | [#18](https://github.com/pedrobtz/r-bugs/issues/18) | no prior report; related to [PR#16441](https://bugs.r-project.org/show_bug.cgi?id=16441) | none: the generator now avoids these environments |
-| [rbugs-19](rbugs-19.md) | 5 | integer_parse | macOS arm64, Windows arm64 | 4.6.2, R-devel | arm64: `as.integer("NaN")` is 0 instead of NA | [#19](https://github.com/pedrobtz/r-bugs/issues/19) | no prior report | `pedrobtz/r-bugs#19` |
+| [rbugs-19](rbugs-19.md) | 5 | integer_parse | macOS arm64, Windows arm64 (undefined behaviour everywhere; UBSan on Linux x86_64, Stage 10) | 4.6.2, R-devel | arm64: `as.integer("NaN")` is 0 instead of NA | [#19](https://github.com/pedrobtz/r-bugs/issues/19) | no prior report | `pedrobtz/r-bugs#19` |
 | [rbugs-20](rbugs-20.md) | 5 | integer_parse | all | 4.6.2, R-devel | `R_strtod`'s hex branch accepts strings with no hex digits or two points | [#20](https://github.com/pedrobtz/r-bugs/issues/20) | no prior report; related to [PR#18805](https://bugs.r-project.org/show_bug.cgi?id=18805) and [PR#18819](https://bugs.r-project.org/show_bug.cgi?id=18819); patch ready: [pedrobtz/r-svn#14](https://github.com/pedrobtz/r-svn/pull/14) | `pedrobtz/r-bugs#20` |
 | [rbugs-21](rbugs-21.md) | 5 | integer_format | all | 4.6.2, R-devel | `sprintf()` truncates `NA_integer_` to the precision: `"%.1d"` gives `"N"` | [#21](https://github.com/pedrobtz/r-bugs/issues/21) | no prior report | `pedrobtz/r-bugs#21` |
 | [rbugs-22a](rbugs-22a.md) | 5 | integer_format | all | 4.6.2, R-devel | `formatC()` right-justifies NA unless `flag` is exactly `"-"` | [#22](https://github.com/pedrobtz/r-bugs/issues/22) | no prior report | `pedrobtz/r-bugs#22` rows with note "formatC() left-justifies NA ..." |
@@ -88,8 +90,14 @@ to rbugs-43) were checked on 2026-12-26 as well.
 | [rbugs-41](rbugs-41.md) | 9 | round_signif | all | 4.6.2, R-devel | `round(x, digits)` with digits -5, -9, -11 or -15 gives a neighbour of the multiple of 10^-digits: `round(123456, -5)` is 99999.999999999985 | [#41](https://github.com/pedrobtz/r-findings/issues/41) | no prior report; related to [PR#17668](https://bugs.r-project.org/show_bug.cgi?id=17668) | `pedrobtz/r-findings#41` |
 | [rbugs-42](rbugs-42.md) | 9 | round_signif | all | 4.6.2, R-devel | `signif(x, digits)` for digits 17 to 22 changes about 10% of doubles, though 17 digits name every double | [#42](https://github.com/pedrobtz/r-findings/issues/42) | no prior report; related to [PR#18889](https://bugs.r-project.org/show_bug.cgi?id=18889) | `pedrobtz/r-findings#42` |
 | [rbugs-43](rbugs-43.md) | 9 | accumulators | Linux x86_64, Windows x64 | 4.6.2, R-devel | x86_64: `sum()` and `prod()` give Inf where the correctly rounded result is DBL_MAX: the long double is tested against DBL_MAX before it is rounded | [#43](https://github.com/pedrobtz/r-findings/issues/43) | no prior report | `pedrobtz/r-findings#43` |
+| [rbugs-47a](rbugs-47a.md) | 10 | date_civil | all (UBSan, Linux x86_64) | R-devel | `as.POSIXlt()` of a Date past about 1e27 days casts an out-of-range remainder to `int` in `do_D2POSIXlt()` | [#47](https://github.com/pedrobtz/r-findings/issues/47) | no prior report; related to [PR#19038](https://bugs.r-project.org/show_bug.cgi?id=19038) | `pedrobtz/r-findings#47` row for `date_civil` |
+| [rbugs-47b](rbugs-47b.md) | 10 | posixct_utc | all with a 64-bit `time_t` (UBSan, Linux x86_64) | R-devel | `as.POSIXlt()` of a date-time of 2^63 s or more casts it to `time_t` out of range in `localtime0()`, then decrements it | [#47](https://github.com/pedrobtz/r-findings/issues/47) | no prior report; related to [PR#19038](https://bugs.r-project.org/show_bug.cgi?id=19038) | `pedrobtz/r-findings#47` rows for `posixct_utc` |
+| [rbugs-48](rbugs-48.md) | 10 | compiler_eval | all (UBSan, Linux x86_64) | R-devel | `z^y` for complex `z` casts a NaN or huge real `y` to `int` in `mycpow()` before checking its range | [#48](https://github.com/pedrobtz/r-findings/issues/48) | no prior report | `pedrobtz/r-findings#48` |
+| [rbugs-49](rbugs-49.md) | 10 | compiler_eval | all (UBSan, Linux x86_64) | R-devel | `x[[i]]` with a real `i` of 2^63 or more casts it to `R_xlen_t` out of range in `get1index()` | [#49](https://github.com/pedrobtz/r-findings/issues/49) | duplicate of [PR#19051](https://bugs.r-project.org/show_bug.cgi?id=19051) (NEW, open; patch attached) | `pedrobtz/r-findings#49` |
+| [rbugs-50](rbugs-50.md) | 10 | integer_arith, compiler_eval | all (UBSan, Linux x86_64) | R-devel | Integer `*` overflows `int`, which is undefined, in `R_integer_times()` before the overflow check | [#50](https://github.com/pedrobtz/r-findings/issues/50) | duplicate of [PR#19096](https://bugs.r-project.org/show_bug.cgi?id=19096) (NEW, open) | `pedrobtz/r-findings#50` |
 
-R-devel means the CI jobs' R-devel, r91149 or later.
+R-devel means the CI jobs' R-devel, r91149 or later; for Stage 10, the
+sanitized build of r91162.
 
 ## Not R bugs
 
@@ -167,6 +175,25 @@ R-devel means the CI jobs' R-devel, r91149 or later.
   bytes).
 
 ## Documented behaviour left out
+
+Stage 10, sanitized R (`scripts/sanitised-r.sh`, `scripts/run.R`):
+`findings/sanitizer-exclusions.tsv` lists reports that are not R bugs.
+It is empty: no report so far is a false positive. What the sanitizers
+are not asked to check, with the reasons:
+
+- `float-divide-by-zero` is not enabled: WRE 4.3.4 says it "is
+  undesirable for use with R", whose doubles follow IEC 60559.
+- LeakSanitizer is off (`detect_leaks=0`), as are
+  `detect_odr_violation` and `alloc_dealloc_mismatch`: CRAN's settings
+  (WRE 4.3.3, BDR's memtests README). R leaves memory for the system
+  at exit, so every run would end in a leak report.
+- `allocator_may_return_null=1`, so a huge allocation reaches R's own
+  error (zufuzz's `sanitizer_options()`).
+- The C stack is raised to 40 MB (WRE 4.3.3), so ASan's larger frames
+  do not stop deep recursion sooner than on an unsanitized R.
+- The comment at `src/main/arithmetic.c:358` ("UBSAN will warn if this
+  overflows") was not taken as an exclusion: PR#19096 is open about it,
+  so it is rbugs-50.
 
 Differences that R's help documents are dropped where they are
 documented, with the citation in the harness:

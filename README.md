@@ -183,7 +183,7 @@ inputs that never started run again in a fresh process. A report becomes
 the fingerprint
 
 ```text
-decimal_parse: sanitizer: UBSan: signed-integer-overflow: src/main/arithmetic.c:R_strtod5
+date_civil: sanitizer: UBSan: float-cast-overflow: src/main/datetime.c:do_D2POSIXlt
 ```
 
 that is, the harness, the sanitizer, ASan's bug type or UBSan's check,
