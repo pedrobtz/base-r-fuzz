@@ -164,7 +164,32 @@ platform_output <- function(name, value, check = NULL, reference = NULL, documen
   invisible()
 }
 
+# Stage 10: under a sanitized R, scripts/run.R sets BRF_SANITIZER_MARKS,
+# and each input is framed on stderr by a line before it and a line after
+# it (the second from on.exit(), so an R error still closes the frame).
+# A sanitizer writes its report to the same stream, so the frame it falls
+# in names the input. An input that opens a frame and never closes it is
+# the one that ended the process. See scripts/sanitizer.R.
+sanitizer_marks <- nzchar(Sys.getenv("BRF_SANITIZER_MARKS"))
+
+sanitizer_mark <- function(data, what) {
+  key <- digest::digest(data, "sha1", serialize = FALSE)
+  cat(sprintf("\n@@brf-input %s %s@@\n", key, what), file = stderr())
+}
+
 platform_wrap <- function(f) {
+  if (sanitizer_marks) {
+    f <- platform_wrap_hashes(f)
+    return(function(data) {
+      sanitizer_mark(data, "start")
+      on.exit(sanitizer_mark(data, "end"))
+      f(data)
+    })
+  }
+  platform_wrap_hashes(f)
+}
+
+platform_wrap_hashes <- function(f) {
   if (!nzchar(platform_out)) {
     return(f)
   }

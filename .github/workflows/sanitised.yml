@@ -1,0 +1,163 @@
+name: sanitised
+
+# Stage 10: every harness on R-devel built with ASan and UBSan, so memory
+# errors and undefined behaviour are findings too. scripts/sanitised-r.sh
+# says how R is built and why it is built here; scripts/sanitizer.R says
+# how a report becomes a fingerprint.
+
+on:
+  schedule:
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+    inputs:
+      budget:
+        description: Seconds of fuzzing per harness
+        default: "600"
+  pull_request:
+  push:
+    branches: [stage-10-sanitised]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sanitised-${{ github.event.pull_request.number || (github.event_name == 'push' && github.ref) || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  R_SAN_PREFIX: /opt/R-san
+  # For every R the jobs start; scripts/run.R gives its children the same
+  # with UBSan's report_error_type and the harness's input frames.
+  ASAN_OPTIONS: detect_leaks=0:detect_odr_violation=0:alloc_dealloc_mismatch=0:allocator_may_return_null=1:halt_on_error=0:abort_on_error=0
+  UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=0
+
+jobs:
+  build:
+    name: R-devel with ASan and UBSan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    outputs:
+      harnesses: ${{ steps.harnesses.outputs.list }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: List the harnesses
+        id: harnesses
+        run: |
+          list=$(ls harnesses/*.R | grep -v '\.gen\.R$' | xargs -n1 basename | sed 's/\.R$//' | jq -R . | jq -cs .)
+          echo "list=$list" >> "$GITHUB_OUTPUT"
+
+      - name: Install the compilers and R's build libraries
+        run: bash scripts/sanitised-r.sh deps
+
+      - name: Find R trunk's revision
+        id: rev
+        run: echo "rev=$(bash scripts/sanitised-r.sh revision)" >> "$GITHUB_OUTPUT"
+
+      # A build is kept per revision and configuration. Pull requests take
+      # the newest one there is; the nightly and manual runs build trunk's.
+      - uses: actions/cache/restore@v4
+        id: cache
+        with:
+          path: /opt/R-san
+          key: r-devel-san-${{ hashFiles('scripts/sanitised-r.sh') }}-r${{ steps.rev.outputs.rev }}
+          restore-keys: |
+            r-devel-san-${{ hashFiles('scripts/sanitised-r.sh') }}-
+
+      - name: Build R-devel
+        id: build
+        if: ${{ steps.cache.outputs.cache-hit != 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || steps.cache.outputs.cache-matched-key == '') }}
+        run: |
+          sudo rm -rf /opt/R-san
+          bash scripts/sanitised-r.sh build "${{ steps.rev.outputs.rev }}"
+
+      - uses: actions/cache/save@v4
+        if: ${{ steps.build.outcome == 'success' }}
+        with:
+          path: /opt/R-san
+          key: r-devel-san-${{ hashFiles('scripts/sanitised-r.sh') }}-r${{ steps.rev.outputs.rev }}
+
+      - name: Install zufuzz and its dependencies
+        run: |
+          /opt/R-san/bin/Rscript -e 'install.packages(c("codetools", "zufuzz"), repos = c("https://pedrobtz.r-universe.dev", "https://cloud.r-project.org"), Ncpus = 4L)'
+          /opt/R-san/bin/Rscript -e 'library(zufuzz); print(sanitizer_status()); cat(R.version.string, "\n")'
+
+      - name: Say what was built
+        run: |
+          {
+            echo "### R-devel with ASan and UBSan"
+            echo
+            echo "$(/opt/R-san/bin/Rscript -e 'cat(R.version.string)'), $(gcc-14 --version | head -1)."
+            echo "Built in this run: ${{ steps.build.outcome == 'success' }} (cache: ${{ steps.cache.outputs.cache-matched-key || 'none' }})."
+            echo
+            n=$(wc -l < /opt/R-san/build-reports.txt || echo 0)
+            echo "Sanitizer reports while R built its own packages: $n."
+            if [ "$n" -gt 0 ]; then
+              echo; echo '```'; sort /opt/R-san/build-reports.txt | uniq -c | head -50; echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Pack R
+        run: tar -C /opt -czf "$RUNNER_TEMP/r-san.tar.gz" R-san
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: r-devel-san
+          path: ${{ runner.temp }}/r-san.tar.gz
+          retention-days: 3
+
+  fuzz:
+    name: ${{ matrix.harness }}
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        harness: ${{ fromJSON(needs.build.outputs.harnesses) }}
+    env:
+      # Pull requests get five minutes per harness, the nightly thirty.
+      BUDGET: ${{ github.event_name == 'schedule' && '1800' || inputs.budget || '300' }}
+      BRF_SANITIZER: "1"
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install the compilers and R's libraries
+        run: bash scripts/sanitised-r.sh deps
+
+      - uses: actions/download-artifact@v5
+        with:
+          name: r-devel-san
+          path: ${{ runner.temp }}
+
+      - name: Unpack R
+        run: |
+          sudo mkdir -p /opt/R-san
+          sudo chown "$(id -u):$(id -g)" /opt/R-san
+          tar -C /opt -xzf "$RUNNER_TEMP/r-san.tar.gz"
+          echo /opt/R-san/bin >> "$GITHUB_PATH"
+
+      - name: Install the oracle package
+        run: R CMD INSTALL oracle
+
+      - name: Check the oracle
+        run: |
+          Rscript oracle/tests/oracle.R
+          Rscript oracle/tests/utf8.R
+          Rscript oracle/tests/integer.R
+
+      # WRE 4.3.3: "It can be helpful to increase the stack size, for
+      # example to 40MB": ASan's frames are larger, and R would otherwise
+      # stop deep recursion sooner than an unsanitized R does.
+      - name: Run the harness
+        run: |
+          ulimit -s 40960
+          Rscript scripts/run.R "${{ matrix.harness }}" "$BUDGET"
+
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: findings-sanitised-${{ matrix.harness }}
+          path: run-output/
+          if-no-files-found: ignore
