@@ -31,13 +31,23 @@ the logarithm rounds down for some exact powers of 16, so
 binade), 1,022 differed from glibc's on aarch64, all with a leading 0,
 and 64 on x86_64, all with a leading 2.
 
+A third run of the same build on Windows x86_64 found one more form.
+The number of exponent digits was also counted with a logarithm, and
+there `log10l(1000)` came out above 3, so `sprintf("%a", 2^999)` gave
+`"0x1p+0999"`. Of the 112,225 strings, 164 differed from glibc's: 102
+with the exponent 999 or -999 in four digits and 62 with a leading 2.
+The other two runs gave `"0x1p+999"` and 64 with a leading 2. The logs
+do not name the processor, but the build and the inputs were the same,
+so the x87 logarithm differs between machines. Rosetta 2's x87
+emulation writes `"0x1p+0999"` too.
+
 ## Bugzilla and R-devel
 
 No Bugzilla report mentions trio or `%a` output on Windows. Patch
 ready: commit 2 of
 [pedrobtz/r-svn#15](https://github.com/pedrobtz/r-svn/pull/15), in
 [group 2](../reports/group-2-windows-formatting.md), which also counts
-the exponent's digits without a logarithm.
+the exponent's digits with integer arithmetic.
 
 ## Fingerprints
 
@@ -50,4 +60,5 @@ form with glibc's.
 <!-- markdownlint-disable MD013 -->
 - [run 51862617131](https://github.com/pedrobtz/base-r-fuzz/actions/runs/51862617131) (PR #3)
 - [run 51933765385](https://github.com/pedrobtz/base-r-fuzz/actions/runs/51933765385) (PR #17: group 2's patch; 0 of 112,225 `%a` strings differ from glibc's on either architecture)
+- [run 51958645448](https://github.com/pedrobtz/base-r-fuzz/actions/runs/51958645448) (PR #17: unpatched x86_64 gives `"0x1p+0999"` for 2^999, and 164 of 112,225 `%a` strings differ; patched, 0 on either architecture)
 <!-- markdownlint-enable MD013 -->
