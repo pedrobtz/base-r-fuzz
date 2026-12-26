@@ -72,6 +72,8 @@
 # where long double is double (rbugs-4a), so the source text gave each
 # platform other constants and every program using them differed.
 #
+# Messages are compared with ASCII quotes: ?sQuote leaves the quotation
+# marks to the locale (Windows writes '+' where Unix writes \u2018+\u2019).
 # A program whose %% lost all accuracy (R's warning) is marked documented:
 # ?Arithmetic says %% results "may be platform-dependent".
 #
@@ -405,8 +407,22 @@ test_one_input <- function(data) {
   modulus <- if (grepl("complete loss of accuracy in modulus", paste(unlist(oracles), collapse = " "), fixed = TRUE)) {
     "?Arithmetic: %% with complete loss of accuracy is platform-dependent"
   }
-  platform_output("interpreted", oracles$closure, documented = modulus)
-  platform_output("toplevel", oracles$toplevel, documented = modulus)
+  # Messages quote with directional quotes on Unix-alikes and ASCII ones
+  # on Windows (?sQuote: "The choice of the appropriate quotation marks
+  # depends on both the locale and the available character sets"), so
+  # they are compared with ASCII quotes.
+  ascii_quotes <- function(x) {
+    if (is.character(x)) {
+      gsub("[\u2018\u2019]", "'", gsub("[\u201c\u201d]", "\"", x))
+    } else if (is.list(x) && !is.object(x)) {
+      x[] <- lapply(x, ascii_quotes)
+      x
+    } else {
+      x
+    }
+  }
+  platform_output("interpreted", ascii_quotes(oracles$closure), documented = modulus)
+  platform_output("toplevel", ascii_quotes(oracles$toplevel), documented = modulus)
   failures <- character()
   classes <- list()
   for (mode in c(closure_modes, toplevel_modes)) {

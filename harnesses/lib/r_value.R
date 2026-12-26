@@ -1066,13 +1066,33 @@ code_function_name <- function(state) {
   if (bare %in% operators || grepl("^%.*%$", bare)) "f" else name
 }
 
+# A double as a hex literal written from its bits. Decimal text
+# (sprintf("%.15g")) gave each platform another value: Windows prints the
+# digits wrongly (rbugs-4b) and R's parser rounds decimal text differently
+# where long double is double (rbugs-4a), so the code differed before
+# deparse() saw it, and Stage 9 compares platforms. A normal number's 53
+# bits parse exactly from hex everywhere; zero and subnormals (whose
+# exponent R 4.6.2 parses wrongly, rbugs-5) are written as 0 and 1.
+code_hex <- function(x) {
+  if (x == 0 || x < .Machine$double.xmin) {
+    return(if (x == 0) "0" else "1")
+  }
+  b <- writeBin(x, raw(), size = 8L, endian = "big")
+  bits <- rawToBits(rev(b)) # least significant first
+  e <- sum(as.integer(bits[53:63]) * 2^(0:10)) - 1023
+  hex <- paste(rev(format(rev(b)[1:7])), collapse = "")
+  frac <- substring(paste0(sprintf("%x", as.integer(b[[2L]]) %% 16L), substr(hex, 3L, 14L)), 1L, 13L)
+  frac <- sub("0+$", "", frac)
+  paste0("0x1", if (nzchar(frac)) paste0(".", frac), "p", e)
+}
+
 code_constant <- function(state) {
   switch(pick(state, c(double = 3, hex = 1, integer = 2, complex = 1, string = 2, word = 2)),
     double = {
       x <- abs(gen_double(state))
-      if (is.finite(x)) sprintf("%.15g", x) else "1"
+      if (is.finite(x)) code_hex(x) else "1"
     },
-    hex = sprintf("%a", abs(int_in(state, 0L, 99999L) * 2^int_in(state, -60L, 60L))),
+    hex = code_hex(abs(int_in(state, 0L, 99999L) * 2^int_in(state, -60L, 60L))),
     integer = paste0(int_in(state, 0L, .Machine$integer.max), "L"),
     complex = paste0(int_in(state, 0L, 999L), "i"),
     string = {
