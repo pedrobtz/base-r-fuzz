@@ -1992,3 +1992,163 @@ compiler_eval: jit: second: warnings: extra: switch	*	pedrobtz/r-bugs#31	compile
 compiler_eval: jit: second: warnings: extra: switch, argument default	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
 compiler_eval: jit: second: warnings: extra: switch, argument missing	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
 compiler_eval: jit: second: warnings: missing: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
+altrep_compare: sort (na.last NA): value: length: wrap_integer (sorted) of ordinary, NA	*	pedrobtz/r-findings#35	sorted_fpass takes na.last = NA as NA last and ignores the no-NA flag
+altrep_compare: sort (na.last NA): value: length: wrap_integer (sorted) of ordinary, with dim	*	pedrobtz/r-findings#35	sorted_fpass takes na.last = NA as NA last and ignores the no-NA flag
+altrep_compare: sort (na.last NA): value: length: wrap_integer (sorted) of wrapper, NA	*	pedrobtz/r-findings#35	sorted_fpass takes na.last = NA as NA last and ignores the no-NA flag
+altrep_compare: sort (na.last NA): value: length: wrap_integer (sorted) of wrapper, with dim	*	pedrobtz/r-findings#35	sorted_fpass takes na.last = NA as NA last and ignores the no-NA flag
+altrep_compare: sort (na.last NA): value: length: wrap_real (sorted) of ordinary, NA	*	pedrobtz/r-findings#35	sorted_fpass takes na.last = NA as NA last and ignores the no-NA flag
+altrep_compare: sort (na.last NA): value: length: wrap_real (sorted) of ordinary, with dim	*	pedrobtz/r-findings#35	sorted_fpass takes na.last = NA as NA last and ignores the no-NA flag
+altrep_compare: sort (na.last NA): value: length: wrap_real (sorted) of wrapper, NA	*	pedrobtz/r-findings#35	sorted_fpass takes na.last = NA as NA last and ignores the no-NA flag
+altrep_compare: sort (na.last NA): value: length: wrap_real (sorted) of wrapper, with dim	*	pedrobtz/r-findings#35	sorted_fpass takes na.last = NA as NA last and ignores the no-NA flag
+altrep_compare: order (na.last NA): value: length: wrap_integer (sorted) of ordinary, NA	*	pedrobtz/r-findings#35	sorted_fpass takes na.last = NA as NA last and ignores the no-NA flag
+altrep_compare: order (na.last NA): value: length: wrap_integer (sorted) of ordinary, with dim	*	pedrobtz/r-findings#35	sorted_fpass takes na.last = NA as NA last and ignores the no-NA flag
+altrep_compare: order (na.last NA): value: length: wrap_integer (sorted) of wrapper, NA	*	pedrobtz/r-findings#35	sorted_fpass takes na.last = NA as NA last and ignores the no-NA flag
+altrep_compare: order (na.last NA): value: length: wrap_integer (sorted) of wrapper, with dim	*	pedrobtz/r-findings#35	sorted_fpass takes na.last = NA as NA last and ignores the no-NA flag
+altrep_compare: order (na.last NA): value: length: wrap_real (sorted) of ordinary, NA	*	pedrobtz/r-findings#35	sorted_fpass takes na.last = NA as NA last and ignores the no-NA flag
+altrep_compare: order (na.last NA): value: length: wrap_real (sorted) of ordinary, with dim	*	pedrobtz/r-findings#35	sorted_fpass takes na.last = NA as NA last and ignores the no-NA flag
+altrep_compare: order (na.last NA): value: length: wrap_real (sorted) of wrapper, NA	*	pedrobtz/r-findings#35	sorted_fpass takes na.last = NA as NA last and ignores the no-NA flag
+altrep_compare: order (na.last NA): value: length: wrap_real (sorted) of wrapper, with dim	*	pedrobtz/r-findings#35	sorted_fpass takes na.last = NA as NA last and ignores the no-NA flag
+altrep_compare: step sort (na.last NA): value: length: wrap_integer (sorted) of ordinary, NA	*	pedrobtz/r-findings#35	sorted_fpass takes na.last = NA as NA last and ignores the no-NA flag
+altrep_compare: step sort (na.last NA): value: length: wrap_integer (sorted) of ordinary, with dim	*	pedrobtz/r-findings#35	sorted_fpass takes na.last = NA as NA last and ignores the no-NA flag
+altrep_compare: step sort (na.last NA): value: length: wrap_integer (sorted) of wrapper, NA	*	pedrobtz/r-findings#35	sorted_fpass takes na.last = NA as NA last and ignores the no-NA flag
+altrep_compare: step sort (na.last NA): value: length: wrap_integer (sorted) of wrapper, with dim	*	pedrobtz/r-findings#35	sorted_fpass takes na.last = NA as NA last and ignores the no-NA flag
+altrep_compare: step sort (na.last NA): value: length: wrap_real (sorted) of ordinary, NA	*	pedrobtz/r-findings#35	sorted_fpass takes na.last = NA as NA last and ignores the no-NA flag
+altrep_compare: step sort (na.last NA): value: length: wrap_real (sorted) of ordinary, with dim	*	pedrobtz/r-findings#35	sorted_fpass takes na.last = NA as NA last and ignores the no-NA flag
+altrep_compare: step sort (na.last NA): value: length: wrap_real (sorted) of wrapper, NA	*	pedrobtz/r-findings#35	sorted_fpass takes na.last = NA as NA last and ignores the no-NA flag
+altrep_compare: step sort (na.last NA): value: length: wrap_real (sorted) of wrapper, with dim	*	pedrobtz/r-findings#35	sorted_fpass takes na.last = NA as NA last and ignores the no-NA flag
+altrep_compare: sort: value: attributes: wrap_integer of ordinary, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort: value: attributes: wrap_integer of compact_intseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort: value: attributes: wrap_integer of compact_realseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort: value: attributes: wrap_integer of wrapper, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort: value: attributes: wrap_integer (sorted) of ordinary, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort: value: attributes: wrap_integer (sorted) of compact_intseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort: value: attributes: wrap_integer (sorted) of compact_realseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort: value: attributes: wrap_integer (sorted) of wrapper, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort: value: attributes: wrap_real of ordinary, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort: value: attributes: wrap_real of compact_intseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort: value: attributes: wrap_real of compact_realseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort: value: attributes: wrap_real of wrapper, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort: value: attributes: wrap_real (sorted) of ordinary, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort: value: attributes: wrap_real (sorted) of compact_intseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort: value: attributes: wrap_real (sorted) of compact_realseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort: value: attributes: wrap_real (sorted) of wrapper, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort (na.last NA): value: attributes: wrap_integer of ordinary, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort (na.last NA): value: attributes: wrap_integer of compact_intseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort (na.last NA): value: attributes: wrap_integer of compact_realseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort (na.last NA): value: attributes: wrap_integer of wrapper, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort (na.last NA): value: attributes: wrap_integer (sorted) of ordinary, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort (na.last NA): value: attributes: wrap_integer (sorted) of compact_intseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort (na.last NA): value: attributes: wrap_integer (sorted) of compact_realseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort (na.last NA): value: attributes: wrap_integer (sorted) of wrapper, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort (na.last NA): value: attributes: wrap_real of ordinary, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort (na.last NA): value: attributes: wrap_real of compact_intseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort (na.last NA): value: attributes: wrap_real of compact_realseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort (na.last NA): value: attributes: wrap_real of wrapper, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort (na.last NA): value: attributes: wrap_real (sorted) of ordinary, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort (na.last NA): value: attributes: wrap_real (sorted) of compact_intseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort (na.last NA): value: attributes: wrap_real (sorted) of compact_realseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: sort (na.last NA): value: attributes: wrap_real (sorted) of wrapper, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort: value: attributes: wrap_integer of ordinary, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort: value: attributes: wrap_integer of compact_intseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort: value: attributes: wrap_integer of compact_realseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort: value: attributes: wrap_integer of wrapper, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort: value: attributes: wrap_integer (sorted) of ordinary, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort: value: attributes: wrap_integer (sorted) of compact_intseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort: value: attributes: wrap_integer (sorted) of compact_realseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort: value: attributes: wrap_integer (sorted) of wrapper, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort: value: attributes: wrap_real of ordinary, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort: value: attributes: wrap_real of compact_intseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort: value: attributes: wrap_real of compact_realseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort: value: attributes: wrap_real of wrapper, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort: value: attributes: wrap_real (sorted) of ordinary, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort: value: attributes: wrap_real (sorted) of compact_intseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort: value: attributes: wrap_real (sorted) of compact_realseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort: value: attributes: wrap_real (sorted) of wrapper, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort (na.last NA): value: attributes: wrap_integer of ordinary, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort (na.last NA): value: attributes: wrap_integer of compact_intseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort (na.last NA): value: attributes: wrap_integer of compact_realseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort (na.last NA): value: attributes: wrap_integer of wrapper, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort (na.last NA): value: attributes: wrap_integer (sorted) of ordinary, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort (na.last NA): value: attributes: wrap_integer (sorted) of compact_intseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort (na.last NA): value: attributes: wrap_integer (sorted) of compact_realseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort (na.last NA): value: attributes: wrap_integer (sorted) of wrapper, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort (na.last NA): value: attributes: wrap_real of ordinary, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort (na.last NA): value: attributes: wrap_real of compact_intseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort (na.last NA): value: attributes: wrap_real of compact_realseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort (na.last NA): value: attributes: wrap_real of wrapper, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort (na.last NA): value: attributes: wrap_real (sorted) of ordinary, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort (na.last NA): value: attributes: wrap_real (sorted) of compact_intseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort (na.last NA): value: attributes: wrap_real (sorted) of compact_realseq, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: step sort (na.last NA): value: attributes: wrap_real (sorted) of wrapper, with dim	*	pedrobtz/r-findings#36	sort()'s fast path drops dim and dimnames, its radix path keeps them
+altrep_compare: print: value: value: compact_realseq	*	pedrobtz/r-findings#37	formatRealS keeps the digits of the first 512-element region
+altrep_compare: print: value: value: compact_realseq, integer limits	*	pedrobtz/r-findings#37	formatRealS keeps the digits of the first 512-element region
+altrep_compare: print: value: value: compact_realseq, past 2^53	*	pedrobtz/r-findings#37	formatRealS keeps the digits of the first 512-element region
+altrep_compare: unique: value: length: compact_realseq, past 2^53	*	pedrobtz/r-findings#38	compact_realseq_Get_region rounds n1 + k + i twice, Elt rounds n1 + inc * i once
+altrep_compare: unique: value: length: wrap_real of compact_realseq, past 2^53	*	pedrobtz/r-findings#38	compact_realseq_Get_region rounds n1 + k + i twice, Elt rounds n1 + inc * i once
+altrep_compare: unique: value: length: wrap_real (sorted) of compact_realseq, past 2^53	*	pedrobtz/r-findings#38	compact_realseq_Get_region rounds n1 + k + i twice, Elt rounds n1 + inc * i once
+altrep_compare: unique: value: value: compact_realseq, past 2^53	*	pedrobtz/r-findings#38	compact_realseq_Get_region rounds n1 + k + i twice, Elt rounds n1 + inc * i once
+altrep_compare: unique: value: value: wrap_real of compact_realseq, past 2^53	*	pedrobtz/r-findings#38	compact_realseq_Get_region rounds n1 + k + i twice, Elt rounds n1 + inc * i once
+altrep_compare: unique: value: value: wrap_real (sorted) of compact_realseq, past 2^53	*	pedrobtz/r-findings#38	compact_realseq_Get_region rounds n1 + k + i twice, Elt rounds n1 + inc * i once
+altrep_compare: duplicated: value: length: compact_realseq, past 2^53	*	pedrobtz/r-findings#38	compact_realseq_Get_region rounds n1 + k + i twice, Elt rounds n1 + inc * i once
+altrep_compare: duplicated: value: length: wrap_real of compact_realseq, past 2^53	*	pedrobtz/r-findings#38	compact_realseq_Get_region rounds n1 + k + i twice, Elt rounds n1 + inc * i once
+altrep_compare: duplicated: value: length: wrap_real (sorted) of compact_realseq, past 2^53	*	pedrobtz/r-findings#38	compact_realseq_Get_region rounds n1 + k + i twice, Elt rounds n1 + inc * i once
+altrep_compare: duplicated: value: value: compact_realseq, past 2^53	*	pedrobtz/r-findings#38	compact_realseq_Get_region rounds n1 + k + i twice, Elt rounds n1 + inc * i once
+altrep_compare: duplicated: value: value: wrap_real of compact_realseq, past 2^53	*	pedrobtz/r-findings#38	compact_realseq_Get_region rounds n1 + k + i twice, Elt rounds n1 + inc * i once
+altrep_compare: duplicated: value: value: wrap_real (sorted) of compact_realseq, past 2^53	*	pedrobtz/r-findings#38	compact_realseq_Get_region rounds n1 + k + i twice, Elt rounds n1 + inc * i once
+altrep_compare: sum: value: value: compact_realseq	*	pedrobtz/r-findings#38	compact_realseq_Sum's closed form is not correctly rounded from 2^52
+altrep_compare: sum: value: value: compact_realseq, integer limits	*	pedrobtz/r-findings#38	compact_realseq_Sum's closed form is not correctly rounded from 2^52
+altrep_compare: sum: value: value: compact_realseq, past 2^53	*	pedrobtz/r-findings#38	compact_realseq_Sum's closed form is not correctly rounded from 2^52
+altrep_compare: construct seq.int by: NA: integer min	*	pedrobtz/r-findings#39	R 4.6.2 only, fixed in R-devel r90933: do_seq() takes INT_MIN as an integer
+altrep_compare: construct seq.int by: NA: past integer min	*	pedrobtz/r-findings#39	R 4.6.2 only, fixed in R-devel r90933: do_seq() takes INT_MIN as an integer
+altrep_compare: construct seq.int to by: NA: integer min	*	pedrobtz/r-findings#39	R 4.6.2 only, fixed in R-devel r90933: do_seq() takes INT_MIN as an integer
+altrep_compare: construct seq.int to by: NA: past integer min	*	pedrobtz/r-findings#39	R 4.6.2 only, fixed in R-devel r90933: do_seq() takes INT_MIN as an integer
+altrep_compare: construct seq.int length.out: NA: integer min	*	pedrobtz/r-findings#39	R 4.6.2 only, fixed in R-devel r90933: do_seq() takes INT_MIN as an integer
+altrep_compare: construct seq.int length.out: NA: past integer min	*	pedrobtz/r-findings#39	R 4.6.2 only, fixed in R-devel r90933: do_seq() takes INT_MIN as an integer
+altrep_compare: serialize: value: unreadable: wrap_integer of wrapper	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: value: unreadable: wrap_integer of wrapper, NA	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: value: unreadable: wrap_integer of wrapper, with dim	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: value: unreadable: wrap_integer of wrapper, empty	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: value: unreadable: wrap_integer of wrapper, length 1	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: value: unreadable: wrap_integer of wrapper, with attributes	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: value: unreadable: wrap_integer (sorted) of wrapper	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: value: unreadable: wrap_integer (sorted) of wrapper, NA	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: value: unreadable: wrap_integer (sorted) of wrapper, with dim	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: value: unreadable: wrap_integer (sorted) of wrapper, empty	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: value: unreadable: wrap_integer (sorted) of wrapper, length 1	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: value: unreadable: wrap_integer (sorted) of wrapper, with attributes	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: value: unreadable: wrap_real of wrapper	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: value: unreadable: wrap_real of wrapper, NA	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: value: unreadable: wrap_real of wrapper, with dim	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: value: unreadable: wrap_real of wrapper, empty	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: value: unreadable: wrap_real of wrapper, length 1	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: value: unreadable: wrap_real of wrapper, with attributes	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: value: unreadable: wrap_real (sorted) of wrapper	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: value: unreadable: wrap_real (sorted) of wrapper, NA	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: value: unreadable: wrap_real (sorted) of wrapper, with dim	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: value: unreadable: wrap_real (sorted) of wrapper, empty	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: value: unreadable: wrap_real (sorted) of wrapper, length 1	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: value: unreadable: wrap_real (sorted) of wrapper, with attributes	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: original: unreadable: wrap_integer of wrapper	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: original: unreadable: wrap_integer of wrapper, NA	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: original: unreadable: wrap_integer of wrapper, with dim	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: original: unreadable: wrap_integer of wrapper, empty	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: original: unreadable: wrap_integer of wrapper, length 1	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: original: unreadable: wrap_integer of wrapper, with attributes	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: original: unreadable: wrap_integer (sorted) of wrapper	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: original: unreadable: wrap_integer (sorted) of wrapper, NA	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: original: unreadable: wrap_integer (sorted) of wrapper, with dim	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: original: unreadable: wrap_integer (sorted) of wrapper, empty	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: original: unreadable: wrap_integer (sorted) of wrapper, length 1	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: original: unreadable: wrap_integer (sorted) of wrapper, with attributes	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: original: unreadable: wrap_real of wrapper	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: original: unreadable: wrap_real of wrapper, NA	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: original: unreadable: wrap_real of wrapper, with dim	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: original: unreadable: wrap_real of wrapper, empty	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: original: unreadable: wrap_real of wrapper, length 1	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: original: unreadable: wrap_real of wrapper, with attributes	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: original: unreadable: wrap_real (sorted) of wrapper	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: original: unreadable: wrap_real (sorted) of wrapper, NA	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: original: unreadable: wrap_real (sorted) of wrapper, with dim	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: original: unreadable: wrap_real (sorted) of wrapper, empty	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: original: unreadable: wrap_real (sorted) of wrapper, length 1	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: serialize: original: unreadable: wrap_real (sorted) of wrapper, with attributes	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT

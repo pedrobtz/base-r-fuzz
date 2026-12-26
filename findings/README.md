@@ -15,10 +15,12 @@ filed yet. A duplicate has the same function and the same behaviour;
 related means an earlier report on the same code or input that does
 not cover this behaviour.
 
-There are 52 bugs. 6 duplicate an open or closed report,
-3 are already fixed in R-devel, 15 are related to an
-earlier report, and 28 have no prior report. Stage 7's four (rbugs-31
-to rbugs-34) were checked on 2026-12-26 as well.
+There are 59 bugs. 6 duplicate an open or closed report,
+5 are already fixed in R-devel (one of them, rbugs-40, duplicates a
+closed report too), 15 are related to an earlier report, and
+33 have no prior report. Stage 7's four (rbugs-31 to rbugs-34) and
+Stage 8's seven (rbugs-35 to rbugs-40) were checked on 2026-12-26 as
+well.
 
 ## Catalogue
 
@@ -76,6 +78,13 @@ to rbugs-34) were checked on 2026-12-26 as well.
 | [rbugs-32](rbugs-32.md) | 7 | compiler_eval | all | 4.6.2, R-devel | Byte code makes invisible values visible: `return(x <- 1)`, and tail values at optimize level 1 | [#32](https://github.com/pedrobtz/r-bugs/issues/32) | no prior report; related to [PR#18813](https://bugs.r-project.org/show_bug.cgi?id=18813) | `pedrobtz/r-bugs#32` (aspect `visible`) |
 | [rbugs-33](rbugs-33.md) | 7 | compiler_eval | all | 4.6.2, R-devel | Byte-compiled `log(x, b)` fails on a missing `b` that the interpreter takes as the default base | [#33](https://github.com/pedrobtz/r-bugs/issues/33) | no prior report | `pedrobtz/r-bugs#33` (class `log, argument missing`) |
 | [rbugs-34](rbugs-34.md) | 7 | compiler_eval | all | 4.6.2, R-devel | Since R 4.6.0, interpreted `sin(-0)` (and 9 more) is `+0`; byte code gives `-0` | [#34](https://github.com/pedrobtz/r-bugs/issues/34) | no prior report; related to [PR#19286](https://bugs.r-project.org/show_bug.cgi?id=19286) (CONFIRMED, open) | `pedrobtz/r-bugs#34` (classes `sin`, `tan`, ..., `log1p`) |
+| [rbugs-35](rbugs-35.md) | 8 | altrep_compare | all | 4.6.2, R-devel | `sort()`, `order()` and `sort.list()` with `na.last = NA` keep the NAs of a vector known to be sorted | [#35](https://github.com/pedrobtz/r-findings/issues/35) | no prior report | `pedrobtz/r-findings#35` |
+| [rbugs-36](rbugs-36.md) | 8 | altrep_compare | all | 4.6.2, R-devel | `sort()` keeps a 1-d array's `dim` and `dimnames` unless its fast path applies, though `?sort` says all attributes but names are removed | [#36](https://github.com/pedrobtz/r-findings/issues/36) | no prior report | `pedrobtz/r-findings#36` |
+| [rbugs-37](rbugs-37.md) | 8 | altrep_compare | all | 4.6.2, R-devel | `print()` of a `compact_realseq` of more than 512 elements takes the digits of its first 512 | [#37](https://github.com/pedrobtz/r-findings/issues/37) | no prior report | `pedrobtz/r-findings#37` |
+| [rbugs-38a](rbugs-38a.md) | 8 | altrep_compare | all | 4.6.2, R-devel | Past 2^53 a `compact_realseq` gives other elements by region than one at a time (`unique()`, `duplicated()`) | [#38](https://github.com/pedrobtz/r-findings/issues/38) | no prior report | `pedrobtz/r-findings#38` rows whose note starts "compact_realseq_Get_region" |
+| [rbugs-38b](rbugs-38b.md) | 8 | altrep_compare | all | 4.6.2, R-devel | From 2^52 the `sum()` of a `compact_realseq` is not its correctly rounded sum | [#38](https://github.com/pedrobtz/r-findings/issues/38) | no prior report | `pedrobtz/r-findings#38` rows whose note starts "compact_realseq_Sum" |
+| [rbugs-39](rbugs-39.md) | 8 | altrep_compare | all | 4.6.2 only | `seq.int()` with `length.out` gives NA where a sequence reaches -2^31 | [#39](https://github.com/pedrobtz/r-findings/issues/39) | fixed in R-devel [r90933](https://github.com/r-devel/r-svn/commit/1670ac67470218ed78ded17547c839bd5ac6b2c5) | `pedrobtz/r-findings#39` |
+| [rbugs-40](rbugs-40.md) | 8 | altrep_compare | all | 4.6.2 only | A wrapper of a wrapper is unusable after `serialize()`: "REFCNT on locked WRAPPER data" | [#40](https://github.com/pedrobtz/r-findings/issues/40) | duplicate of [PR#19354](https://bugs.r-project.org/show_bug.cgi?id=19354) item 1 (CLOSED FIXED; the maintainer's own report), fixed in R-devel [r90948](https://github.com/r-devel/r-svn/commit/654a9ec742a7e1b2293c4fe8dbbf441a16dde6bd) | `pedrobtz/r-findings#40` |
 
 R-devel means the CI jobs' R-devel, r91149 or later.
 
@@ -104,11 +113,22 @@ R-devel means the CI jobs' R-devel, r91149 or later.
   `substr()` check; a Table 3-7 predicate in the oracle test), PR #7
   (the byte compiler's `-0` folding, now rbugs-29, made a decoder
   nondeterministic), PR #9 (date arithmetic compared as exact, an
-  off-by-one in the oracle's floor, an integer/double `identical()`)
-  and PR #14 (`paste0(".c", integer(0))` is `".c"`; a constant-pool
+  off-by-one in the oracle's floor, an integer/double `identical()`),
+  PR #14 (`paste0(".c", integer(0))` is `".c"`; a constant-pool
   check that wanted a sign-only difference, though `1 %/% -0` is
   `-Inf`; a value or visibility difference counted when one side
-  failed).
+  failed) and PR #21 (copying the vector under test with `writeBin()`
+  asked for a writable data pointer, which clears a wrapper's
+  sortedness, and hid the `na.last = NA` bug, so the ALTREP vector is
+  now built anew for every check; `attributes<-` wraps any referenced
+  vector, so the "ordinary" copy was a `wrap_real`, and the copy sets
+  attributes one `attr<-` at a time; `writeBin()` refuses a 1-d array;
+  arithmetic past 2^53, where `seq.int()` derives a rounded `to`;
+  `scipen` below -9 is clamped with a warning; one bug in a step gave a
+  fingerprint to every check after it, so steps are compared one at a
+  time; the fingerprints split one bug by the direction of a sort, the
+  no-NA flag and every combination of edges, 58 of them for six bugs,
+  so a class now names one edge).
 
 ## Documented behaviour left out
 
@@ -139,3 +159,11 @@ documented, with the citation in the harness:
   first class of a missing argument's error, `evalError` interpreted
   and `getvarError` compiled (R 4.5.0's NEWS, R's
   `tests/reg-tests-1e.R`).
+- `harnesses/altrep_compare.R` (Stage 8): `sum()` of a `compact_realseq`
+  when it is the correctly rounded exact sum (`?sum`: extended-precision
+  accumulators are "possibly platform-dependent"), the type of
+  `seq.int()` and `seq()` (`?seq`: "programmers should not rely on
+  which"), whether a result is ALTREP and the loss of a wrapper's
+  metadata, the options a deferred conversion records (R 3.6.0's NEWS on
+  `OutDec`), the values of sequences past 2^53, and Quicksort's order of
+  ties (`?sort`), which is not generated.

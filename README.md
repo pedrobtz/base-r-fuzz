@@ -17,8 +17,10 @@ pedrobtz/r-bugs. [PLAN.md](PLAN.md) has the design and the stages.
   exact decimal arithmetic of the number harnesses, the 32-bit
   arithmetic of the integer ones, the R value decoder and comparator
   of the serialization harnesses (`r_value.R`), the proleptic
-  Gregorian calendar of the date harnesses (`civil.R`), and the program
-  generator and shrinker of the byte compiler harness (`bc_program.R`).
+  Gregorian calendar of the date harnesses (`civil.R`), the program
+  generator and shrinker of the byte compiler harness (`bc_program.R`),
+  and the case decoder of the ALTREP harness, which builds each vector
+  through R's ALTREP classes and as an ordinary copy (`altrep_case.R`).
   It is not a harness.
 - `oracle/`: an R package whose C code calls the C runtime's `snprintf()`
   and `strtod()` (`oracle::c_snprintf()`, `oracle::c_strtod()`), so that
