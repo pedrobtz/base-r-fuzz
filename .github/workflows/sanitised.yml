@@ -82,6 +82,14 @@ jobs:
           /opt/R-san/bin/Rscript -e 'install.packages(c("codetools", "zufuzz"), repos = c("https://pedrobtz.r-universe.dev", "https://cloud.r-project.org"), Ncpus = 4L)'
           /opt/R-san/bin/Rscript -e 'library(zufuzz); print(sanitizer_status()); cat(R.version.string, "\n")'
 
+      # TEMPORARY (Stage 10 triage): the candidates' minimal reproductions.
+      - name: Reproduce the candidates
+        run: |
+          for e in 'as.POSIXlt(.Date(1e27))' 'format(.Date(1e27))' '(1+1i)^NaN' '(2+0i)^1e10' 'try(list(1)[[1e308]])' '46341L * 46341L' 'as.POSIXlt(.POSIXct(1e19, "UTC"))' 'as.POSIXlt(.POSIXct(-1e19, "UTC"))' 'as.integer("NaN")'; do
+            echo "### > $e"
+            /opt/R-san/bin/Rscript -e "print($e)" 2>&1 | head -12
+          done
+
       # Once here rather than in every harness's job: the UTF-8 self-test
       # takes about nine minutes on this R. The installed oracle is packed
       # with R.
@@ -91,14 +99,6 @@ jobs:
           /opt/R-san/bin/Rscript oracle/tests/oracle.R
           /opt/R-san/bin/Rscript oracle/tests/utf8.R
           /opt/R-san/bin/Rscript oracle/tests/integer.R
-
-      # TEMPORARY (Stage 10 triage): the candidates' minimal reproductions.
-      - name: Reproduce the candidates
-        run: |
-          for e in 'as.POSIXlt(.Date(1e27))' 'format(.Date(1e27))' '(1+1i)^NaN' '(2+0i)^1e10' 'try(list(1)[[1e308]])' '46341L * 46341L' 'as.POSIXlt(.POSIXct(1e19, "UTC"))' 'as.POSIXlt(.POSIXct(-1e19, "UTC"))' 'as.integer("NaN")'; do
-            echo "### > $e"
-            /opt/R-san/bin/Rscript -e "print($e)" 2>&1 | head -12
-          done
 
       - name: Say what was built
         run: |
