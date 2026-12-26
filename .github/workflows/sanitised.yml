@@ -95,7 +95,7 @@ jobs:
       # TEMPORARY (Stage 10 triage): the candidates' minimal reproductions.
       - name: Reproduce the candidates
         run: |
-          for e in 'as.POSIXlt(.Date(1e25))' '(1+1i)^NaN' '(2+0i)^1e10' 'try(list(1)[[1e308]])' '46341L * 46341L'; do
+          for e in 'as.POSIXlt(.Date(1e25))' '(1+1i)^NaN' '(2+0i)^1e10' 'try(list(1)[[1e308]])' '46341L * 46341L' 'as.POSIXlt(.POSIXct(1e19, "UTC"))' 'as.POSIXlt(.POSIXct(-1e19, "UTC"))' 'as.integer("NaN")'; do
             echo "### > $e"
             /opt/R-san/bin/Rscript -e "print($e)" 2>&1 | head -12
           done
