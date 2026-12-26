@@ -1,4 +1,4 @@
-From adba48775a8c79bf5fe0e2aec90efa438bbcb13b Mon Sep 17 00:00:00 2001
+From a35fd17545ef2a45e99d9db0a23607358d8e7865 Mon Sep 17 00:00:00 2001
 From: pedrobtz <2864346+pedrobtz@users.noreply.github.com>
 Date: Sat, 26 Dec 2026 10:44:11 +0100
 Subject: [PATCH 4/4] sprintf(): no extra zero for %-#.<n>o on Windows (trio)
@@ -30,10 +30,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  4 files changed, 25 insertions(+), 3 deletions(-)
 
 diff --git a/doc/NEWS.Rd b/doc/NEWS.Rd
-index d6f666485c..cdc14fe6fc 100644
+index a2bfb12682..d6fb86848e 100644
 --- a/doc/NEWS.Rd
 +++ b/doc/NEWS.Rd
-@@ -760,6 +760,10 @@
+@@ -761,6 +761,10 @@
        \item On Windows, \code{sprintf()} no longer applies the space flag
        to \code{\%o}, \code{\%x} and \code{\%X}, as C does not:
        \code{sprintf("\% x", 255L)} gave \code{" ff"}.
@@ -45,7 +45,7 @@ index d6f666485c..cdc14fe6fc 100644
    }
  }
 diff --git a/src/extra/trio/trio.c b/src/extra/trio/trio.c
-index a4f0435630..3d0876d01e 100644
+index 4acce4212f..a2fd2373eb 100644
 --- a/src/extra/trio/trio.c
 +++ b/src/extra/trio/trio.c
 @@ -2514,7 +2514,10 @@ TRIO_ARGS6((self, number, flags, width, precision, base),
@@ -86,7 +86,7 @@ index 87f326b693..e21a2e47a8 100644
        \code{g} and \code{G}, trailing zeros will not be removed.
      }
 diff --git a/tests/reg-tests-1e.R b/tests/reg-tests-1e.R
-index 696ccd2dc3..0646e33efd 100644
+index fe2035f658..ac31752b61 100644
 --- a/tests/reg-tests-1e.R
 +++ b/tests/reg-tests-1e.R
 @@ -5051,6 +5051,18 @@ stopifnot(exprs = {

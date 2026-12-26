@@ -15,17 +15,18 @@ filed yet. A duplicate has the same function and the same behaviour;
 related means an earlier report on the same code or input that does
 not cover this behaviour.
 
-There are 48 bugs. 6 duplicate an open or closed report,
+There are 50 bugs. 6 duplicate an open or closed report,
 3 are already fixed in R-devel, 12 are related to an
-earlier report, and 27 have no prior report.
+earlier report, and 29 have no prior report.
 
 ## Catalogue
 
 | id | stage | harness | platforms | R versions | summary | r-bugs | Bugzilla | known.tsv |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | [rbugs-4a](rbugs-4a.md) | 2 | decimal_parse, double_roundtrip, deparse_roundtrip, integer_parse | macOS arm64, Windows arm64 | 4.6.2, R-devel | `R_strtod` is not correctly rounded where long double is double; DBL_MAX parses to Inf | [#4](https://github.com/pedrobtz/r-bugs/issues/4) | duplicate of [PR#19091](https://bugs.r-project.org/show_bug.cgi?id=19091) (CONFIRMED, open); patch ready: [pedrobtz/r-svn#14](https://github.com/pedrobtz/r-svn/pull/14) | `pedrobtz/r-bugs#4` rows whose note starts "R_strtod accumulates" |
-| [rbugs-4b](rbugs-4b.md) | 2 | double_format, double_roundtrip, deparse_roundtrip | Windows arm64, Windows x64 | 4.6.2, R-devel | Windows: `sprintf()`/`format()` digits are wrong beyond about 15 significant digits (trio) | [#4](https://github.com/pedrobtz/r-bugs/issues/4) | no prior report | `pedrobtz/r-bugs#4` rows whose note starts "trio" |
-| [rbugs-4c](rbugs-4c.md) | 2 | none (found while checking the patch in PR #3) | Windows arm64 | R-devel r91158 | Windows arm64: `sprintf("%a", DBL_MAX)` writes `0x0.fffffffffffff8p+1024` | [#4](https://github.com/pedrobtz/r-bugs/issues/4) | no prior report | none: no harness checks the form of `%a` output, only its value |
+| [rbugs-4b](rbugs-4b.md) | 2 | double_format, double_roundtrip, deparse_roundtrip | Windows arm64, Windows x64 | 4.6.2, R-devel | Windows: `sprintf()`/`format()` digits are wrong beyond about 15 significant digits (trio) | [#4](https://github.com/pedrobtz/r-bugs/issues/4) | no prior report; patch ready: [pedrobtz/r-svn#15](https://github.com/pedrobtz/r-svn/pull/15) | `pedrobtz/r-bugs#4` rows whose note starts "trio" |
+| [rbugs-4c](rbugs-4c.md) | 2 | none (found while checking the patch in PR #3) | Windows arm64, Windows x64 | R-devel r91158, r91161 | Windows arm64: `sprintf("%a", DBL_MAX)` writes `0x0.fffffffffffff8p+1024` | [#4](https://github.com/pedrobtz/r-bugs/issues/4) | no prior report; patch ready: [pedrobtz/r-svn#15](https://github.com/pedrobtz/r-svn/pull/15) | none: no harness checks the form of `%a` output, only its value |
+| [rbugs-4d](rbugs-4d.md) | 2 | none (found while preparing group 2) | Windows arm64, Windows x64 | R-devel r91161 | Windows: `sprintf("%.<n>a")` is not correctly rounded (trio) | [#4](https://github.com/pedrobtz/r-findings/issues/4) | no prior report; not in group 2's patch | none: no harness formats `%a` with a precision |
 | [rbugs-5](rbugs-5.md) | 2 | decimal_parse, double_format, deparse_roundtrip | all | 4.6.2 only | Hex constants with a binary exponent of -1024 or less parse to 0 | [#5](https://github.com/pedrobtz/r-bugs/issues/5) | fixed in R-devel [r90993](https://github.com/r-devel/r-svn/commit/da97fedef7f2e3e99da26c4d6fd67595afde0cfb) ([PR#19342](https://bugs.r-project.org/show_bug.cgi?id=19342), CLOSED FIXED) | `pedrobtz/r-bugs#5` |
 | [rbugs-6](rbugs-6.md) | 2 | decimal_parse | all | 4.6.2, R-devel | Decimal strings with very many digits give NaN for representable values | [#6](https://github.com/pedrobtz/r-bugs/issues/6) | duplicate of [PR#19353](https://bugs.r-project.org/show_bug.cgi?id=19353) item 1 (UNCONFIRMED, open; the maintainer's own report); patch ready: [pedrobtz/r-svn#14](https://github.com/pedrobtz/r-svn/pull/14) | `pedrobtz/r-bugs#6` |
 | [rbugs-7](rbugs-7.md) | 2 | decimal_parse | Linux x86_64, Windows x64 | 4.6.2, R-devel | x86_64: `R_strtod` is 1 ulp off on halfway, long and some short inputs | [#7](https://github.com/pedrobtz/r-bugs/issues/7) | duplicate of [PR#19091](https://bugs.r-project.org/show_bug.cgi?id=19091) comment 8 (open); patch ready: [pedrobtz/r-svn#14](https://github.com/pedrobtz/r-svn/pull/14) | `pedrobtz/r-bugs#7` |
@@ -62,7 +63,8 @@ earlier report, and 27 have no prior report.
 | [rbugs-22b](rbugs-22b.md) | 5 | integer_format | all | 4.6.2, R-devel | With `big.mark`, `format()` and `formatC()` exceed the requested width | [#22](https://github.com/pedrobtz/r-bugs/issues/22) | no prior report; related to [PR#9114](https://bugs.r-project.org/show_bug.cgi?id=9114) | `pedrobtz/r-bugs#22` rows with note "prettyNum() inserts big.mark after padding ..." |
 | [rbugs-22c](rbugs-22c.md) | 5 | integer_format | all | 4.6.2, R-devel | With `big.mark`, `formatC()` drops the blank of the `" "` flag | [#22](https://github.com/pedrobtz/r-bugs/issues/22) | no prior report | `pedrobtz/r-bugs#22` rows with note "prettyNum() ..." and the space flag |
 | [rbugs-23](rbugs-23.md) | 5 | integer_arith | all | 4.6.2, R-devel | `sum()` of several integer arguments returns double when a partial sum overflows | [#23](https://github.com/pedrobtz/r-bugs/issues/23) | no prior report; related to [PR#17372](https://bugs.r-project.org/show_bug.cgi?id=17372) | `pedrobtz/r-bugs#23` |
-| [rbugs-24](rbugs-24.md) | 5 | integer_format | Windows x64, Windows arm64 | 4.6.2, R-devel | Windows: `sprintf()` applies the space flag to `%o`/`%x`/`%X` | [#24](https://github.com/pedrobtz/r-bugs/issues/24) | no prior report | `pedrobtz/r-bugs#24` |
+| [rbugs-24](rbugs-24.md) | 5 | integer_format | Windows x64, Windows arm64 | 4.6.2, R-devel | Windows: `sprintf()` applies the space flag to `%o`/`%x`/`%X` | [#24](https://github.com/pedrobtz/r-bugs/issues/24) | no prior report; patch ready: [pedrobtz/r-svn#15](https://github.com/pedrobtz/r-svn/pull/15) | `pedrobtz/r-bugs#24` |
+| [rbugs-24b](rbugs-24b.md) | 5 | integer_format | Windows x64, Windows arm64 | 4.6.2, R-devel | Windows: `sprintf("%-#.3o", 1L)` writes `"0001"` | [#24](https://github.com/pedrobtz/r-findings/issues/24) | no prior report; patch ready: [pedrobtz/r-svn#15](https://github.com/pedrobtz/r-svn/pull/15) | `pedrobtz/r-bugs#24` (shared with rbugs-24) |
 | [rbugs-25](rbugs-25.md) | 6 | posixct_zones | macOS, Windows | 4.6.2, R-devel | `as.POSIXct(<character>)`: one time in a DST gap drops the time of day from every element | [#25](https://github.com/pedrobtz/r-bugs/issues/25) | duplicate of [PR#14845](https://bugs.r-project.org/show_bug.cgi?id=14845) (CLOSED FIXED, but the one reply calls it documented behaviour) | `pedrobtz/r-bugs#25` |
 | [rbugs-26](rbugs-26.md) | 6 | posixct_zones | all | 4.6.2, R-devel | `format(<POSIXct>, "%s")` counts from the session time zone, not the object's | [#26](https://github.com/pedrobtz/r-bugs/issues/26) | no prior report | `pedrobtz/r-bugs#26` |
 | [rbugs-27a](rbugs-27a.md) | 6 | posixct_utc | all | 4.6.2, R-devel | `as.character(<POSIXct>)` rounds to second 60 without carrying | [#27](https://github.com/pedrobtz/r-bugs/issues/27) | no prior report | `pedrobtz/r-bugs#27` rows with note "as.character() rounds sec to 60 ..." |
@@ -98,8 +100,10 @@ R-devel means the CI jobs' R-devel, r91149 or later.
   requests that fixed them: PR #6 (a `vapply()` names attribute in the
   `substr()` check; a Table 3-7 predicate in the oracle test), PR #7
   (the byte compiler's `-0` folding, now rbugs-29, made a decoder
-  nondeterministic) and PR #9 (date arithmetic compared as exact, an
-  off-by-one in the oracle's floor, an integer/double `identical()`).
+  nondeterministic), PR #9 (date arithmetic compared as exact, an
+  off-by-one in the oracle's floor, an integer/double `identical()`)
+  and PR #17 (on Windows the oracle's `snprintf()` rounded exact ties
+  away from zero, where C and trio round them to even, issue #19).
 
 ## Documented behaviour left out
 
