@@ -6,7 +6,7 @@
 | stage | 2 |
 | harness | none (found while checking the patch in PR #3) |
 | platforms | Windows arm64, Windows x64 |
-| R versions | R-devel r91158, r91161 |
+| R versions | 4.6.2, R-devel r91158, r91161 |
 | Bugzilla | no prior report; checked 2026-12-26 |
 
 ## Reproduction
@@ -52,9 +52,24 @@ the exponent's digits with integer arithmetic.
 
 ## Fingerprints
 
-In `findings/known.tsv`: none: no harness checks the form of `%a`
-output, only its value. The probe of `r-patch-windows.yml` compares the
-form with glibc's.
+No harness checks the form of `%a` output, only its value. Stage 9's
+platform comparison compares the form across platforms, and the probe
+of `r-patch-windows.yml` compares it with glibc's. In
+`findings/known.tsv`, under issue #4 (Stage 9's row names it
+`pedrobtz/r-bugs#4`, the two added since `pedrobtz/r-findings#4`):
+
+- `platforms: double_format: deparse hexNumeric: near DBL_MAX: differs
+  on windows-aarch64`, the leading 0 (added by Stage 9)
+- `platforms: double_format: deparse hexNumeric: ordinary
+  1e-308..1e-23: differs on windows-x86_64` and `... ordinary
+  1e23..1e307: differs on windows-x86_64`, the four-digit exponent
+
+The fuzz workflow's run 51992630877 found the last two as new. Its CRAN
+R 4.6.2 job on windows-latest wrote `-0x1.3a37dc6263d97p-0999`, where
+its R-devel job, on another machine, wrote `p-999`. So released R does
+it too, on some machines. The leading 2 of x86_64 is not a fingerprint:
+C allows any nonzero leading digit, and `harnesses/double_format.R`
+counts it as documented.
 
 ## Evidence
 
@@ -64,4 +79,5 @@ form with glibc's.
 - [run 51958645448](https://github.com/pedrobtz/base-r-fuzz/actions/runs/51958645448) (PR #17: unpatched x86_64 gives `"0x1p+0999"` for 2^999, and 164 of 112,225 `%a` strings differ; patched, 0 on either architecture)
 - [run 51967149733](https://github.com/pedrobtz/base-r-fuzz/actions/runs/51967149733) (PR #17, first attempt: the same on unpatched x86_64)
 - [run 51975130604](https://github.com/pedrobtz/base-r-fuzz/actions/runs/51975130604) (PR #17: the same on unpatched x86_64; patched, 0 on either architecture)
+- [run 51992630877](https://github.com/pedrobtz/base-r-fuzz/actions/runs/51992630877) (PR #17, the fuzz workflow: R 4.6.2 on windows-latest writes `p-0999` and `p+0999` in `deparse(control = "hexNumeric")`)
 <!-- markdownlint-enable MD013 -->
