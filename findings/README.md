@@ -104,11 +104,20 @@ R-devel means the CI jobs' R-devel, r91149 or later.
   `substr()` check; a Table 3-7 predicate in the oracle test), PR #7
   (the byte compiler's `-0` folding, now rbugs-29, made a decoder
   nondeterministic), PR #9 (date arithmetic compared as exact, an
-  off-by-one in the oracle's floor, an integer/double `identical()`)
-  and PR #14 (`paste0(".c", integer(0))` is `".c"`; a constant-pool
+  off-by-one in the oracle's floor, an integer/double `identical()`),
+  PR #14 (`paste0(".c", integer(0))` is `".c"`; a constant-pool
   check that wanted a sign-only difference, though `1 %/% -0` is
   `-Inf`; a value or visibility difference counted when one side
-  failed).
+  failed) and PR #21 (copying the vector under test with `writeBin()`
+  asked for a writable data pointer, which clears a wrapper's
+  sortedness, and hid the `na.last = NA` bug, so the ALTREP vector is
+  now built anew for every check; `attributes<-` wraps any referenced
+  vector, so the "ordinary" copy was a `wrap_real`, and the copy sets
+  attributes one `attr<-` at a time; `writeBin()` refuses a 1-d array;
+  arithmetic past 2^53, where `seq.int()` derives a rounded `to`;
+  `scipen` below -9 is clamped with a warning; one bug in a step gave a
+  fingerprint to every check after it, so steps are compared one at a
+  time).
 
 ## Documented behaviour left out
 
