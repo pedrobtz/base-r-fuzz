@@ -17,8 +17,9 @@ order.
 
 - **1. Number parsing** rbugs-4a, rbugs-6, rbugs-7, rbugs-20, rbugs-30. Where:
   `R_strtod`, `strtoi`. On Bugzilla: on PR#19091 and PR#19353.
-- **2. Windows formatting** rbugs-4b, rbugs-4c, rbugs-24. Where: trio. On
-  Bugzilla: new.
+- **2. Windows formatting** rbugs-4b, rbugs-4c, rbugs-24, rbugs-24b.
+  Where: trio. On Bugzilla: new. rbugs-4d, found with them, is not
+  patched.
 - **3. Integer coercion and formatting** rbugs-19, rbugs-21, rbugs-22a to 22c,
   rbugs-23. Where: `coerce.c`, `sprintf.c`, `prettyNum`, `summary.c`. On
   Bugzilla: new.

@@ -1,18 +1,21 @@
 name: r-patch-windows
 
 # Builds R-devel on Windows (x86_64 and aarch64) at a pinned svn revision,
-# unpatched and with a patch (R_PATCH), runs R's own checks on both, and
-# compares a set of targeted probes across builds and with glibc.  A
-# Linux leg (debian:testing: GCC 15, so C23, and glibc 2.38 or later) does
-# the same with `make check`.  The build follows r-devel/actions (the
-# r-devel/r-svn mirror's own CI) and Tomas Kalibera's "Building R-devel
-# and packages on Windows".
+# unpatched, with a patch (R_PATCH), and "combined": with R_PATCH_BASE
+# (another group's patch) and then R_PATCH's C and Rd changes.  It runs
+# R's own checks (`make check-all`; not on the combined build), compares
+# a set of targeted probes across builds and with glibc, and runs the
+# base-r-fuzz harnesses in HARNESSES against each build.  A Linux leg
+# (debian:testing: GCC 15, so C23, and glibc 2.38 or later) builds
+# unpatched and patched and runs `make check`.  The build follows
+# r-devel/actions (the r-devel/r-svn mirror's own CI) and Tomas
+# Kalibera's "Building R-devel and packages on Windows".
 #
-# The regression tests the patch adds to tests/reg-tests-1e.R, from the
-# line matching NEWTEST_FROM to the one matching NEWTEST_TO, are run on
-# their own, block by block (r-patches/run-blocks.R): expected to fail
-# unpatched.  PROBE_GATE says which probes a patched build must share with
-# glibc: "all" (r-bugs#4's trio patch) or "parse" (the as.numeric() ones).
+# The regression tests the patch adds to tests/reg-tests-1e.R (its added
+# lines there) are run on their own, block by block
+# (r-patches/run-blocks.R): each must fail on an unpatched Windows build
+# and pass on the others.  PROBE_GATE says, per variant, which probes a
+# build must share with glibc (see r-patches/rbugs4-compare.R).
 
 on:
   workflow_dispatch:
@@ -30,16 +33,21 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # r-devel/r-svn commit for svn r91158 (2026-12-25, "warn on attempt to
-  # strip symbols").
-  R_SVN_SHA: c2d8ed1472ac82aeb25eaa1e03080a0916cd60a2
-  R_SVN_REV: "91158"
-  R_SVN_DATE: "2026-12-25"
-  # Group 1 (number parsing): reports/group-1-number-parsing.md
-  R_PATCH: reports/group-1-number-parsing.diff
-  NEWTEST_FROM: "^## R_strtod() was not correctly rounded"
-  NEWTEST_TO: "^## gave 5 5 -1 1 NA"
-  PROBE_GATE: parse
+  # r-devel/r-svn commit for svn r91161 (2026-12-26, "add documentation
+  # for r91157").
+  R_SVN_SHA: 6fc0241ef0a991a3428e6a16a0f4744cb066555d
+  R_SVN_REV: "91161"
+  R_SVN_DATE: "2026-12-26"
+  # Group 2 (Windows formatting): reports/group-2-windows-formatting.md
+  R_PATCH: reports/group-2-windows-formatting.diff
+  # Group 1 (number parsing), for the combined build: with both, %.17g
+  # round trips on Windows aarch64 too.
+  R_PATCH_BASE: reports/group-1-number-parsing.diff
+  VARIANTS: unpatched patched combined
+  PROBE_GATE: patched=format combined=all
+  HARNESSES: double_format double_roundtrip integer_format
+  HARNESS_SECONDS: "120"
+  HARNESS_SEED: "20261226"
   # r-devel/actions, pinned
   RDA_SHA: 2aa071941ea4ec0c3a52289e2bbac43a84a662d0
 
@@ -50,7 +58,7 @@ jobs:
       fail-fast: false
       matrix:
         arch: [x86_64, aarch64]
-        variant: [unpatched, patched]
+        variant: [unpatched, patched, combined]
     runs-on: ${{ matrix.arch == 'aarch64' && 'windows-11-arm' || 'windows-latest' }}
     timeout-minutes: 330
     steps:
@@ -85,6 +93,15 @@ jobs:
         shell: bash
         working-directory: r
         run: git apply --verbose "../brf/$R_PATCH"
+
+      - name: Apply the other group's patch, then this one's C and Rd changes
+        if: matrix.variant == 'combined'
+        shell: bash
+        working-directory: r
+        run: |
+          git apply --verbose "../brf/$R_PATCH_BASE"
+          # their NEWS and tests touch the same lines
+          git apply --verbose --exclude=doc/NEWS.Rd --exclude=tests/reg-tests-1e.R "../brf/$R_PATCH"
 
       - name: Apply the flang wrapper fix (as r-devel/actions does on ARM64)
         if: matrix.arch == 'aarch64'
@@ -138,20 +155,58 @@ jobs:
         run: |
           r/bin/Rscript.exe brf/r-patches/rbugs4-probe.R out "${{ matrix.arch }}-${{ matrix.variant }}"
 
-      - name: Run the new regression test on its own
+      - name: Run the new regression tests on their own
         id: newtest
         if: steps.build.outcome == 'success'
         # expected to fail unpatched: that is the bug
         continue-on-error: ${{ matrix.variant == 'unpatched' }}
         shell: bash
         run: |
-          # the blocks added to tests/reg-tests-1e.R by the patch
-          sed -n 's/^+//p' "brf/$R_PATCH" | sed -n "/$NEWTEST_FROM/,/$NEWTEST_TO/p" > newtest.R
-          r/bin/Rscript.exe brf/r-patches/run-blocks.R newtest.R
+          # the lines the patch adds to tests/reg-tests-1e.R, and the
+          # other group's too on the combined build
+          new_tests() {
+            awk '/^\+\+\+ /{f = ($2 == "b/tests/reg-tests-1e.R"); next} f && /^\+/{print substr($0, 2)}' "$1"
+          }
+          new_tests "brf/$R_PATCH" > newtest.R
+          if [ "${{ matrix.variant }}" = combined ]; then
+            printf '\n\n' >> newtest.R
+            new_tests "brf/$R_PATCH_BASE" >> newtest.R
+          fi
+          mkdir -p out
+          r/bin/Rscript.exe brf/r-patches/run-blocks.R newtest.R "out/blocks-${{ matrix.arch }}-${{ matrix.variant }}.tsv"
+
+      - name: Run the harnesses
+        id: harness
+        if: steps.build.outcome == 'success'
+        # new fingerprints are judged by the compare job
+        continue-on-error: true
+        shell: msys2 {0}
+        working-directory: brf
+        run: |
+          export PATH="/c/rtools-base-toolchain/bin:$PATH"
+          export TAR="/usr/bin/tar"
+          export TAR_OPTIONS="--force-local"
+          R=../r/bin
+          # zufuzz and its dependencies (digest, jsonlite, processx, ps, R6),
+          # all from source for this R-devel
+          $R/Rscript.exe -e 'install.packages("zufuzz", repos = c("https://pedrobtz.r-universe.dev", "https://cloud.r-project.org"), type = "source"); library(zufuzz)'
+          $R/R.exe CMD INSTALL oracle
+          status=0
+          $R/Rscript.exe oracle/tests/oracle.R || status=1
+          # the oracle's conversions, for reading the harness results
+          $R/Rscript.exe -e 'library(oracle); x <- c(0.5, 2.5, 0.125, 1, .Machine$double.xmax, 2^-1074, 0x1.fffffffffffffp+234, 0x1.28p+0); f <- c("%.0f", "%.0f", "%.2f", "%a", "%a", "%a", "%.5a", "%.1a"); writeLines(paste(f, format(x), mapply(c_snprintf, f, x), sep = "\t"))' | tee "../oracle.tsv"
+          label="${{ matrix.arch }}-${{ matrix.variant }}"
+          for h in $HARNESSES; do
+            $R/Rscript.exe scripts/run.R "$h" "$HARNESS_SECONDS" "$HARNESS_SEED" || status=1
+            mkdir -p "../out/harness/$label/$h"
+            cp run-output/"$h"/summary.md run-output/"$h"/fingerprints.tsv "../out/harness/$label/$h/" 2>/dev/null || true
+          done
+          cp ../oracle.tsv "../out/harness/$label/oracle.tsv"
+          exit $status
 
       - name: make check-all
         id: check
-        if: steps.build.outcome == 'success'
+        if: steps.build.outcome == 'success' && matrix.variant != 'combined'
         shell: msys2 {0}
         working-directory: r/src/gnuwin32
         run: |
@@ -178,6 +233,7 @@ jobs:
             printf 'build\t%s\n' "${{ steps.build.outcome }}"
             printf 'probe\t%s\n' "${{ steps.probe.outcome }}"
             printf 'newtest\t%s\n' "${{ steps.newtest.outcome }}"
+            printf 'harness\t%s\n' "${{ steps.harness.outcome }}"
             printf 'check-all\t%s\n' "${{ steps.check.outcome }}"
           } > "out/status-${{ matrix.arch }}-${{ matrix.variant }}.tsv"
           mkdir -p out/fail
@@ -255,22 +311,22 @@ jobs:
             [ "${{ matrix.variant }}" = unpatched ]
           fi
 
-      - name: Probe strtoi() and R_strtod()
+      - name: Probe sprintf()
         id: probe
         if: steps.build.outcome == 'success'
         shell: bash
         run: |
-          r/bin/Rscript -e 'cat("strtoi(\"0b101\") =", strtoi("0b101"), "\n")' \
-            -e 'cat("as.numeric(\"15403341e229\") =", sprintf("%a", as.numeric("15403341e229")), "\n")'
+          r/bin/Rscript -e 'cat(sprintf("%.17g|% x|%-#.3o|%a", 0.1, 255L, 1L, .Machine$double.xmax), "\n")'
 
       - name: Run the new regression tests on their own
         id: newtest
         if: steps.build.outcome == 'success'
-        continue-on-error: ${{ matrix.variant == 'unpatched' }}
+        # trio is Windows only: the blocks must pass unpatched here too
         shell: bash
         run: |
-          sed -n 's/^+//p' "brf/$R_PATCH" | sed -n "/$NEWTEST_FROM/,/$NEWTEST_TO/p" > newtest.R
-          r/bin/Rscript brf/r-patches/run-blocks.R newtest.R
+          awk '/^\+\+\+ /{f = ($2 == "b/tests/reg-tests-1e.R"); next} f && /^\+/{print substr($0, 2)}' "brf/$R_PATCH" > newtest.R
+          mkdir -p out
+          r/bin/Rscript brf/r-patches/run-blocks.R newtest.R "out/blocks-linux-${{ matrix.variant }}.tsv"
 
       - name: make check
         id: check
@@ -327,6 +383,13 @@ jobs:
 
       - name: Probe glibc R as the reference
         run: Rscript r-patches/rbugs4-probe.R out linux-glibc
+
+      - name: Show the C runtime's own conversions
+        run: |
+          for f in out/harness/*/oracle.tsv; do
+            [ -f "$f" ] || continue
+            echo "== $f"; cat "$f"
+          done
 
       - name: Compare and write the job summary
         run: Rscript r-patches/rbugs4-compare.R out "$GITHUB_STEP_SUMMARY" "$PROBE_GATE"

@@ -1,0 +1,223 @@
+From 4eba08deb588cc8a31418cc03842718ff5f37504 Mon Sep 17 00:00:00 2001
+From: pedrobtz <2864346+pedrobtz@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 10:25:49 +0100
+Subject: [PATCH 1/4] sprintf(), format(): exact digits on Windows (trio)
+
+On Windows, R formats numbers with trio (trioremap.h), whose
+TrioWriteDouble() scales and generates decimal digits in long double.
+Where long double is double (aarch64), digits are wrong from about the
+16th significant one: sprintf("%.17g", 0.1) gave "0.1",
+sprintf("%.0f", 2^53 - 1) "9007199254740992" and sprintf("%.0f", 1e23)
+"009909909909909904206802".  With the x87 long double (x86_64) some
+17-digit conversions were a unit out (289 of 100,000 random doubles
+under %.17g) and long ones were wrong: sprintf("%.0f", 1e23) gave
+"99999999999999991618642".
+
+Leave the decimal conversions (%e, %f, %g) of finite doubles to the
+UCRT's printf, which is exact, through __stdio_common_vsprintf() with
+standard (ties to even) rounding of exact ties, which mingw-w64 before
+v13 does not request, and the C locale, so the decimal point is still
+'.' whatever LC_NUMERIC is, as trio wrote it and ?locales says.  trio
+keeps %a, the non-finite values, its own extensions and the x87
+long double, none of which R uses for decimal output.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ doc/NEWS.Rd           | 13 ++++++
+ src/extra/trio/trio.c | 94 +++++++++++++++++++++++++++++++++++++++++++
+ tests/reg-tests-1e.R  | 43 ++++++++++++++++++++
+ 3 files changed, 150 insertions(+)
+
+diff --git a/doc/NEWS.Rd b/doc/NEWS.Rd
+index bdfd654313..083a7da8a9 100644
+--- a/doc/NEWS.Rd
++++ b/doc/NEWS.Rd
+@@ -736,6 +736,19 @@
+       next method including the internal default method (\PR{18779}).
+       Thanks to \I{Aidan Lakshman} for investigating during the 2026
+       \I{R Project Sprint}.
++
++      \item On Windows, \code{sprintf()}, \code{format()},
++      \code{formatC()}, \code{print()} and \code{deparse()} now give
++      the correct digits of numbers beyond the 15th significant one.  The
++      Trio library \R uses there converted in \code{long double}, which
++      is no wider than \code{double} on \samp{aarch64} and was not exact
++      on \samp{x86_64} either: \code{sprintf("\%.17g", 0.1)} gave
++      \code{"0.1"} on \samp{aarch64}, and
++      \code{sprintf("\%.0f", 1e23)} gave
++      \code{"99999999999999991618642"} on \samp{x86_64} and
++      \code{"009909909909909904206802"} on \samp{aarch64}.  Decimal
++      conversions of finite numbers now use the C runtime
++      (\abbr{UCRT}), with exact ties rounded to even.
+     }
+   }
+ }
+diff --git a/src/extra/trio/trio.c b/src/extra/trio/trio.c
+index 62df6f1224..19ed83432d 100644
+--- a/src/extra/trio/trio.c
++++ b/src/extra/trio/trio.c
+@@ -2872,6 +2872,39 @@ TRIO_ARGS5((self, wstring, flags, width, precision),
+  *   and *l() math functions.
+  */
+ #if TRIO_FEATURE_FLOAT
++/*
++ * R modification: the C run-time's decimal conversion, for
++ * TrioWriteDouble.  R uses trio only on Windows, where the UCRT
++ * converts exactly.  Ask it for IEEE rounding of exact ties (to even),
++ * which mingw-w64 before v13 does not ask for, and for the '.' of the
++ * C locale, which is what trio writes.
++ */
++# if defined(_UCRT)
++#  define TRIO_CRT_DOUBLE 1
++#  include <locale.h>
++#  if !defined(_CRT_INTERNAL_PRINTF_STANDARD_ROUNDING)
++#   define _CRT_INTERNAL_PRINTF_STANDARD_ROUNDING 0x0020ULL
++#  endif
++TRIO_PRIVATE int
++TrioCrtFormat(char *buffer, size_t size, TRIO_CONST char *format, ...)
++{
++  /* created once; R formats numbers on its main thread only */
++  static _locale_t locale = NULL;
++  va_list args;
++  int rc;
++
++  if (locale == NULL)
++    locale = _create_locale(LC_NUMERIC, "C");
++  va_start(args, format);
++  rc = __stdio_common_vsprintf(_CRT_INTERNAL_PRINTF_STANDARD_SNPRINTF_BEHAVIOR
++			       | _CRT_INTERNAL_PRINTF_STANDARD_ROUNDING,
++			       buffer, size, format, locale, args);
++  va_end(args);
++  return (rc < 0) ? -1 : rc;
++}
++# endif
++/* end of R modification */
++
+ TRIO_PRIVATE void
+ TrioWriteDouble
+ TRIO_ARGS6((self, number, flags, width, precision, base),
+@@ -2964,6 +2997,67 @@ TRIO_ARGS6((self, number, flags, width, precision, base),
+       break;
+     }
+   
++#if defined(TRIO_CRT_DOUBLE)
++  /*
++   * R modification: the decimal digit generation below works in long
++   * double and is not exact.  Where long double is double (aarch64) it
++   * is wrong from about the 16th significant digit, and with the x87
++   * type (x86_64) some 17-digit conversions are a unit out and longer
++   * ones go wrong.  So leave decimal conversions of finite numbers to
++   * the C run-time (TrioCrtFormat), which is exact, unless they use a
++   * trio extension or an x87 long double.  Hexadecimal (%a) stays here.
++   */
++  if ((base == NO_BASE || base == BASE_DECIMAL)
++      && !(flags & (FLAGS_QUOTE | FLAGS_ROUNDING))
++      && (!(flags & FLAGS_LONGDOUBLE) || LDBL_MANT_DIG == DBL_MANT_DIG))
++    {
++      char format[16], buffer[512], *bp = buffer, *fp = format;
++      int length;
++
++      *fp++ = CHAR_IDENTIFIER;
++      if (flags & FLAGS_LEFTADJUST)
++	*fp++ = '-';
++      if (flags & FLAGS_SHOWSIGN)
++	*fp++ = '+';
++      if (flags & FLAGS_SPACE)
++	*fp++ = ' ';
++      if (flags & FLAGS_ALTERNATIVE)
++	*fp++ = '#';
++      if (flags & FLAGS_NILPADDING)
++	*fp++ = '0';
++      *fp++ = '*';
++      *fp++ = '.';
++      *fp++ = '*';
++      *fp = (flags & FLAGS_FLOAT_E) ? 'e' : (flags & FLAGS_FLOAT_G) ? 'g' : 'f';
++      if (flags & FLAGS_UPPER)
++	*fp += 'A' - 'a';
++      *++fp = NIL;
++
++      /* NO_PRECISION is negative, which C takes as no precision (6) */
++      length = TrioCrtFormat(buffer, sizeof(buffer), format,
++			     width, precision, (double)number);
++      if (length >= (int)sizeof(buffer))
++	{
++	  bp = (char *)TRIO_MALLOC(length + 1);
++	  if (bp)
++	    length = TrioCrtFormat(bp, length + 1, format,
++				   width, precision, (double)number);
++	}
++      if (length >= 0 && bp)
++	{
++	  for (i = 0; i < length; i++)
++	    self->OutStream(self, bp[i]);
++	  if (bp != buffer)
++	    TRIO_FREE(bp);
++	  return;
++	}
++      if (bp && bp != buffer)
++	TRIO_FREE(bp);
++      /* otherwise fall back on trio's own conversion */
++    }
++#endif
++  /* end of R modification */
++
+   /* Normal numbers */
+   if (flags & FLAGS_LONGDOUBLE)
+     {
+diff --git a/tests/reg-tests-1e.R b/tests/reg-tests-1e.R
+index cba952e91b..4ea10379a5 100644
+--- a/tests/reg-tests-1e.R
++++ b/tests/reg-tests-1e.R
+@@ -4978,6 +4978,49 @@ stopifnot(exprs = {
+ ## same results as before, which took 2-4 times as long for the tenth name
+ 
+ 
++## On Windows, sprintf() and format() lost digits from about the 16th
++## significant one: trio converted in long double, which is double on
++## aarch64, and was not exact on x86_64 either
++pows <- function(b, n) { # the decimal digits of b^(1:n)
++    d <- 1 # one digit per element, least significant first
++    s <- character(n)
++    for(k in seq_len(n)) {
++        d <- c(d * b, 0)
++        while(any(d >= 10)) d <- d %% 10 + c(0, d[-length(d)] %/% 10)
++        if(d[length(d)] == 0) d <- d[-length(d)]
++        s[k] <- paste(rev(d), collapse = "")
++    }
++    s
++}
++k <- 1:1074
++five <- pows(5, 1074) # 2^-k is 5^k / 10^k
++stopifnot(exprs = {
++    identical(sprintf("%.0f", 2^(1:1023)), pows(2, 1023))
++    identical(sprintf(paste0("%.", k, "f"), 2^-k),
++              paste0("0.", strrep("0", k - nchar(five)), five))
++    identical(sprintf("%.0f", c(2^53 - 1, 4517236603617279, 1e23)),
++              c("9007199254740991", "4517236603617279",
++                "99999999999999991611392"))
++    identical(sprintf("%.17g", c(0.1, 1/3, .Machine$double.xmax,
++                                 .Machine$double.xmin, 2^-1074)),
++              c("0.10000000000000001", "0.33333333333333331",
++                "1.7976931348623157e+308", "2.2250738585072014e-308",
++                "4.9406564584124654e-324"))
++    identical(sprintf("%.20e", 0.1), "1.00000000000000005551e-01")
++    identical(sprintf("%.30f", 0.1), "0.100000000000000005551115123126")
++    identical(format(c(0.1, 2/3), digits = 17),
++              c("0.10000000000000001", "0.66666666666666663"))
++    identical(deparse(0.1, control = "digits17"), "0.10000000000000001")
++    ## exact ties go to even, as in C
++    identical(sprintf("%.0f", c(0.5, 1.5, 2.5, -2.5)), c("0", "2", "2", "-2"))
++    identical(sprintf("%.2f", c(0.125, 0.375)), c("0.12", "0.38"))
++    ## flags, width and precision as before
++    identical(sprintf("%5.1f|%-8.3e|%+g|% g|%#.0f|%08.2f|%G|%E|%#g",
++                      pi, pi, pi, pi, 1, -1, 1e-5, 1, 1),
++              "  3.1|3.142e+00|+3.14159| 3.14159|1.|-0001.00|1E-05|1.000000E+00|1.00000")
++})
++
++
+ 
+ 
+ ## keep at end
+-- 
+2.55.0
+

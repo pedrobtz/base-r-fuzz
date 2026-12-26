@@ -1,0 +1,95 @@
+From 0e1edb6acb0da0d5841b488be6ff467739bd406b Mon Sep 17 00:00:00 2001
+From: pedrobtz <2864346+pedrobtz@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 10:43:11 +0100
+Subject: [PATCH 3/4] sprintf(): no space flag for %o, %x and %X on Windows
+ (trio)
+
+C99 applies the space flag, like the + flag, only to signed
+conversions.  trio's TrioWriteNumber() cleared FLAGS_SHOWSIGN for the
+unsigned ones (%o, %x, %X) but not FLAGS_SPACE, so on Windows
+sprintf("% x", 255L) gave " ff", and sprintf("%- 5x", 255L) " ff  ",
+where other platforms give "ff" and "ff   ".
+
+Clear both, and say in ?sprintf that the space flag does not apply to
+%o, %x and %X.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ doc/NEWS.Rd                     |  4 ++++
+ src/extra/trio/trio.c           |  4 +++-
+ src/library/base/man/sprintf.Rd |  4 +++-
+ tests/reg-tests-1e.R            | 13 +++++++++++++
+ 4 files changed, 23 insertions(+), 2 deletions(-)
+
+diff --git a/doc/NEWS.Rd b/doc/NEWS.Rd
+index f961e162f5..a2bfb12682 100644
+--- a/doc/NEWS.Rd
++++ b/doc/NEWS.Rd
+@@ -757,6 +757,10 @@
+       \code{"0x0.fffffffffffff8p+1024"} on \samp{aarch64}, and
+       \code{sprintf("\%a", 2^-1008)} gave \code{"0x2p-1009"} on
+       \samp{x86_64}.
++
++      \item On Windows, \code{sprintf()} no longer applies the space flag
++      to \code{\%o}, \code{\%x} and \code{\%X}, as C does not:
++      \code{sprintf("\% x", 255L)} gave \code{" ff"}.
+     }
+   }
+ }
+diff --git a/src/extra/trio/trio.c b/src/extra/trio/trio.c
+index d572dcf845..4acce4212f 100644
+--- a/src/extra/trio/trio.c
++++ b/src/extra/trio/trio.c
+@@ -2434,7 +2434,9 @@ TRIO_ARGS6((self, number, flags, width, precision, base),
+   if (flags & FLAGS_UNSIGNED)
+     {
+       isNegative = FALSE;
+-      flags &= ~FLAGS_SHOWSIGN;
++      /* R modification: C99 applies the space flag, as the + flag,
++	 only to signed conversions */
++      flags &= ~(FLAGS_SHOWSIGN | FLAGS_SPACE);
+     }
+   else
+     {
+diff --git a/src/library/base/man/sprintf.Rd b/src/library/base/man/sprintf.Rd
+index 6a44155ad8..87f326b693 100644
+--- a/src/library/base/man/sprintf.Rd
++++ b/src/library/base/man/sprintf.Rd
+@@ -124,7 +124,9 @@ gettextf(fmt, \dots, domain = NULL, trim = TRUE)
+     \item{\code{-}}{Left adjustment of converted argument in its field.}
+     \item{\code{+}}{Always print number with sign: by default only
+       negative numbers are printed with a sign.}
+-    \item{a space}{Prefix a space if the first character is not a sign.}
++    \item{a space}{Prefix a space if the first character is not a sign.
++      Like \code{+}, this does not apply to \code{o}, \code{x} and
++      \code{X}, which convert as unsigned.}
+     \item{\code{0}}{For numbers, pad to the field width with leading
+       zeros. For characters, this zero-pads on some platforms and is
+       ignored on others.}
+diff --git a/tests/reg-tests-1e.R b/tests/reg-tests-1e.R
+index b51211d1e0..fe2035f658 100644
+--- a/tests/reg-tests-1e.R
++++ b/tests/reg-tests-1e.R
+@@ -5038,6 +5038,19 @@ if(.Platform$OS.type == "windows") # where R formats these itself
+     })
+ 
+ 
++## sprintf() on Windows (trio) applied the space flag to %o, %x and %X,
++## which C99 applies, as the + flag, to signed conversions only
++stopifnot(exprs = {
++    identical(sprintf(c("% x", "% X", "% o", "%+x", "% #x"), 255L),
++              c("ff", "FF", "377", "ff", "0xff"))
++    identical(sprintf(c("%- 5x|", "% 05x", "% 5x", "% .3x"), 255L),
++              c("ff   |", "000ff", "   ff", "0ff"))
++    identical(sprintf("% x", c(0L, -1L)), c("0", "ffffffff"))
++    identical(sprintf(c("% d", "% i", "% 5d", "%- 5d|"), 255L),
++              c(" 255", " 255", "  255", " 255 |"))
++})
++
++
+ 
+ 
+ ## keep at end
+-- 
+2.55.0
+

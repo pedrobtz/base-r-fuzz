@@ -1,0 +1,113 @@
+From a35fd17545ef2a45e99d9db0a23607358d8e7865 Mon Sep 17 00:00:00 2001
+From: pedrobtz <2864346+pedrobtz@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 10:44:11 +0100
+Subject: [PATCH 4/4] sprintf(): no extra zero for %-#.<n>o on Windows (trio)
+
+For %#o, C makes the first digit a zero, increasing the precision only
+where needed.  trio's TrioWriteNumber() decided whether to write that
+0 from 'count', the number of zeros the precision adds, but sets
+'count' to 0 when left adjusting.  So with the - flag the 0 was written
+in front of the precision's zeros as well: on Windows
+sprintf("%-#.3o", 1L) gave "0001" and sprintf("%-#.2o", 1L) "001",
+where other platforms give "001" and "01".
+
+Decide it from the precision itself, and say in ?sprintf what # does
+for %o.
+
+This shows as the same fingerprints as the space flag of the previous
+commit in base-r-fuzz's integer_format harness.  With trio built on its
+own for arm64, every combination of the flags -+ #0, widths 0 to 12
+and precisions none and 0 to 12 for %d, %i, %o, %x and %X, on twelve
+values, now matches the C library: 101,642 of 301,056 outputs differed
+before the previous commit, and 6,272 after it.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ doc/NEWS.Rd                     |  4 ++++
+ src/extra/trio/trio.c           |  8 ++++++--
+ src/library/base/man/sprintf.Rd |  4 +++-
+ tests/reg-tests-1e.R            | 12 ++++++++++++
+ 4 files changed, 25 insertions(+), 3 deletions(-)
+
+diff --git a/doc/NEWS.Rd b/doc/NEWS.Rd
+index a2bfb12682..d6fb86848e 100644
+--- a/doc/NEWS.Rd
++++ b/doc/NEWS.Rd
+@@ -761,6 +761,10 @@
+       \item On Windows, \code{sprintf()} no longer applies the space flag
+       to \code{\%o}, \code{\%x} and \code{\%X}, as C does not:
+       \code{sprintf("\% x", 255L)} gave \code{" ff"}.
++
++      \item On Windows, \code{sprintf()} with the flags \code{-} and
++      \code{#} and a precision no longer writes an extra zero for
++      \code{\%o}: \code{sprintf("\%-#.3o", 1L)} gave \code{"0001"}.
+     }
+   }
+ }
+diff --git a/src/extra/trio/trio.c b/src/extra/trio/trio.c
+index 4acce4212f..a2fd2373eb 100644
+--- a/src/extra/trio/trio.c
++++ b/src/extra/trio/trio.c
+@@ -2514,7 +2514,10 @@ TRIO_ARGS6((self, number, flags, width, precision, base),
+ 	  width -= 2;
+ 	  break;
+ 	case BASE_OCTAL:
+-	  if (!(flags & FLAGS_NILPADDING) || (count == 0))
++	  /* R modification: '#' adds a 0 only where the precision's
++	     zeros do not start the number.  Use precision for that:
++	     count is 0 when left adjusting. */
++	  if (!(flags & FLAGS_NILPADDING) || (precision <= 0))
+ 	    width--;
+ 	  break;
+ 	default:
+@@ -2549,7 +2552,8 @@ TRIO_ARGS6((self, number, flags, width, precision, base),
+ 	  break;
+ 
+ 	case BASE_OCTAL:
+-	  if (!(flags & FLAGS_NILPADDING) || (count == 0))
++	  /* R modification: as above */
++	  if (!(flags & FLAGS_NILPADDING) || (precision <= 0))
+ 	    self->OutStream(self, '0');
+ 	  break;
+ 
+diff --git a/src/library/base/man/sprintf.Rd b/src/library/base/man/sprintf.Rd
+index 87f326b693..e21a2e47a8 100644
+--- a/src/library/base/man/sprintf.Rd
++++ b/src/library/base/man/sprintf.Rd
+@@ -133,7 +133,9 @@ gettextf(fmt, \dots, domain = NULL, trim = TRUE)
+     \item{\code{#}}{specifies \dQuote{alternate output} for numbers, its
+       action depending on the type:
+       For \code{x} or \code{X}, \code{0x} or \code{0X} will be prefixed
+-      to a non-zero result.  For \code{e}, \code{e}, \code{f}, \code{g}
++      to a non-zero result.  For \code{o}, the precision is increased
++      where needed to make the first digit a zero.  For \code{e},
++      \code{e}, \code{f}, \code{g}
+       and \code{G}, the output will always have a decimal point; for
+       \code{g} and \code{G}, trailing zeros will not be removed.
+     }
+diff --git a/tests/reg-tests-1e.R b/tests/reg-tests-1e.R
+index fe2035f658..ac31752b61 100644
+--- a/tests/reg-tests-1e.R
++++ b/tests/reg-tests-1e.R
+@@ -5051,6 +5051,18 @@ stopifnot(exprs = {
+ })
+ 
+ 
++## sprintf() on Windows (trio) wrote an extra 0 for %#o with a precision
++## when left adjusting: "%-#.3o" gave "0001" for 1L
++stopifnot(exprs = {
++    identical(sprintf(c("%-#.2o|", "%-#.3o|", "%-#6.3o|", "%-#.3o|"),
++                      c(1L, 1L, 8L, 512L)),
++              c("01|", "001|", "010   |", "01000|"))
++    identical(sprintf(c("%#.2o", "%#.3o", "%#6.3o", "%#o", "%-#o|", "%#.0o"),
++                      c(1L, 1L, 8L, 8L, 8L, 0L)),
++              c("01", "001", "   010", "010", "010|", "0"))
++})
++
++
+ 
+ 
+ ## keep at end
+-- 
+2.55.0
+

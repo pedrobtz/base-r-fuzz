@@ -10,6 +10,10 @@ check(identical(c_snprintf("%.17g", 0.1), "0.10000000000000001"), "%.17g of 0.1"
 check(identical(c_snprintf("%.0f", 2^53 - 1), "9007199254740991"), "%.0f of 2^53 - 1")
 check(identical(c_snprintf("%.20e", 0.1), "1.00000000000000005551e-01"), "%.20e of 0.1")
 check(identical(c_snprintf("%.17g", 5e-324), "4.9406564584124654e-324"), "%.17g of the least subnormal")
+# Exact ties round to even (issue #19: the UCRT's legacy rounding does not).
+check(identical(c_snprintf("%.0f", c(0.5, 1.5, 2.5, -2.5)), c("0", "2", "2", "-2")), "%.0f of exact ties")
+check(identical(c_snprintf("%.2f", c(0.125, 0.375)), c("0.12", "0.38")), "%.2f of exact ties")
+check(identical(c_snprintf("%.3e", 1.0625), "1.062e+00"), "%.3e of an exact tie")
 check(identical(bits(c_strtod("1.8000000000000003")), "3ffcccccccccccce"), "strtod of 1.8000000000000003")
 check(identical(bits(c_strtod("1e300")), "7e37e43c8800759c"), "strtod of 1e300")
 check(identical(c_strtod("1.7976931348623157e+308"), .Machine$double.xmax), "strtod of DBL_MAX")
