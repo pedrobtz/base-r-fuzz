@@ -130,8 +130,10 @@ its findings as above before the next starts.
   harnesses for `sum`, `mean`, `cumsum`, `prod`, `var` and
   `round`/`signif`, where long double is the suspected cause.
 - **Stage 10: Sanitised R.** The existing harnesses run on R-devel built with
-  ASan and UBSan (`rocker/r-devel-san`), so memory errors and
-  undefined behaviour are findings too.
+  ASan and UBSan, so memory errors and undefined behaviour are findings
+  too. R is built here with CRAN's gcc-ASAN settings
+  (`scripts/sanitised-r.sh`): `rocker/r-devel-san` has been UBSan-only
+  since 2018, and r-hub's sanitizer images do not instrument R itself.
 - **Stage 11: Maths and distributions.** `gamma`, `lgamma`, `beta`, `lbeta`,
   `log1p`, `expm1`, the Bessel functions, and `d`/`p`/`q` of the main
   distributions, against MPFR in `oracle` (ulp error with a recorded

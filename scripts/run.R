@@ -24,6 +24,16 @@
 #   run id, the same in every job of a run), else 9. The hashes, with the
 #   fingerprints each input showed, go to run-output/<harness>/platform.tsv.gz
 #   and the inputs to platform-inputs.tsv.gz, for scripts/compare.R.
+# - Stage 10: with BRF_SANITIZER set, R is a build with ASan and UBSan
+#   (.github/workflows/sanitised.yml). The harness frames every input on
+#   stderr, and every sanitizer report is attributed to the input whose
+#   frame it falls in and fingerprinted as
+#   "<harness>: sanitizer: <ASan|UBSan>: <kind>: <file>:<function>"
+#   (scripts/sanitizer.R). An input that ends the process is recorded
+#   with its report, and the inputs after it run in a fresh process.
+#   Reports listed in findings/sanitizer-exclusions.tsv are counted and
+#   never fail the run. The platform batch is not run: no comparison
+#   job reads it.
 library(zufuzz)
 
 args <- commandArgs(trailingOnly = TRUE)
@@ -66,6 +76,48 @@ stopifnot(identical(names(known), c("fingerprint", "platform", "issue", "note"))
 known <- known[known$platform %in% c(platform, "*"), , drop = FALSE]
 known <- known[startsWith(known$fingerprint, paste0(name, ": ")), , drop = FALSE]
 
+# --- Sanitizers (Stage 10) ----------------------------------------------
+
+sanitized <- nzchar(Sys.getenv("BRF_SANITIZER"))
+exclusions <- NULL
+# Rows for sanitizer reports mean nothing to an unsanitized run.
+if (!sanitized) {
+  known <- known[!grepl(paste0("^", name, ": (sanitizer|died|timeout): "), known$fingerprint), , drop = FALSE]
+}
+if (sanitized) {
+  source(file.path("scripts", "sanitizer.R"), local = TRUE)
+  exclusions <- read_sanitizer_exclusions()
+  status <- sanitizer_status()
+  # A sanitized run that quietly was not one finds nothing and passes.
+  if (!all(c("asan", "ubsan") %in% status$sanitizers)) {
+    print(status)
+    stop("BRF_SANITIZER is set, but this R does not have both ASan and UBSan")
+  }
+  # What each child runs under. Both sanitizers recover (R is built with
+  # -fsanitize-recover=address; UBSan recovers by default), so a report
+  # leaves the batch running. detect_leaks=0, detect_odr_violation=0 and
+  # alloc_dealloc_mismatch=0 are CRAN's (WRE 4.3.3, BDR's memtests
+  # README); allocator_may_return_null=1 lets a huge allocation reach R's
+  # own error (zufuzz's sanitizer_options()).
+  sanitizer_env <- c(
+    ASAN_OPTIONS = paste(
+      "detect_leaks=0", "detect_odr_violation=0", "alloc_dealloc_mismatch=0",
+      "allocator_may_return_null=1", "halt_on_error=0", "abort_on_error=0",
+      "print_summary=1", "symbolize=1",
+      sep = ":"
+    ),
+    UBSAN_OPTIONS = paste(
+      "print_stacktrace=1", "halt_on_error=0", "report_error_type=1", "print_summary=1",
+      sep = ":"
+    ),
+    BRF_SANITIZER_MARKS = "1"
+  )
+  # Batches are sized to about 15 s; a child past this has hung on one input.
+  child_limit <- 1800
+  sanitizer_dir <- file.path(tempdir(), "sanitizer-findings")
+  dir.create(sanitizer_dir)
+}
+
 # --- Inputs -------------------------------------------------------------
 
 gen <- new.env()
@@ -106,6 +158,14 @@ fingerprints_of <- function(finding) {
   paste0(name, ": ", unique(lines))
 }
 
+# The input, its zufuzz sidecar and, for a sanitizer report, its log.
+copy_artifact <- function(from, to) {
+  file.copy(from, to)
+  for (ext in c(".json", ".log")) {
+    if (file.exists(paste0(from, ext))) file.copy(paste0(from, ext), paste0(to, ext))
+  }
+}
+
 record <- function(fp, finding, order, origin) {
   row <- seen[[fp]]
   if (is.null(row)) {
@@ -120,15 +180,13 @@ record <- function(fp, finding, order, origin) {
   row$count <- row$count + 1L
   if (length(row$kept) < keep_per_fingerprint) {
     dest <- file.path(row$dir, basename(finding$artifact))
-    file.copy(finding$artifact, dest)
-    file.copy(paste0(finding$artifact, ".json"), paste0(dest, ".json"))
+    copy_artifact(finding$artifact, dest)
     row$kept <- c(row$kept, dest)
   }
   if (is.null(row$first) || order < row$order) {
     dest <- file.path(row$dir, basename(finding$artifact))
     if (!dest %in% row$kept) {
-      file.copy(finding$artifact, dest)
-      file.copy(paste0(finding$artifact, ".json"), paste0(dest, ".json"))
+      copy_artifact(finding$artifact, dest)
       row$kept <- c(row$kept, dest)
     }
     row$order <- order
@@ -142,6 +200,9 @@ record <- function(fp, finding, order, origin) {
 # Runs every file in dir. order_of maps an input's sha1 to its place in
 # the order the inputs were made.
 run_dir <- function(dir, order_of, origin, hashed = FALSE) {
+  if (sanitized) {
+    return(run_dir_sanitized(dir, order_of, origin))
+  }
   artifacts <- tempfile("artifacts-")
   env <- if (hashed) c(BRF_PLATFORM_OUT = platform_file) else character()
   res <- fuzz_file(harness, corpus = dir, engine = "none", artifact_dir = artifacts, quiet = TRUE, env = env)
@@ -165,6 +226,100 @@ run_dir <- function(dir, order_of, origin, hashed = FALSE) {
   }
   unlink(artifacts, recursive = TRUE)
   invisible(res)
+}
+
+# Stage 10: the same under a sanitized R. Each child's stderr is split by
+# the harness's frames (scripts/sanitizer.R). Check failures come from the
+# artifacts as above; sanitizer reports are recorded for the input whose
+# frame holds them. When a child ends inside a frame, that input is the
+# one that ended it, and the inputs that never started run again in a
+# fresh child, until every input has run.
+record_sanitizer <- function(fp, key, bytes, report, order, origin) {
+  path <- file.path(sanitizer_dir, paste0("sanitizer-", key))
+  if (!is.null(bytes)) writeBin(bytes, path) else writeBin(raw(), path)
+  writeLines(report$text, paste0(path, ".log"))
+  jsonlite::write_json(list(
+    sha1 = key, length = length(bytes), fingerprint = fp,
+    sanitizer = c(report[c("tool", "kind", "frame", "message")], list(frames = utils::head(report$frames, 20L)))
+  ), paste0(path, ".json"), auto_unbox = TRUE, pretty = TRUE)
+  record(fp, list(
+    artifact = path, sidecar = list(length = length(bytes)), fingerprint = NA_character_
+  ), order, origin)
+}
+
+run_dir_sanitized <- function(dir, order_of, origin) {
+  files <- list.files(dir, full.names = TRUE)
+  bytes_of <- new.env()
+  for (path in files) {
+    bytes <- readBin(path, "raw", file.size(path))
+    assign(sha1(bytes), bytes, envir = bytes_of)
+  }
+  todo <- dir
+  done <- character()
+  repeat {
+    artifacts <- tempfile("artifacts-")
+    res <- fuzz_file(harness,
+      corpus = todo, engine = "none", artifact_dir = artifacts, quiet = TRUE,
+      env = sanitizer_env, time_limit = child_limit
+    )
+    log <- split_marked_log(res$stderr)
+    if (sanitizer_misconfigured(res$stderr)) {
+      message("LeakSanitizer reported, so ASAN_OPTIONS did not reach the child:\n", res$stderr)
+      quit(status = 1L)
+    }
+    if (!length(log$started)) {
+      message("the harness did not run:\n", res$stdout, "\n", res$stderr)
+      quit(status = 1L)
+    }
+    executions <<- executions + length(log$started)
+    failing <- character()
+    for (finding in res$findings) {
+      order <- get0(finding$sidecar$sha1, envir = order_of, inherits = FALSE, ifnotfound = Inf)
+      for (fp in fingerprints_of(finding)) record(fp, finding, order, origin)
+      failing <- c(failing, finding$sidecar$sha1)
+    }
+    for (key in log$started) {
+      bytes <- get0(key, envir = bytes_of, inherits = FALSE)
+      order <- get0(key, envir = order_of, inherits = FALSE, ifnotfound = Inf)
+      reports <- parse_reports(log$segments[[key]])
+      if (!key %in% log$ended && !length(reports)) {
+        # It ended the process with no report: a hang, or a death the
+        # sanitizers did not see.
+        how <- if (isTRUE(res$timed_out)) {
+          sprintf("timeout: no result in %d s", child_limit)
+        } else {
+          sprintf("died: exit status %s, no sanitizer report", res$status)
+        }
+        reports <- list(list(text = log$segments[[key]], died = how))
+      }
+      for (report in reports) {
+        fp <- if (is.null(report$died)) sanitizer_fingerprint(name, report) else paste0(name, ": ", report$died)
+        record_sanitizer(fp, key, bytes, report, order, origin)
+      }
+      if (length(reports)) failing <- c(failing, key)
+    }
+    # Start-up, loading packages and exit belong to no input.
+    for (report in parse_reports(log$outside)) {
+      record_sanitizer(sanitizer_fingerprint(name, report), "outside-any-input", NULL, report, Inf, "outside an input")
+    }
+    failing_inputs <<- failing_inputs + length(unique(failing))
+    unlink(artifacts, recursive = TRUE)
+    done <- c(done, log$started)
+    rest <- setdiff(ls(bytes_of), done)
+    if (!length(rest)) {
+      break
+    }
+    if (all(log$started %in% log$ended)) {
+      # Every input that started also ended, yet some never started:
+      # the child stopped between inputs. Say so rather than loop.
+      message("the harness stopped before its last input:\n", res$stdout, "\n", res$stderr)
+      quit(status = 1L)
+    }
+    todo <- tempfile("rest-")
+    dir.create(todo)
+    for (key in rest) writeBin(get(key, envir = bytes_of), file.path(todo, key))
+  }
+  invisible(NULL)
 }
 
 started <- Sys.time()
@@ -195,6 +350,8 @@ set.seed(platform_seed)
 dir <- file.path(tempdir(), "platform")
 dir.create(dir)
 order_of <- new.env()
+# Stage 10: no comparison job reads a sanitized run's hashes.
+if (sanitized) platform_inputs <- 0L
 for (bytes in generate(platform_inputs)) {
   order_counter <- order_counter + 1L
   key <- sha1(bytes)
@@ -204,7 +361,7 @@ for (bytes in generate(platform_inputs)) {
     writeBin(bytes, file.path(dir, key))
   }
 }
-run_dir(dir, order_of, "fixed", hashed = TRUE)
+if (platform_inputs > 0L) run_dir(dir, order_of, "fixed", hashed = TRUE)
 unlink(dir, recursive = TRUE)
 platform_executions <- executions
 
@@ -242,15 +399,47 @@ rows <- lapply(fps, function(fp) seen[[fp]])
 names(rows) <- fps
 is_known <- fps %in% known$fingerprint
 issue_of <- known$issue[match(fps, known$fingerprint)]
+# Stage 10: sanitizer reports that are not R bugs, by the fingerprint
+# without its harness.
+tails <- sub(paste0("^", name, ": "), "", fps)
+is_excluded <- !is_known & tails %in% exclusions$fingerprint
+excluded_why <- exclusions$reason[match(tails, exclusions$fingerprint)]
 in_corpus <- fps %in% corpus_fingerprints
-new_fps <- fps[!is_known]
-regressions <- fps[in_corpus & !is_known]
+new_fps <- fps[!is_known & !is_excluded]
+regressions <- fps[in_corpus & !is_known & !is_excluded]
 
 # Replay the first input of each fingerprint: zufuzz must reproduce it and
 # the message must still carry the fingerprint's line.
+# A sanitizer report is replayed in a fresh child of its own, under the
+# same options, and must show the same fingerprint again.
+replay_sanitizer <- function(fp, row) {
+  dir <- tempfile("replay-")
+  dir.create(dir)
+  on.exit(unlink(dir, recursive = TRUE))
+  if (!identical(row$origin, "outside an input")) {
+    writeBin(row$first_bytes, file.path(dir, sha1(row$first_bytes)))
+  }
+  res <- tryCatch(
+    fuzz_file(harness, corpus = dir, engine = "none", artifact_dir = tempfile(), quiet = TRUE,
+      env = sanitizer_env, time_limit = child_limit),
+    error = function(e) NULL
+  )
+  if (is.null(res)) {
+    return(FALSE)
+  }
+  log <- split_marked_log(res$stderr)
+  reports <- parse_reports(c(log$outside, unlist(log$segments)))
+  shown <- vapply(reports, function(r) sanitizer_fingerprint(name, r), "")
+  died <- grepl(paste0("^", name, ": (died|timeout): "), fp)
+  fp %in% shown || (died && length(log$started) && !all(log$started %in% log$ended))
+}
+
 replayed <- vapply(fps, function(fp) {
   row <- seen[[fp]]
-  r <- tryCatch(replay(harness, row$first), error = function(e) NULL)
+  if (sanitized && grepl(paste0("^", name, ": (sanitizer|died|timeout): "), fp)) {
+    return(if (replay_sanitizer(fp, row)) "yes" else "NO")
+  }
+  r <- tryCatch(replay(harness, row$first, timeout = if (sanitized) 600 else 60), error = function(e) NULL)
   line <- sub(paste0("^", name, ": "), "", fp)
   ok <- !is.null(r) && isTRUE(r$confirmed) &&
     line %in% strsplit(r$condition$message %||% "", "\n", fixed = TRUE)[[1L]]
@@ -302,16 +491,23 @@ if (!is.null(platform_rows)) {
 
 cell <- function(x) gsub("|", "\\|", x, fixed = TRUE)
 row_md <- function(...) paste0("| ", paste(cell(c(...)), collapse = " | "), " |")
-ord <- order(is_known, -vapply(rows, `[[`, 0L, "count"))
+ord <- order(is_known | is_excluded, -vapply(rows, `[[`, 0L, "count"))
 table_lines <- if (length(fps)) {
   c(
     row_md("fingerprint", "count", "first input", "from", "replays", "status"),
     row_md(rep("---", 6)),
     vapply(ord, function(i) {
       row <- rows[[i]]
-      status <- if (is_known[[i]]) paste("known", issue_of[[i]]) else "**NEW**"
+      status <- if (is_known[[i]]) {
+        paste("known", issue_of[[i]])
+      } else if (is_excluded[[i]]) {
+        paste("excluded:", excluded_why[[i]])
+      } else {
+        "**NEW**"
+      }
+      first <- if (identical(row$origin, "outside an input")) "(none)" else paste0("`", describe(row$first_bytes), "`")
       row_md(
-        paste0("`", fps[[i]], "`"), row$count, paste0("`", describe(row$first_bytes), "`"),
+        paste0("`", fps[[i]], "`"), row$count, first,
         row$origin, replayed[[i]], status
       )
     }, "")
@@ -331,6 +527,13 @@ summary <- c(
     platform_executions - corpus_executions, platform_seed, failing_inputs,
     if (is.null(platform_rows)) 0L else nrow(platform_rows)
   ),
+  if (sanitized) {
+    c("", sprintf(
+      "Sanitized: %s. `ASAN_OPTIONS=%s`, `UBSAN_OPTIONS=%s`.",
+      paste(sanitizer_status()$evidence, collapse = "; "),
+      sanitizer_env[["ASAN_OPTIONS"]], sanitizer_env[["UBSAN_OPTIONS"]]
+    ))
+  },
   "",
   table_lines,
   "",
@@ -364,8 +567,8 @@ if (length(fps)) {
     first_artifact = vapply(rows, function(r) basename(r$first), ""),
     from = vapply(rows, `[[`, "", "origin"),
     replays = replayed,
-    status = ifelse(is_known, "known", "new"),
-    issue = ifelse(is_known, issue_of, ""),
+    status = ifelse(is_known, "known", ifelse(is_excluded, "excluded", "new")),
+    issue = ifelse(is_known, issue_of, ifelse(is_excluded, excluded_why, "")),
     zufuzz_fingerprint = vapply(rows, `[[`, "", "zufuzz")
   )
   utils::write.table(tsv, file.path(out, "fingerprints.tsv"),
