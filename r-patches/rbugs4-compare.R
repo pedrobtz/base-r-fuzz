@@ -14,7 +14,7 @@
 # What every patched or combined build must do: pass each step it ran
 # (a combined build skips check-all), match glibc on its gate, pass every
 # new test block, and, in the harnesses, show no new fingerprint and no
-# fingerprint of r-bugs#24, nor of r-bugs#4 unless its side is "parse"
+# fingerprint of r-findings#24, nor of r-findings#4 unless its side is "parse"
 # and the build's gate is "format".  Each new test block must fail on at
 # least one unpatched Windows build, or it may not test its bug, and
 # pass on Linux, where R does not use trio.
@@ -147,7 +147,8 @@ harness_rows <- list()
 for (b in builds) {
   hdir <- file.path(dir, "harness", b)
   if (!dir.exists(hdir)) next
-  for (h in list.files(hdir)) {
+  # one directory per harness; oracle.tsv sits beside them
+  for (h in list.dirs(hdir, full.names = FALSE, recursive = FALSE)) {
     sm <- read_lines(file.path(hdir, h, "summary.md"))
     fp <- file.path(hdir, h, "fingerprints.tsv")
     fps <- if (file.exists(fp))
@@ -161,7 +162,7 @@ for (b in builds) {
       if (length(m)) sub("[^0-9].*$", "", m) else "?"
     }
     issues <- if (is.null(fps) || !nrow(fps)) "none" else {
-      lab <- ifelse(fps$status == "new", "NEW", sub("^pedrobtz/", "", fps$issue))
+      lab <- ifelse(fps$status == "new", "NEW", sub("^pedrobtz/r-(bugs|findings)", "r-findings", fps$issue))
       tab <- table(lab)
       paste(sprintf("%s (%d)", names(tab), as.integer(tab)), collapse = ", ")
     }
@@ -174,7 +175,7 @@ for (b in builds) {
 }
 if (length(harness_rows)) {
   out <- c(out, "", "## Harnesses", "",
-           "Fingerprints by r-bugs draft, from `scripts/run.R <harness> 120 20261226`.", "",
+           "Fingerprints by r-findings draft, from `scripts/run.R <harness> 120 20261226`.", "",
            md_row("build", "harness", "verdict", "executions", "failing inputs",
                   "fingerprints"),
            md_row("---", "---", "---", "---", "---", "---"))
@@ -249,11 +250,13 @@ for (r in harness_rows) {
   f <- r$fps
   if (is.null(f) || !nrow(f)) next
   for (j in seq_len(nrow(f))) {
+    # the drafts' repository was pedrobtz/r-bugs, now pedrobtz/r-findings
+    draft <- sub("^pedrobtz/r-(bugs|findings)#", "", f$issue[[j]])
     why <- if (f$status[[j]] == "new") "is new"
-      else if (f$issue[[j]] == "pedrobtz/r-bugs#24") "is r-bugs#24's"
-      else if (f$issue[[j]] == "pedrobtz/r-bugs#4" &&
+      else if (draft == "24") "is r-findings#24's"
+      else if (draft == "4" &&
                !(gate_of(r$build) == "format" && grepl(": parse: ", f$fingerprint[[j]])))
-        "is r-bugs#4's"
+        "is r-findings#4's"
       else ""
     if (nzchar(why))
       problems <- c(problems, sprintf("%s: `%s` %s", r$build, f$fingerprint[[j]], why))

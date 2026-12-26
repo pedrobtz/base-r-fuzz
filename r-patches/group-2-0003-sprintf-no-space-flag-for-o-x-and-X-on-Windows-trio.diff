@@ -1,4 +1,4 @@
-From cb87d1068da5a5c805847b4d7ad46d43fc595fa6 Mon Sep 17 00:00:00 2001
+From 0e1edb6acb0da0d5841b488be6ff467739bd406b Mon Sep 17 00:00:00 2001
 From: pedrobtz <2864346+pedrobtz@users.noreply.github.com>
 Date: Sat, 26 Dec 2026 10:43:11 +0100
 Subject: [PATCH 3/4] sprintf(): no space flag for %o, %x and %X on Windows
@@ -22,13 +22,13 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  4 files changed, 23 insertions(+), 2 deletions(-)
 
 diff --git a/doc/NEWS.Rd b/doc/NEWS.Rd
-index cb0fb14719..d6f666485c 100644
+index f961e162f5..a2bfb12682 100644
 --- a/doc/NEWS.Rd
 +++ b/doc/NEWS.Rd
-@@ -756,6 +756,10 @@
-       taken from logarithms, which can round: on \samp{aarch64},
-       \code{sprintf("\%a", .Machine$double.xmax)} gave
-       \code{"0x0.fffffffffffff8p+1024"}.
+@@ -757,6 +757,10 @@
+       \code{"0x0.fffffffffffff8p+1024"} on \samp{aarch64}, and
+       \code{sprintf("\%a", 2^-1008)} gave \code{"0x2p-1009"} on
+       \samp{x86_64}.
 +
 +      \item On Windows, \code{sprintf()} no longer applies the space flag
 +      to \code{\%o}, \code{\%x} and \code{\%X}, as C does not:
@@ -37,7 +37,7 @@ index cb0fb14719..d6f666485c 100644
    }
  }
 diff --git a/src/extra/trio/trio.c b/src/extra/trio/trio.c
-index aa221a6e11..a4f0435630 100644
+index d572dcf845..4acce4212f 100644
 --- a/src/extra/trio/trio.c
 +++ b/src/extra/trio/trio.c
 @@ -2434,7 +2434,9 @@ TRIO_ARGS6((self, number, flags, width, precision, base),
@@ -67,7 +67,7 @@ index 6a44155ad8..87f326b693 100644
        zeros. For characters, this zero-pads on some platforms and is
        ignored on others.}
 diff --git a/tests/reg-tests-1e.R b/tests/reg-tests-1e.R
-index ba19f4d69e..696ccd2dc3 100644
+index b51211d1e0..fe2035f658 100644
 --- a/tests/reg-tests-1e.R
 +++ b/tests/reg-tests-1e.R
 @@ -5038,6 +5038,19 @@ if(.Platform$OS.type == "windows") # where R formats these itself

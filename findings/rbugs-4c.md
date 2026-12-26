@@ -5,8 +5,8 @@
 | r-bugs draft | [pedrobtz/r-bugs#4](https://github.com/pedrobtz/r-bugs/issues/4) |
 | stage | 2 |
 | harness | none (found while checking the patch in PR #3) |
-| platforms | Windows arm64 |
-| R versions | R-devel r91158 |
+| platforms | Windows arm64, Windows x64 |
+| R versions | R-devel r91158, r91161 |
 | Bugzilla | no prior report; checked 2026-12-26 |
 
 ## Reproduction
@@ -17,19 +17,37 @@ sprintf("%a", .Machine$double.xmax)   # "0x0.fffffffffffff8p+1024"; C wants "0x1
 
 ## Cause
 
-trio's `%a` path on aarch64. The value is right, but C requires a
-nonzero leading digit for normal numbers. Cosmetic; to be one line in
-the trio report.
+trio's `TrioWriteDouble()` takes the hexadecimal exponent of `%a` from
+`log10(x) / log10(16)`, which can round to the wrong side of an
+integer. Where `long double` is `double` (aarch64), it rounds up for the
+largest double below each power of 16, which is then written with a
+leading 0. The value is right, but C requires a nonzero leading digit
+for a normal number.
+
+Group 2's CI found the x86_64 side as well: with the x87 `long double`,
+the logarithm rounds down for some exact powers of 16, so
+`sprintf("%a", 2^-1008)` gives `"0x2p-1009"` on Windows x86_64. Of
+112,225 `%a` strings (random normal doubles and the ends of each
+binade), 1,022 differed from glibc's on aarch64, all with a leading 0,
+and 64 on x86_64, all with a leading 2.
 
 ## Bugzilla and R-devel
 
-No Bugzilla report mentions trio or `%a` output on Windows.
+No Bugzilla report mentions trio or `%a` output on Windows. Patch
+ready: commit 2 of
+[pedrobtz/r-svn#15](https://github.com/pedrobtz/r-svn/pull/15), in
+[group 2](../reports/group-2-windows-formatting.md), which also counts
+the exponent's digits without a logarithm.
 
 ## Fingerprints
 
 In `findings/known.tsv`: none: no harness checks the form of `%a`
-output, only its value.
+output, only its value. The probe of `r-patch-windows.yml` compares the
+form with glibc's.
 
 ## Evidence
 
+<!-- markdownlint-disable MD013 -->
 - [run 51862617131](https://github.com/pedrobtz/base-r-fuzz/actions/runs/51862617131) (PR #3)
+- [run 51933765385](https://github.com/pedrobtz/base-r-fuzz/actions/runs/51933765385) (PR #17: group 2's patch; 0 of 112,225 `%a` strings differ from glibc's on either architecture)
+<!-- markdownlint-enable MD013 -->
