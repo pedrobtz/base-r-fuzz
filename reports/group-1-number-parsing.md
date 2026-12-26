@@ -5,7 +5,8 @@ trunk r91158 in
 [pedrobtz/r-svn#14](https://github.com/pedrobtz/r-svn/pull/14) (branch
 `group/number-parsing`). That pull request has the full rationale, the
 measurements and the test evidence. This file holds the text to paste
-into R's Bugzilla. Nothing has been posted there.
+into R's Bugzilla, and [group-1-bugzilla.md](group-1-bugzilla.md)
+splits it into fields. Nothing has been posted there.
 
 | commit | bug | patch file | Bugzilla |
 | --- | --- | --- | --- |
