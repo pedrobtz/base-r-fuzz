@@ -1,4 +1,4 @@
-From da5cc70c912b9a7cab916e00627af6714aff6f08 Mon Sep 17 00:00:00 2001
+From a49431f4466fb7d08852f2a197619e49ed0c87f0 Mon Sep 17 00:00:00 2001
 From: pedrobtz <2864346+pedrobtz@users.noreply.github.com>
 Date: Sat, 26 Dec 2026 10:41:18 +0100
 Subject: [PATCH 2/4] sprintf("%a"): a leading 1 and no zero-padded exponent on
@@ -18,13 +18,14 @@ Bring the scaled number into [1, 16) by exact multiplication or
 division by 16 before the leading digit is chosen.  The number of
 exponent digits came from a logarithm too, ceil(log10(e + 1)), and
 log10l(1000) can come out above 3, which wrote 2^999 as "0x1p+0999".
-It did so on x86_64 Windows in one of three CI runs of the same build
-on GitHub's runners, so it depends on the machine, and under Rosetta
-2's x87 emulation.  Count the digits with integer arithmetic instead.
+It did so on x86_64 Windows in some CI runs of the same build on
+GitHub's runners and not in others, so it depends on the machine, and
+Rosetta 2's x87 emulation does it too.  Count the digits with integer
+arithmetic instead.
 
 On Windows, of 112,225 %a strings (normal random doubles and the
 ends of each binade), 1,022 differed from glibc's on aarch64.  On
-x86_64 64 did in two runs, all with a leading 2, and 164 in the third:
+x86_64 64 did in some runs, all with a leading 2, and 164 in others:
 62 with a leading 2 and 102 exponents of 999 or -999 with four digits.
 None does now, in any run.  trio built on its own for arm64 and for
 x86_64 under Rosetta 2, against the exact form (a leading 1, trailing
