@@ -1,6 +1,7 @@
 /* The C runtime's number conversions, called directly so that R's own
  * formatting (trio on Windows) and parsing (R_strtod) are not involved.
- * The UTF-8 decoder and encoder are in utf8.c. */
+ * The UTF-8 decoder and encoder are in utf8.c, strtol() and integer
+ * snprintf() in integer.c. */
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -54,12 +55,16 @@ SEXP oracle_strtod(SEXP x) {
 
 SEXP oracle_utf8_scan(SEXP x);
 SEXP oracle_utf_encode(SEXP x, SEXP form);
+SEXP oracle_strtol(SEXP x, SEXP base);
+SEXP oracle_snprintf_int(SEXP fmt, SEXP x);
 
 static const R_CallMethodDef call_methods[] = {
   {"oracle_snprintf", (DL_FUNC) &oracle_snprintf, 2},
   {"oracle_strtod", (DL_FUNC) &oracle_strtod, 1},
   {"oracle_utf8_scan", (DL_FUNC) &oracle_utf8_scan, 1},
   {"oracle_utf_encode", (DL_FUNC) &oracle_utf_encode, 2},
+  {"oracle_strtol", (DL_FUNC) &oracle_strtol, 2},
+  {"oracle_snprintf_int", (DL_FUNC) &oracle_snprintf_int, 2},
   {NULL, NULL, 0}
 };
 

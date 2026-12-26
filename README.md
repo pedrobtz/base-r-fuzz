@@ -14,14 +14,18 @@ pedrobtz/r-bugs. [PLAN.md](PLAN.md) has the design and the stages.
   as raw vectors, and `describe(bytes)` says how the summary shows one.
   Without it, inputs are random 8-byte strings.
 - `harnesses/lib/`: code shared by harnesses and generators, such as the
-  exact decimal arithmetic of the number harnesses. It is not a harness.
+  exact decimal arithmetic of the number harnesses and the 32-bit
+  arithmetic of the integer ones. It is not a harness.
 - `oracle/`: an R package whose C code calls the C runtime's `snprintf()`
   and `strtod()` (`oracle::c_snprintf()`, `oracle::c_strtod()`), so that
   a harness can check R against an independent implementation. It also
   has a strict UTF-8 decoder (`oracle::utf8_scan()`) and a UTF-8, UTF-16LE
   and UTF-32LE encoder (`oracle::utf_encode()`), written from the Unicode
-  Standard. `oracle/tests/` checks the oracle itself, the UTF-8 code
-  against published test vectors.
+  Standard. For the integer harnesses it calls `strtol()`
+  (`oracle::c_strtol()`) and `snprintf()` with one `%d`, `%i`, `%o`,
+  `%x` or `%X` conversion (`oracle::c_snprintf_int()`).
+  `oracle/tests/` checks the oracle itself, the UTF-8 code against
+  published test vectors.
 - `corpus/<name>/`: seeds, plus every input that ever found a bug.
 - `findings/known.tsv`: the fingerprints of bugs already reported.
 - `scripts/run.R`: the runner.
@@ -34,6 +38,7 @@ Rscript -e 'install.packages("zufuzz", repos = c(
 R CMD INSTALL oracle
 Rscript oracle/tests/oracle.R
 Rscript oracle/tests/utf8.R
+Rscript oracle/tests/integer.R
 Rscript scripts/run.R double_roundtrip 60
 ```
 
