@@ -101,7 +101,6 @@ parallel once it is merged.
 6. **Dates and times.** `as.POSIXct()`/`format()` and `as.Date()`
    round trips, and `difftime()` against plain arithmetic.
 
-
 ### Second round
 
 Stages 0 and 7 to 14 run one at a time, in this order. Each records
