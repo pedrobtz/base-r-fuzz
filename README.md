@@ -13,6 +13,8 @@ pedrobtz/r-bugs. [PLAN.md](PLAN.md) has the design and the stages.
 - `harnesses/<name>.gen.R` (optional): `generate(n)` returns `n` inputs
   as raw vectors, and `describe(bytes)` says how the summary shows one.
   Without it, inputs are random 8-byte strings.
+- `harnesses/lib/`: code shared by harnesses and generators, such as the
+  exact decimal arithmetic of the number harnesses. It is not a harness.
 - `oracle/`: an R package whose C code calls the C runtime's `snprintf()`
   and `strtod()` (`oracle::c_snprintf()`, `oracle::c_strtod()`), so that
   a harness can check R against an independent implementation.
