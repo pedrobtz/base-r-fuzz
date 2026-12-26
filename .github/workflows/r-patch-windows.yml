@@ -1,16 +1,25 @@
 name: r-patch-windows
 
 # Builds R-devel on Windows (x86_64 and aarch64) at a pinned svn revision,
-# unpatched and with a patch from r-patches/, runs R's own checks on both,
-# and compares a set of targeted probes across builds and with glibc.
-# The build follows r-devel/actions (the r-devel/r-svn mirror's own CI)
-# and Tomas Kalibera's "Building R-devel and packages on Windows".
+# unpatched and with a patch (R_PATCH), runs R's own checks on both, and
+# compares a set of targeted probes across builds and with glibc.  A
+# Linux leg (debian:testing: GCC 15, so C23, and glibc 2.38 or later) does
+# the same with `make check`.  The build follows r-devel/actions (the
+# r-devel/r-svn mirror's own CI) and Tomas Kalibera's "Building R-devel
+# and packages on Windows".
+#
+# The regression tests the patch adds to tests/reg-tests-1e.R, from the
+# line matching NEWTEST_FROM to the one matching NEWTEST_TO, are run on
+# their own, block by block (r-patches/run-blocks.R): expected to fail
+# unpatched.  PROBE_GATE says which probes a patched build must share with
+# glibc: "all" (r-bugs#4's trio patch) or "parse" (the as.numeric() ones).
 
 on:
   workflow_dispatch:
   pull_request:
     paths:
       - "r-patches/**"
+      - "reports/*.diff"
       - ".github/workflows/r-patch-windows.yml"
 
 permissions:
@@ -26,7 +35,11 @@ env:
   R_SVN_SHA: c2d8ed1472ac82aeb25eaa1e03080a0916cd60a2
   R_SVN_REV: "91158"
   R_SVN_DATE: "2026-12-25"
-  R_PATCH: r-patches/rbugs4-strtod-trio.diff
+  # Group 1 (number parsing): reports/group-1-number-parsing.md
+  R_PATCH: reports/group-1-number-parsing.diff
+  NEWTEST_FROM: "^## R_strtod() was not correctly rounded"
+  NEWTEST_TO: "^## gave 5 5 -1 1 NA"
+  PROBE_GATE: parse
   # r-devel/actions, pinned
   RDA_SHA: 2aa071941ea4ec0c3a52289e2bbac43a84a662d0
 
@@ -114,7 +127,7 @@ jobs:
           make -j4 recommended
           # compiler warnings in the files the patch touches: the patched
           # build must have none
-          if grep -E -A3 '(trio|util)\.c:[0-9]+:[0-9]+: warning' ../../build.log; then
+          if grep -E -A3 '(trio|util|character|gram)\.c:[0-9]+:[0-9]+: warning' ../../build.log; then
             [ "${{ matrix.variant }}" = unpatched ]
           fi
 
@@ -132,10 +145,9 @@ jobs:
         continue-on-error: ${{ matrix.variant == 'unpatched' }}
         shell: bash
         run: |
-          # the block added to tests/reg-tests-1e.R by the patch
-          sed -n 's/^+//p' "brf/$R_PATCH" | sed -n '/^## Decimal conversions where long double is double/,/^})/p' > newtest.R
-          cat newtest.R
-          r/bin/Rscript.exe newtest.R
+          # the blocks added to tests/reg-tests-1e.R by the patch
+          sed -n 's/^+//p' "brf/$R_PATCH" | sed -n "/$NEWTEST_FROM/,/$NEWTEST_TO/p" > newtest.R
+          r/bin/Rscript.exe brf/r-patches/run-blocks.R newtest.R
 
       - name: make check-all
         id: check
@@ -177,9 +189,126 @@ jobs:
           name: rbugs4-${{ matrix.arch }}-${{ matrix.variant }}
           path: out/
 
+  linux:
+    name: linux ${{ matrix.variant }}
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [unpatched, patched]
+    runs-on: ubuntu-latest
+    container:
+      image: debian:testing
+    timeout-minutes: 120
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      # containers have no /etc/localtime
+      TZ: UTC
+    steps:
+      - name: System dependencies (as r-devel/actions)
+        run: |
+          set -e
+          apt-get update -y
+          apt-get install -y gcc g++ gfortran make curl locales git rsync autoconf pkg-config \
+            libblas-dev liblapack-dev libbz2-dev liblzma-dev libpcre2-dev libreadline-dev \
+            libcurl4-openssl-dev zlib1g-dev libzstd-dev libdeflate-dev tzdata
+          localedef -i en_US -f UTF-8 en_US.UTF-8
+          echo "LANG=en_US.UTF-8" >> $GITHUB_ENV
+          gcc --version | head -1
+          ldd --version | head -1
+
+      - name: Check out this repository
+        uses: actions/checkout@v5
+        with:
+          path: brf
+
+      - name: Check out R-devel at r${{ env.R_SVN_REV }}
+        uses: actions/checkout@v5
+        with:
+          repository: r-devel/r-svn
+          ref: ${{ env.R_SVN_SHA }}
+          path: r
+          fetch-depth: 1
+
+      - name: Prepare R source
+        shell: bash
+        working-directory: r
+        run: |
+          printf 'Revision: %s\nLast Changed Date: %s\n' "$R_SVN_REV" "$R_SVN_DATE" | tee SVNINFO > SVN-REVISION
+
+      - name: Apply the patch
+        if: matrix.variant == 'patched'
+        shell: bash
+        working-directory: r
+        run: git apply --verbose "../brf/$R_PATCH"
+
+      - name: Build R
+        id: build
+        shell: bash
+        working-directory: r
+        run: |
+          set -ex -o pipefail
+          ./configure --without-recommended-packages --with-x=no --disable-java \
+            --with-blas --with-lapack 2>&1 | tail -30
+          grep -E '^CC =' Makeconf
+          make -j4 2>&1 | tee build.log
+          if grep -E -A3 '(util|character|gram)\.c:[0-9]+:[0-9]+: warning' build.log; then
+            [ "${{ matrix.variant }}" = unpatched ]
+          fi
+
+      - name: Probe strtoi() and R_strtod()
+        id: probe
+        if: steps.build.outcome == 'success'
+        shell: bash
+        run: |
+          r/bin/Rscript -e 'cat("strtoi(\"0b101\") =", strtoi("0b101"), "\n")' \
+            -e 'cat("as.numeric(\"15403341e229\") =", sprintf("%a", as.numeric("15403341e229")), "\n")'
+
+      - name: Run the new regression tests on their own
+        id: newtest
+        if: steps.build.outcome == 'success'
+        continue-on-error: ${{ matrix.variant == 'unpatched' }}
+        shell: bash
+        run: |
+          sed -n 's/^+//p' "brf/$R_PATCH" | sed -n "/$NEWTEST_FROM/,/$NEWTEST_TO/p" > newtest.R
+          r/bin/Rscript brf/r-patches/run-blocks.R newtest.R
+
+      - name: make check
+        id: check
+        if: steps.build.outcome == 'success'
+        shell: bash
+        working-directory: r
+        run: make check
+
+      - name: Print failed tests
+        if: failure() && steps.build.outcome == 'success'
+        shell: bash
+        run: |
+          for f in r/tests/*.fail; do
+            [ -f "$f" ] || continue
+            echo "::group::$f"; tail -n 100 "$f"; echo "::endgroup::"
+          done
+
+      - name: Record step outcomes
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p out
+          {
+            printf 'build\t%s\n' "${{ steps.build.outcome }}"
+            printf 'probe\t%s\n' "${{ steps.probe.outcome }}"
+            printf 'newtest\t%s\n' "${{ steps.newtest.outcome }}"
+            printf 'check-all\t%s\n' "${{ steps.check.outcome }}"
+          } > "out/status-linux-${{ matrix.variant }}.tsv"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rbugs4-linux-${{ matrix.variant }}
+          path: out/
+
   compare:
     name: compare
-    needs: build
+    needs: [build, linux]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -200,4 +329,4 @@ jobs:
         run: Rscript r-patches/rbugs4-probe.R out linux-glibc
 
       - name: Compare and write the job summary
-        run: Rscript r-patches/rbugs4-compare.R out "$GITHUB_STEP_SUMMARY"
+        run: Rscript r-patches/rbugs4-compare.R out "$GITHUB_STEP_SUMMARY" "$PROBE_GATE"

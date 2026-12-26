@@ -8,6 +8,7 @@
 | platforms | Linux x86_64 (glibc 2.38 or later, R built as C23) |
 | R versions | 4.6.2, R-devel |
 | Bugzilla | no prior report; checked 2026-12-26 |
+| patch | [pedrobtz/r-svn#14](https://github.com/pedrobtz/r-svn/pull/14) commit 5; Bugzilla text in [reports/group-1-number-parsing.md](../reports/group-1-number-parsing.md) |
 
 ## Reproduction
 

@@ -23,12 +23,12 @@ earlier report, and 27 have no prior report.
 
 | id | stage | harness | platforms | R versions | summary | r-bugs | Bugzilla | known.tsv |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [rbugs-4a](rbugs-4a.md) | 2 | decimal_parse, double_roundtrip, deparse_roundtrip, integer_parse | macOS arm64, Windows arm64 | 4.6.2, R-devel | `R_strtod` is not correctly rounded where long double is double; DBL_MAX parses to Inf | [#4](https://github.com/pedrobtz/r-bugs/issues/4) | duplicate of [PR#19091](https://bugs.r-project.org/show_bug.cgi?id=19091) (CONFIRMED, open) | `pedrobtz/r-bugs#4` rows whose note starts "R_strtod accumulates" |
+| [rbugs-4a](rbugs-4a.md) | 2 | decimal_parse, double_roundtrip, deparse_roundtrip, integer_parse | macOS arm64, Windows arm64 | 4.6.2, R-devel | `R_strtod` is not correctly rounded where long double is double; DBL_MAX parses to Inf | [#4](https://github.com/pedrobtz/r-bugs/issues/4) | duplicate of [PR#19091](https://bugs.r-project.org/show_bug.cgi?id=19091) (CONFIRMED, open); patch ready: [pedrobtz/r-svn#14](https://github.com/pedrobtz/r-svn/pull/14) | `pedrobtz/r-bugs#4` rows whose note starts "R_strtod accumulates" |
 | [rbugs-4b](rbugs-4b.md) | 2 | double_format, double_roundtrip, deparse_roundtrip | Windows arm64, Windows x64 | 4.6.2, R-devel | Windows: `sprintf()`/`format()` digits are wrong beyond about 15 significant digits (trio) | [#4](https://github.com/pedrobtz/r-bugs/issues/4) | no prior report | `pedrobtz/r-bugs#4` rows whose note starts "trio" |
 | [rbugs-4c](rbugs-4c.md) | 2 | none (found while checking the patch in PR #3) | Windows arm64 | R-devel r91158 | Windows arm64: `sprintf("%a", DBL_MAX)` writes `0x0.fffffffffffff8p+1024` | [#4](https://github.com/pedrobtz/r-bugs/issues/4) | no prior report | none: no harness checks the form of `%a` output, only its value |
 | [rbugs-5](rbugs-5.md) | 2 | decimal_parse, double_format, deparse_roundtrip | all | 4.6.2 only | Hex constants with a binary exponent of -1024 or less parse to 0 | [#5](https://github.com/pedrobtz/r-bugs/issues/5) | fixed in R-devel [r90993](https://github.com/r-devel/r-svn/commit/da97fedef7f2e3e99da26c4d6fd67595afde0cfb) ([PR#19342](https://bugs.r-project.org/show_bug.cgi?id=19342), CLOSED FIXED) | `pedrobtz/r-bugs#5` |
-| [rbugs-6](rbugs-6.md) | 2 | decimal_parse | all | 4.6.2, R-devel | Decimal strings with very many digits give NaN for representable values | [#6](https://github.com/pedrobtz/r-bugs/issues/6) | duplicate of [PR#19353](https://bugs.r-project.org/show_bug.cgi?id=19353) item 1 (UNCONFIRMED, open; the maintainer's own report) | `pedrobtz/r-bugs#6` |
-| [rbugs-7](rbugs-7.md) | 2 | decimal_parse | Linux x86_64, Windows x64 | 4.6.2, R-devel | x86_64: `R_strtod` is 1 ulp off on halfway, long and some short inputs | [#7](https://github.com/pedrobtz/r-bugs/issues/7) | duplicate of [PR#19091](https://bugs.r-project.org/show_bug.cgi?id=19091) comment 8 (open) | `pedrobtz/r-bugs#7` |
+| [rbugs-6](rbugs-6.md) | 2 | decimal_parse | all | 4.6.2, R-devel | Decimal strings with very many digits give NaN for representable values | [#6](https://github.com/pedrobtz/r-bugs/issues/6) | duplicate of [PR#19353](https://bugs.r-project.org/show_bug.cgi?id=19353) item 1 (UNCONFIRMED, open; the maintainer's own report); patch ready: [pedrobtz/r-svn#14](https://github.com/pedrobtz/r-svn/pull/14) | `pedrobtz/r-bugs#6` |
+| [rbugs-7](rbugs-7.md) | 2 | decimal_parse | Linux x86_64, Windows x64 | 4.6.2, R-devel | x86_64: `R_strtod` is 1 ulp off on halfway, long and some short inputs | [#7](https://github.com/pedrobtz/r-bugs/issues/7) | duplicate of [PR#19091](https://bugs.r-project.org/show_bug.cgi?id=19091) comment 8 (open); patch ready: [pedrobtz/r-svn#14](https://github.com/pedrobtz/r-svn/pull/14) | `pedrobtz/r-bugs#7` |
 | [rbugs-8](rbugs-8.md) | 4 | utf8_iconv | all | 4.6.2, R-devel | `iconv(toRaw = TRUE)` returns a failed raw element unchanged instead of NULL | [#8](https://github.com/pedrobtz/r-bugs/issues/8) | no prior report | `pedrobtz/r-bugs#8` |
 | [rbugs-9](rbugs-9.md) | 4 | utf8_iconv | all | 4.6.2, R-devel | `iconv(sub =)` writes the substitute into UTF-16/32 output as raw ASCII bytes | [#9](https://github.com/pedrobtz/r-bugs/issues/9) | no prior report | `pedrobtz/r-bugs#9` |
 | [rbugs-10a](rbugs-10a.md) | 4 | utf8_iconv | all | R-devel | `iconv(sub = "Unicode"/"c99")` treats U+FFFE and U+FFFF as invalid bytes | [#10](https://github.com/pedrobtz/r-bugs/issues/10) | no prior report; related to [PR#19207](https://bugs.r-project.org/show_bug.cgi?id=19207) | `pedrobtz/r-bugs#10` |
@@ -56,7 +56,7 @@ earlier report, and 27 have no prior report.
 | [rbugs-17](rbugs-17.md) | 3 | serialize_roundtrip, deparse_roundtrip (the comparator) | all | 4.6.2, R-devel | `identical()` errors with protect stack overflow on two self-attributed environments | [#17](https://github.com/pedrobtz/r-bugs/issues/17) | no prior report; related to [PR#16441](https://bugs.r-project.org/show_bug.cgi?id=16441) | none: the generator now avoids these environments |
 | [rbugs-18](rbugs-18.md) | 3 | serialize_roundtrip, deparse_roundtrip (the generator) | all | 4.6.2, R-devel | Assigning a self-attributed environment into a list overflows the C stack and kills R | [#18](https://github.com/pedrobtz/r-bugs/issues/18) | no prior report; related to [PR#16441](https://bugs.r-project.org/show_bug.cgi?id=16441) | none: the generator now avoids these environments |
 | [rbugs-19](rbugs-19.md) | 5 | integer_parse | macOS arm64, Windows arm64 | 4.6.2, R-devel | arm64: `as.integer("NaN")` is 0 instead of NA | [#19](https://github.com/pedrobtz/r-bugs/issues/19) | no prior report | `pedrobtz/r-bugs#19` |
-| [rbugs-20](rbugs-20.md) | 5 | integer_parse | all | 4.6.2, R-devel | `R_strtod`'s hex branch accepts strings with no hex digits or two points | [#20](https://github.com/pedrobtz/r-bugs/issues/20) | no prior report; related to [PR#18805](https://bugs.r-project.org/show_bug.cgi?id=18805) and [PR#18819](https://bugs.r-project.org/show_bug.cgi?id=18819) | `pedrobtz/r-bugs#20` |
+| [rbugs-20](rbugs-20.md) | 5 | integer_parse | all | 4.6.2, R-devel | `R_strtod`'s hex branch accepts strings with no hex digits or two points | [#20](https://github.com/pedrobtz/r-bugs/issues/20) | no prior report; related to [PR#18805](https://bugs.r-project.org/show_bug.cgi?id=18805) and [PR#18819](https://bugs.r-project.org/show_bug.cgi?id=18819); patch ready: [pedrobtz/r-svn#14](https://github.com/pedrobtz/r-svn/pull/14) | `pedrobtz/r-bugs#20` |
 | [rbugs-21](rbugs-21.md) | 5 | integer_format | all | 4.6.2, R-devel | `sprintf()` truncates `NA_integer_` to the precision: `"%.1d"` gives `"N"` | [#21](https://github.com/pedrobtz/r-bugs/issues/21) | no prior report | `pedrobtz/r-bugs#21` |
 | [rbugs-22a](rbugs-22a.md) | 5 | integer_format | all | 4.6.2, R-devel | `formatC()` right-justifies NA unless `flag` is exactly `"-"` | [#22](https://github.com/pedrobtz/r-bugs/issues/22) | no prior report | `pedrobtz/r-bugs#22` rows with note "formatC() left-justifies NA ..." |
 | [rbugs-22b](rbugs-22b.md) | 5 | integer_format | all | 4.6.2, R-devel | With `big.mark`, `format()` and `formatC()` exceed the requested width | [#22](https://github.com/pedrobtz/r-bugs/issues/22) | no prior report; related to [PR#9114](https://bugs.r-project.org/show_bug.cgi?id=9114) | `pedrobtz/r-bugs#22` rows with note "prettyNum() inserts big.mark after padding ..." |
@@ -70,7 +70,7 @@ earlier report, and 27 have no prior report.
 | [rbugs-27c](rbugs-27c.md) | 6 | posixct_utc | all | 4.6.2, R-devel | `format(<POSIXct>, digits = n)` prints trailing zeros | [#27](https://github.com/pedrobtz/r-bugs/issues/27) | no prior report; related to [PR#17221](https://bugs.r-project.org/show_bug.cgi?id=17221) | `pedrobtz/r-bugs#27` rows with note "format(digits =) prints trailing zeros" |
 | [rbugs-28](rbugs-28.md) | 6 | date_civil | all | 4.6.2, R-devel | Fractional `Date`: `as.POSIXct()` keeps the fraction, `as.POSIXlt()` drops it | [#28](https://github.com/pedrobtz/r-bugs/issues/28) | no prior report | `pedrobtz/r-bugs#28` |
 | [rbugs-29](rbugs-29.md) | 3 | deparse_roundtrip (by accident) | all | 4.6.2, R-devel | The byte compiler folds `-0` to `0` in constants | [#29](https://github.com/pedrobtz/r-bugs/issues/29) | duplicate of [PR#19353](https://bugs.r-project.org/show_bug.cgi?id=19353) item 2 (UNCONFIRMED, open; the maintainer's own report) | none: the harness builds -0 and -NaN from their bits; a `-0` seed replays it |
-| [rbugs-30](rbugs-30.md) | 5 | integer_strtoi | Linux x86_64 (glibc 2.38 or later, R built as C23) | 4.6.2, R-devel | `strtoi()` accepts C23's `0b`/`0B` prefix on Linux | [#30](https://github.com/pedrobtz/r-bugs/issues/30) | no prior report | `pedrobtz/r-bugs#30` |
+| [rbugs-30](rbugs-30.md) | 5 | integer_strtoi | Linux x86_64 (glibc 2.38 or later, R built as C23) | 4.6.2, R-devel | `strtoi()` accepts C23's `0b`/`0B` prefix on Linux | [#30](https://github.com/pedrobtz/r-bugs/issues/30) | no prior report; patch ready: [pedrobtz/r-svn#14](https://github.com/pedrobtz/r-svn/pull/14) | `pedrobtz/r-bugs#30` |
 
 R-devel means the CI jobs' R-devel, r91149 or later.
 
@@ -82,6 +82,18 @@ R-devel means the CI jobs' R-devel, r91149 or later.
   several ulps off. Found by `decimal_parse`'s exact arithmetic as
   `strtod: oracle` in Stage 2 (PR #5). The harness corrects the oracle
   (see its header); nothing goes to r-bugs.
+- **The `strtod()` of macOS** (Apple Libc's `strtofp.c`, since macOS
+  13.3) fails an assertion and aborts the process on some long decimal
+  strings next to a halfway point between two doubles (the shortest
+  found has 58 significant digits): `Assertion failed: ((numerator.msw <
+  denominator.lsw) || (denominator.msw < numerator.lsw)), function
+  divideMPByMP, file strtofp.c, line 1390`. Seen on macOS 27.2.1, arm64
+  and x86_64 (Rosetta), while preparing group 1's patch (see
+  [reports/group-1-number-parsing.md](../reports/group-1-number-parsing.md)).
+  The patch keeps R from passing it more than 26 digits. The oracle's
+  `strtod()` on macOS could abort on such a string too, but the
+  generators have not produced one: 0 in 789,603 near-halfway strings
+  of 17 to 60 digits. It is for Apple, not R.
 - **Harness and oracle mistakes** found so far are listed in the pull
   requests that fixed them: PR #6 (a `vapply()` names attribute in the
   `substr()` check; a Table 3-7 predicate in the oracle test), PR #7

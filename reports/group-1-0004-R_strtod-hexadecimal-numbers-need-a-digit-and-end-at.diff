@@ -1,0 +1,161 @@
+From 52c8b80af40742ef6b37c09376e6344fbed6de18 Mon Sep 17 00:00:00 2001
+From: pedrobtz <pedrobtz@gmail.com>
+Date: Sat, 26 Dec 2026 08:36:11 +0100
+Subject: [PATCH 4/5] R_strtod(): hexadecimal numbers need a digit, and end at
+ a second point
+
+The hexadecimal branch of R_strtod5() did not check that it had read a
+digit, and a second point restarted the count of fractional digits, so
+as.numeric(c("0x ", "0x.", "0xp3", "0x1.8.8", "0x1..8")) gave
+0 0 0 24.5 1.5.  The parser's lexer counted the point as a digit, so
+0x. was a constant (0).
+
+As C99's strtod() does, a second point now ends the number, and with
+no digit only the "0" is read, so that these are NA.  The lexer no
+longer counts the point, and ?NumericConstants says that a digit is
+needed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ doc/NEWS.Rd                              |  6 ++++++
+ src/library/base/man/NumericConstants.Rd |  5 +++--
+ src/main/gram.c                          |  4 ++--
+ src/main/gram.y                          |  4 ++--
+ src/main/util.c                          | 11 +++++++++--
+ tests/reg-tests-1e.R                     | 17 +++++++++++++++++
+ 6 files changed, 39 insertions(+), 8 deletions(-)
+
+diff --git a/doc/NEWS.Rd b/doc/NEWS.Rd
+index 71c5880dcf..f3e1bd4725 100644
+--- a/doc/NEWS.Rd
++++ b/doc/NEWS.Rd
+@@ -756,6 +756,12 @@
+       \code{NaN} or \code{Inf}, and hexadecimal numbers with more than
+       53 significant bits are now rounded correctly, where they could be
+       rounded twice (item 1 of \PR{19353}).
++
++      \item \code{as.numeric()}, \code{scan()} and \code{type.convert()}
++      no longer accept hexadecimal numbers without digits, such as
++      \code{"0x."} or \code{"0xp3"} which gave \code{0}, nor with a
++      second point, as in \code{"0x1.8.8"}; nor does the parser accept
++      \code{0x.} as a constant.
+     }
+   }
+ }
+diff --git a/src/library/base/man/NumericConstants.Rd b/src/library/base/man/NumericConstants.Rd
+index 6dda4111a7..c982f3bea0 100644
+--- a/src/library/base/man/NumericConstants.Rd
++++ b/src/library/base/man/NumericConstants.Rd
+@@ -27,8 +27,9 @@
+   \code{L}.
+ 
+   Hexadecimal constants start with \samp{0x} or \samp{0X} followed by
+-  a non-empty sequence from \samp{0-9 a-f A-F .} which is interpreted as a
+-  hexadecimal number, optionally followed by a binary exponent.  A binary
++  a non-empty sequence from \samp{0-9 a-f A-F} possibly containing a
++  period, which is interpreted as a hexadecimal number, optionally
++  followed by a binary exponent.  A binary
+   exponent consists of a \code{P} or \code{p} followed by an optional
+   plus or minus sign followed by a non-empty sequence of (decimal)
+   digits, and indicates multiplication by a power of two.  Thus
+diff --git a/src/main/gram.c b/src/main/gram.c
+index 388d665666..869b285bbd 100644
+--- a/src/main/gram.c
++++ b/src/main/gram.c
+@@ -4934,9 +4934,9 @@ static int NumericValue(int c)
+ 		if (c == '.') {
+ 		    if (seendot) return ERROR;
+ 		    seendot = 1;
+-		}
++		} else
++		    nd++;
+ 		YYTEXT_PUSH(c, yyp);
+-		nd++;
+ 	    }
+ 	    if (nd == 0) return ERROR;
+ 	    if (c == 'p' || c == 'P') {
+diff --git a/src/main/gram.y b/src/main/gram.y
+index 87979c533e..4cbaecfe01 100644
+--- a/src/main/gram.y
++++ b/src/main/gram.y
+@@ -2625,9 +2625,9 @@ static int NumericValue(int c)
+ 		if (c == '.') {
+ 		    if (seendot) return ERROR;
+ 		    seendot = 1;
+-		}
++		} else
++		    nd++;
+ 		YYTEXT_PUSH(c, yyp);
+-		nd++;
+ 	    }
+ 	    if (nd == 0) return ERROR;
+ 	    if (c == 'p' || c == 'P') {
+diff --git a/src/main/util.c b/src/main/util.c
+index b36f8c4c4c..4d244608e1 100644
+--- a/src/main/util.c
++++ b/src/main/util.c
+@@ -2409,20 +2409,23 @@ double R_strtod5(const char *str, char **endptr, char dec,
+ 
+ 	   Changed following PR#18805
+ 	 */
+-	int exph = -1, nsig = 0, nlater = 0;
++	int exph = -1, nd = 0, nsig = 0, nlater = 0;
+ 	/* The value is from the first 16 significant digits, m, the
+ 	   number of later digits, and whether any of those is not 0:
+ 	   'ans' (which may overflow to Inf) is only for 'exact'. */
+ 	uint64_t m = 0;
+ 	bool sticky = false;
++	const char *x = p + 1;
+ 
++	/* A second point ends the number, as in C99 */
+ 	for(p += 2; p; p++) {
+ 	    int d;
+ 	    if('0' <= *p && *p <= '9') d = *p - '0';
+ 	    else if('a' <= *p && *p <= 'f') d = *p - 'a' + 10;
+ 	    else if('A' <= *p && *p <= 'F') d = *p - 'A' + 10;
+-	    else if(*p == dec) {exph = 0; continue;}
++	    else if(*p == dec && exph < 0) {exph = 0; continue;}
+ 	    else break;
++	    nd++;
+ 	    ans = 16*ans + d;
+ 	    if (exph >= 0) exph += 4;
+ 	    if (nsig < 16) {
+@@ -2433,6 +2436,10 @@ double R_strtod5(const char *str, char **endptr, char dec,
+ 		if (d) sticky = true;
+ 	    }
+ 	}
++	if (nd == 0) { /* not a hexadecimal number, but "0" followed by 'x' */
++	    p = x;
++	    goto done;
++	}
+ #define strtod_EXACT_CLAUSE						\
+ 	if(exact && ans > 0x1.fffffffffffffp52) {			\
+ 	    if(exact == NA_LOGICAL)					\
+diff --git a/tests/reg-tests-1e.R b/tests/reg-tests-1e.R
+index 815e1d77db..908c9f82af 100644
+--- a/tests/reg-tests-1e.R
++++ b/tests/reg-tests-1e.R
+@@ -5070,6 +5070,23 @@ stopifnot(exprs = {
+ ## hexadecimal numbers of more than 53 bits were rounded twice, wrongly
+ 
+ 
++## R_strtod() accepted hexadecimal numbers without digits or with two points
++x <- c("0x ", "0x.", "0xp3", "0x.p1", "0x1.8.8", "0x1..8")
++stopifnot(exprs = {
++    is.na(suppressWarnings(as.numeric(x)))
++    is.na(suppressWarnings(as.integer(x)))
++    identical(type.convert(x, as.is = TRUE), x)
++    identical(as.numeric(c("0x.8", "0x8.", "0x1.8", " 0x1p3 ", "0X.8P1", "0x00.")),
++              c(0.5, 8, 1.5, 8, 1, 0))
++    identical(str2lang("0x.8"), 0.5)
++    identical(str2lang("0x8."), 8)
++})
++for(s in c("0x.", "0x.p1", "0x.L", "0x.i"))
++    stopifnot(inherits(tryCatch(str2lang(s), error = identity), "error"))
++## the first four gave 0, the others 24.5 and 1.5, and the parser
++## accepted 0x. as 0, in R <= 4.6.2
++
++
+ 
+ 
+ ## keep at end
