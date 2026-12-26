@@ -33,13 +33,17 @@ order.
   new for 31 to 33; 34 as a comment on PR#19286 (same R 4.6.0 change)
   or new, decided with the patch. Found by Stage 7, after the six
   groups were planned.
+- **8. ALTREP** rbugs-35, rbugs-36, rbugs-37, rbugs-38a, rbugs-38b.
+  Where: `sort.c`, `sort.R`, `altclasses.c`, `format.c`. On Bugzilla:
+  new. Found by Stage 8.
 
 Group 1's patch goes on PR#19091, with a note on PR#19353. rbugs-20
 and rbugs-30 are extra commits in it.
 
 Not reported:
 
-- rbugs-5, rbugs-10b and rbugs-16a are fixed in R-devel.
+- rbugs-5, rbugs-10b, rbugs-16a and rbugs-39 are fixed in R-devel.
+- rbugs-40 duplicates PR#19354, closed as fixed in r90948.
 - rbugs-25 duplicates PR#14845, which R-core closed as documented.
 - rbugs-29 is item 2 of PR#19353, the maintainer's own report, which
   already has a patch.
