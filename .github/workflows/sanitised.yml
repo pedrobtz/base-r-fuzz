@@ -50,9 +50,9 @@ jobs:
       - name: Install the compilers and R's build libraries
         run: bash scripts/sanitised-r.sh deps
 
-      - name: Find R trunk's revision
+      - name: Check out R trunk
         id: rev
-        run: echo "rev=$(bash scripts/sanitised-r.sh revision)" >> "$GITHUB_OUTPUT"
+        run: echo "rev=$(bash scripts/sanitised-r.sh checkout)" >> "$GITHUB_OUTPUT"
 
       # A build is kept per revision and configuration. Pull requests take
       # the newest one there is; the nightly and manual runs build trunk's.
@@ -69,7 +69,7 @@ jobs:
         if: ${{ steps.cache.outputs.cache-hit != 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || steps.cache.outputs.cache-matched-key == '') }}
         run: |
           sudo rm -rf /opt/R-san
-          bash scripts/sanitised-r.sh build "${{ steps.rev.outputs.rev }}"
+          bash scripts/sanitised-r.sh build
 
       - uses: actions/cache/save@v4
         if: ${{ steps.build.outcome == 'success' }}

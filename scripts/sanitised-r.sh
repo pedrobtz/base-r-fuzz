@@ -3,8 +3,12 @@
 # for .github/workflows/sanitised.yml.
 #
 #   scripts/sanitised-r.sh deps        # the compilers and R's build libraries
-#   scripts/sanitised-r.sh revision    # R trunk's current svn revision
-#   scripts/sanitised-r.sh build REV   # check out trunk at REV, build, install
+#   scripts/sanitised-r.sh checkout    # clone trunk, print its svn revision
+#   scripts/sanitised-r.sh build       # build the clone and install it
+#
+# Trunk comes from r-devel/r-svn, the GitHub mirror of R's svn, whose
+# commits name their revision ("git-svn-id: .../R/trunk@91162"):
+# svn.r-project.org refused the checkout from GitHub's runners.
 #
 # Why R is built here: PLAN.md names rocker/r-devel-san, which is current
 # (pushed 2026-12-22) but has built R with UBSan only since 2018
@@ -35,19 +39,27 @@ case "${1:-}" in
   deps)
     sudo apt-get update -qq
     sudo apt-get install -y --no-install-recommends \
-      gcc-14 g++-14 gfortran-14 subversion \
+      gcc-14 g++-14 gfortran-14 \
       libreadline-dev libpcre2-dev libcurl4-openssl-dev libbz2-dev \
       liblzma-dev zlib1g-dev libzstd-dev libdeflate-dev libicu-dev
     ;;
-  revision)
-    svn info --show-item revision https://svn.r-project.org/R/trunk
+  checkout)
+    sudo rm -rf "$source_dir"
+    sudo mkdir -p "$source_dir"
+    sudo chown "$(id -u):$(id -g)" "$source_dir"
+    git clone -q --depth 1 https://github.com/r-devel/r-svn.git "$source_dir"
+    git -C "$source_dir" log -1 --format=%B | sed -n -E 's|^git-svn-id: .*/trunk@([0-9]+) .*$|\1|p'
     ;;
   build)
-    rev=${2:?usage: sanitised-r.sh build REV}
-    sudo mkdir -p "$source_dir" "$prefix"
-    sudo chown "$(id -u):$(id -g)" "$source_dir" "$prefix"
-    svn checkout -q -r "$rev" https://svn.r-project.org/R/trunk "$source_dir"
+    sudo mkdir -p "$prefix"
+    sudo chown "$(id -u):$(id -g)" "$prefix"
     cd "$source_dir"
+    # What `make svnonly` reads when this is not an svn checkout.
+    rev=$(git log -1 --format=%B | sed -n -E 's|^git-svn-id: .*/trunk@([0-9]+) .*$|\1|p')
+    {
+      echo "Revision: $rev"
+      echo "Last Changed Date: $(TZ=GMT git log -1 --format=%cd --date=format-local:%Y-%m-%d)"
+    } > SVNINFO
     cat > config.site <<EOF
 CC="gcc-14 $san"
 CXX="g++-14 $san"
@@ -66,7 +78,7 @@ EOF
     grep -E "runtime error:|ERROR: AddressSanitizer" make.log > "$prefix/build-reports.txt" || true
     ;;
   *)
-    echo "usage: sanitised-r.sh deps | revision | build REV" >&2
+    echo "usage: sanitised-r.sh deps | checkout | build" >&2
     exit 2
     ;;
 esac
