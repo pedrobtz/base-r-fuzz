@@ -104,10 +104,17 @@ R-devel means the CI jobs' R-devel, r91149 or later.
   divideMPByMP, file strtofp.c, line 1390`. Seen on macOS 27.2.1, arm64
   and x86_64 (Rosetta), while preparing group 1's patch (see
   [reports/group-1-number-parsing.md](../reports/group-1-number-parsing.md)).
-  The patch keeps R from passing it more than 26 digits. The oracle's
-  `strtod()` on macOS could abort on such a string too, but the
-  generators have not produced one: 0 in 789,603 near-halfway strings
-  of 17 to 60 digits. It is for Apple, not R.
+  The patch keeps R from passing it more than 26 digits. It is for
+  Apple, not R. The oracle's `strtod()` met it too: in run
+  [51931258278](https://github.com/pedrobtz/base-r-fuzz/actions/runs/51931258278)
+  (macOS arm64, R-devel) the fuzzer reached such a string and the
+  assertion killed `decimal_parse`, which was reported as "the harness
+  did not run" with every other finding of the run lost
+  ([#20](https://github.com/pedrobtz/base-r-fuzz/issues/20)).
+  `oracle::c_strtod()` now gives `strtod()` at most 26 significant
+  digits on every platform and brackets longer decimals exactly, as the
+  patch does. The 241-digit string from the group 1 report is a
+  `decimal_parse` corpus seed and an oracle self-test.
 - **Harness and oracle mistakes** found so far are listed in the pull
   requests that fixed them: PR #6 (a `vapply()` names attribute in the
   `substr()` check; a Table 3-7 predicate in the oracle test), PR #7

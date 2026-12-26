@@ -10,7 +10,11 @@
 # the tie, and some of 5000 digits are further off), and there the exact
 # arithmetic picks the correctly rounded double near strtod()'s answer
 # for the first 20 digits instead. Only when it finds none is the oracle
-# reported, as "strtod: oracle".
+# reported, as "strtod: oracle". Since base-r-fuzz#20, oracle::c_strtod()
+# gives strtod() at most 26 significant digits of a decimal and brackets
+# longer ones exactly, because the strtod() of macOS aborts the process on
+# some long strings next to a halfway point; that also takes the UCRT's
+# long-string errors out of the oracle.
 #
 # Only strings in the syntax both sides document are tested: C99's
 # strtod() and ?NumericConstants agree on decimals and on "0x" hex with an
