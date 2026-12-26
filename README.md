@@ -15,8 +15,10 @@ pedrobtz/r-bugs. [PLAN.md](PLAN.md) has the design and the stages.
   Without it, inputs are random 8-byte strings.
 - `harnesses/lib/`: code shared by harnesses and generators, such as the
   exact decimal arithmetic of the number harnesses, the 32-bit
-  arithmetic of the integer ones, and the R value decoder and comparator
-  of the serialization harnesses (`r_value.R`). It is not a harness.
+  arithmetic of the integer ones, the R value decoder and comparator
+  of the serialization harnesses (`r_value.R`), and the proleptic
+  Gregorian calendar of the date harnesses (`civil.R`). It is not a
+  harness.
 - `oracle/`: an R package whose C code calls the C runtime's `snprintf()`
   and `strtod()` (`oracle::c_snprintf()`, `oracle::c_strtod()`), so that
   a harness can check R against an independent implementation. It also
