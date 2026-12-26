@@ -17,8 +17,11 @@ pedrobtz/r-bugs. [PLAN.md](PLAN.md) has the design and the stages.
   exact decimal arithmetic of the number harnesses. It is not a harness.
 - `oracle/`: an R package whose C code calls the C runtime's `snprintf()`
   and `strtod()` (`oracle::c_snprintf()`, `oracle::c_strtod()`), so that
-  a harness can check R against an independent implementation.
-  `oracle/tests/oracle.R` checks the oracle itself.
+  a harness can check R against an independent implementation. It also
+  has a strict UTF-8 decoder (`oracle::utf8_scan()`) and a UTF-8, UTF-16LE
+  and UTF-32LE encoder (`oracle::utf_encode()`), written from the Unicode
+  Standard. `oracle/tests/` checks the oracle itself, the UTF-8 code
+  against published test vectors.
 - `corpus/<name>/`: seeds, plus every input that ever found a bug.
 - `findings/known.tsv`: the fingerprints of bugs already reported.
 - `scripts/run.R`: the runner.
@@ -30,6 +33,7 @@ Rscript -e 'install.packages("zufuzz", repos = c(
   "https://pedrobtz.r-universe.dev", "https://cloud.r-project.org"))'
 R CMD INSTALL oracle
 Rscript oracle/tests/oracle.R
+Rscript oracle/tests/utf8.R
 Rscript scripts/run.R double_roundtrip 60
 ```
 
@@ -61,6 +65,10 @@ oracle can tell, and the input's class, never the value. For example:
 ```text
 sprintf %.17g: parse: ordinary 1e23..1e307
 ```
+
+A difference that R's help documents as platform-dependent is not a
+bug: the harness drops it on that platform only, from a table that
+cites the help text, as `utf8_iconv` does for iconv's validity checks.
 
 The runner prefixes the harness name. zufuzz's own fingerprint is kept
 in `fingerprints.tsv`, but it is not used: it leaves the message out, so

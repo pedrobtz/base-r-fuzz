@@ -6,7 +6,9 @@ Authors@R:
 Description: Exposes the C runtime's snprintf() and strtod() to R, so the
     harnesses in base-r-fuzz can compare base R's formatting and parsing
     with an independent implementation. Base R cannot reach these without
-    compiled code.
+    compiled code. It also has a strict UTF-8 decoder and a UTF-8, UTF-16
+    and UTF-32 encoder, written from the Unicode Standard, for the
+    text-encoding harnesses.
 License: GPL (>= 2)
 Encoding: UTF-8
 NeedsCompilation: yes

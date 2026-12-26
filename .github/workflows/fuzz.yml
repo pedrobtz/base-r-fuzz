@@ -54,6 +54,9 @@ jobs:
       - name: Check the oracle
         run: Rscript oracle/tests/oracle.R
 
+      - name: Check the oracle's UTF-8 decoder
+        run: Rscript oracle/tests/utf8.R
+
       - name: Run every harness
         run: |
           status=0
