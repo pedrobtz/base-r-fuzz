@@ -19,7 +19,7 @@ on:
   pull_request:
     paths:
       - "r-patches/**"
-      - "reports/*.diff"
+      - "r-patches/*.diff"
       - ".github/workflows/r-patch-windows.yml"
 
 permissions:
@@ -35,8 +35,8 @@ env:
   R_SVN_SHA: c2d8ed1472ac82aeb25eaa1e03080a0916cd60a2
   R_SVN_REV: "91158"
   R_SVN_DATE: "2026-12-25"
-  # Group 1 (number parsing): reports/group-1-number-parsing.md
-  R_PATCH: reports/group-1-number-parsing.diff
+  # Group 1 (number parsing): texts in pedrobtz/r-findings 2026-12/
+  R_PATCH: r-patches/group-1-number-parsing.diff
   NEWTEST_FROM: "^## R_strtod() was not correctly rounded"
   NEWTEST_TO: "^## gave 5 5 -1 1 NA"
   PROBE_GATE: parse
