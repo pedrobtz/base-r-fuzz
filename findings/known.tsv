@@ -1251,3 +1251,161 @@ deparse_roundtrip: dput all: value: complex: subnormal	linux-x86_64	pedrobtz/r-b
 deparse_roundtrip: dput exact: value: complex: subnormal	linux-x86_64	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value (a -0 part)
 deparse_roundtrip: deparse all: value: complex: subnormal	windows-x86_64	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value (a -0 part)
 deparse_roundtrip: dput all: value: complex: subnormal	windows-x86_64	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value (a -0 part)
+date_civil: as.POSIXct: not midnight UTC: far past fractional	*	pedrobtz/r-bugs#28	as.POSIXct(<Date>) keeps a fractional day; ?Dates says midnight
+date_civil: as.POSIXct: not midnight UTC: BCE fractional	*	pedrobtz/r-bugs#28	as.POSIXct(<Date>) keeps a fractional day; ?Dates says midnight
+date_civil: as.POSIXct: not midnight UTC: 0001-0999 fractional	*	pedrobtz/r-bugs#28	as.POSIXct(<Date>) keeps a fractional day; ?Dates says midnight
+date_civil: as.POSIXct: not midnight UTC: 1000-1899 fractional	*	pedrobtz/r-bugs#28	as.POSIXct(<Date>) keeps a fractional day; ?Dates says midnight
+date_civil: as.POSIXct: not midnight UTC: 1900-1969 fractional	*	pedrobtz/r-bugs#28	as.POSIXct(<Date>) keeps a fractional day; ?Dates says midnight
+date_civil: as.POSIXct: not midnight UTC: 1970-2037 fractional	*	pedrobtz/r-bugs#28	as.POSIXct(<Date>) keeps a fractional day; ?Dates says midnight
+date_civil: as.POSIXct: not midnight UTC: 2038-9999 fractional	*	pedrobtz/r-bugs#28	as.POSIXct(<Date>) keeps a fractional day; ?Dates says midnight
+date_civil: as.POSIXct: not midnight UTC: 10000-999999 fractional	*	pedrobtz/r-bugs#28	as.POSIXct(<Date>) keeps a fractional day; ?Dates says midnight
+date_civil: as.POSIXct: not midnight UTC: far future fractional	*	pedrobtz/r-bugs#28	as.POSIXct(<Date>) keeps a fractional day; ?Dates says midnight
+date_civil: as.POSIXct: not midnight UTC: far past leap day fractional	*	pedrobtz/r-bugs#28	as.POSIXct(<Date>) keeps a fractional day; ?Dates says midnight
+date_civil: as.POSIXct: not midnight UTC: BCE leap day fractional	*	pedrobtz/r-bugs#28	as.POSIXct(<Date>) keeps a fractional day; ?Dates says midnight
+date_civil: as.POSIXct: not midnight UTC: 0001-0999 leap day fractional	*	pedrobtz/r-bugs#28	as.POSIXct(<Date>) keeps a fractional day; ?Dates says midnight
+date_civil: as.POSIXct: not midnight UTC: 1000-1899 leap day fractional	*	pedrobtz/r-bugs#28	as.POSIXct(<Date>) keeps a fractional day; ?Dates says midnight
+date_civil: as.POSIXct: not midnight UTC: 1900-1969 leap day fractional	*	pedrobtz/r-bugs#28	as.POSIXct(<Date>) keeps a fractional day; ?Dates says midnight
+date_civil: as.POSIXct: not midnight UTC: 1970-2037 leap day fractional	*	pedrobtz/r-bugs#28	as.POSIXct(<Date>) keeps a fractional day; ?Dates says midnight
+date_civil: as.POSIXct: not midnight UTC: 2038-9999 leap day fractional	*	pedrobtz/r-bugs#28	as.POSIXct(<Date>) keeps a fractional day; ?Dates says midnight
+date_civil: as.POSIXct: not midnight UTC: 10000-999999 leap day fractional	*	pedrobtz/r-bugs#28	as.POSIXct(<Date>) keeps a fractional day; ?Dates says midnight
+date_civil: as.POSIXct: not midnight UTC: far future leap day fractional	*	pedrobtz/r-bugs#28	as.POSIXct(<Date>) keeps a fractional day; ?Dates says midnight
+posixct_utc: as.POSIXlt sec: 60 or more: 1900-1969 tiny negative	*	pedrobtz/r-bugs#27	d - floor(d) rounds to 1 for tiny negative d: sec 60
+posixct_utc: as.character: not a valid time: 1900-1969 tiny negative	*	pedrobtz/r-bugs#27	d - floor(d) rounds to 1 for tiny negative d: sec 60
+posixct_utc: strftime %s: wrong: 1900-1969 tiny negative	*	pedrobtz/r-bugs#27	d - floor(d) rounds to 1 for tiny negative d: sec 60
+posixct_utc: trunc secs: wrong: 1900-1969 tiny negative	*	pedrobtz/r-bugs#27	d - floor(d) rounds to 1 for tiny negative d: sec 60
+posixct_utc: as.character: not a valid time: far past sub-microsecond	*	pedrobtz/r-bugs#27	as.character() rounds sec to 60 without carrying
+posixct_utc: as.character: not a valid time: BCE sub-microsecond	*	pedrobtz/r-bugs#27	as.character() rounds sec to 60 without carrying
+posixct_utc: as.character: not a valid time: 0001-0999 sub-microsecond	*	pedrobtz/r-bugs#27	as.character() rounds sec to 60 without carrying
+posixct_utc: as.character: not a valid time: 1000-1899 sub-microsecond	*	pedrobtz/r-bugs#27	as.character() rounds sec to 60 without carrying
+posixct_utc: as.character: not a valid time: 1900-1969 sub-microsecond	*	pedrobtz/r-bugs#27	as.character() rounds sec to 60 without carrying
+posixct_utc: as.character: not a valid time: 1970-2037 sub-microsecond	*	pedrobtz/r-bugs#27	as.character() rounds sec to 60 without carrying
+posixct_utc: as.character: not a valid time: 2038-9999 sub-microsecond	*	pedrobtz/r-bugs#27	as.character() rounds sec to 60 without carrying
+posixct_utc: as.character: not a valid time: 10000-999999 sub-microsecond	*	pedrobtz/r-bugs#27	as.character() rounds sec to 60 without carrying
+posixct_utc: as.character: not a valid time: far future sub-microsecond	*	pedrobtz/r-bugs#27	as.character() rounds sec to 60 without carrying
+posixct_utc: as.character: not a valid time: far past leap day sub-microsecond	*	pedrobtz/r-bugs#27	as.character() rounds sec to 60 without carrying
+posixct_utc: as.character: not a valid time: BCE leap day sub-microsecond	*	pedrobtz/r-bugs#27	as.character() rounds sec to 60 without carrying
+posixct_utc: as.character: not a valid time: 0001-0999 leap day sub-microsecond	*	pedrobtz/r-bugs#27	as.character() rounds sec to 60 without carrying
+posixct_utc: as.character: not a valid time: 1000-1899 leap day sub-microsecond	*	pedrobtz/r-bugs#27	as.character() rounds sec to 60 without carrying
+posixct_utc: as.character: not a valid time: 1900-1969 leap day sub-microsecond	*	pedrobtz/r-bugs#27	as.character() rounds sec to 60 without carrying
+posixct_utc: as.character: not a valid time: 1970-2037 leap day sub-microsecond	*	pedrobtz/r-bugs#27	as.character() rounds sec to 60 without carrying
+posixct_utc: as.character: not a valid time: 2038-9999 leap day sub-microsecond	*	pedrobtz/r-bugs#27	as.character() rounds sec to 60 without carrying
+posixct_utc: as.character: not a valid time: 10000-999999 leap day sub-microsecond	*	pedrobtz/r-bugs#27	as.character() rounds sec to 60 without carrying
+posixct_utc: as.character: not a valid time: far future leap day sub-microsecond	*	pedrobtz/r-bugs#27	as.character() rounds sec to 60 without carrying
+posixct_utc: format digits: wrong: far past fractional	*	pedrobtz/r-bugs#27	format(digits =) prints trailing zeros
+posixct_utc: format digits: wrong: BCE fractional	*	pedrobtz/r-bugs#27	format(digits =) prints trailing zeros
+posixct_utc: format digits: wrong: 0001-0999 fractional	*	pedrobtz/r-bugs#27	format(digits =) prints trailing zeros
+posixct_utc: format digits: wrong: 1000-1899 fractional	*	pedrobtz/r-bugs#27	format(digits =) prints trailing zeros
+posixct_utc: format digits: wrong: 1900-1969 fractional	*	pedrobtz/r-bugs#27	format(digits =) prints trailing zeros
+posixct_utc: format digits: wrong: 1970-2037 fractional	*	pedrobtz/r-bugs#27	format(digits =) prints trailing zeros
+posixct_utc: format digits: wrong: 2038-9999 fractional	*	pedrobtz/r-bugs#27	format(digits =) prints trailing zeros
+posixct_utc: format digits: wrong: 10000-999999 fractional	*	pedrobtz/r-bugs#27	format(digits =) prints trailing zeros
+posixct_utc: format digits: wrong: far future fractional	*	pedrobtz/r-bugs#27	format(digits =) prints trailing zeros
+posixct_utc: format digits: wrong: far past leap day fractional	*	pedrobtz/r-bugs#27	format(digits =) prints trailing zeros
+posixct_utc: format digits: wrong: BCE leap day fractional	*	pedrobtz/r-bugs#27	format(digits =) prints trailing zeros
+posixct_utc: format digits: wrong: 0001-0999 leap day fractional	*	pedrobtz/r-bugs#27	format(digits =) prints trailing zeros
+posixct_utc: format digits: wrong: 1000-1899 leap day fractional	*	pedrobtz/r-bugs#27	format(digits =) prints trailing zeros
+posixct_utc: format digits: wrong: 1900-1969 leap day fractional	*	pedrobtz/r-bugs#27	format(digits =) prints trailing zeros
+posixct_utc: format digits: wrong: 1970-2037 leap day fractional	*	pedrobtz/r-bugs#27	format(digits =) prints trailing zeros
+posixct_utc: format digits: wrong: 2038-9999 leap day fractional	*	pedrobtz/r-bugs#27	format(digits =) prints trailing zeros
+posixct_utc: format digits: wrong: 10000-999999 leap day fractional	*	pedrobtz/r-bugs#27	format(digits =) prints trailing zeros
+posixct_utc: format digits: wrong: far future leap day fractional	*	pedrobtz/r-bugs#27	format(digits =) prints trailing zeros
+posixct_zones: format %s: wrong: America/New_York from session Asia/Kolkata	*	pedrobtz/r-bugs#26	%s uses the session's zone, not the object's
+posixct_zones: format %s: wrong: Europe/London from session Asia/Kolkata	*	pedrobtz/r-bugs#26	%s uses the session's zone, not the object's
+posixct_zones: format %s: wrong: Australia/Lord_Howe from session Asia/Kolkata	*	pedrobtz/r-bugs#26	%s uses the session's zone, not the object's
+posixct_zones: format %s: wrong: Pacific/Apia from session Asia/Kolkata	*	pedrobtz/r-bugs#26	%s uses the session's zone, not the object's
+posixct_zones: as.POSIXct local default formats: wrong: America/New_York pre-1900 nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: America/New_York 1900-1969 nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: America/New_York 1970-2037 nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: America/New_York 2038 on nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Europe/London pre-1900 nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Europe/London 1900-1969 nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Europe/London 1970-2037 nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Europe/London 2038 on nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Australia/Lord_Howe pre-1900 nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Australia/Lord_Howe 1900-1969 nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Australia/Lord_Howe 1970-2037 nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Australia/Lord_Howe 2038 on nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Pacific/Apia pre-1900 nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Pacific/Apia 1900-1969 nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Pacific/Apia 1970-2037 nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Pacific/Apia 2038 on nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: America/New_York pre-1900 nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: America/New_York 1900-1969 nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: America/New_York 1970-2037 nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: America/New_York 2038 on nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Europe/London pre-1900 nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Europe/London 1900-1969 nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Europe/London 1970-2037 nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Europe/London 2038 on nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Australia/Lord_Howe pre-1900 nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Australia/Lord_Howe 1900-1969 nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Australia/Lord_Howe 1970-2037 nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Australia/Lord_Howe 2038 on nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Pacific/Apia pre-1900 nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Pacific/Apia 1900-1969 nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Pacific/Apia 1970-2037 nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Pacific/Apia 2038 on nonexistent	macos-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: America/New_York pre-1900 nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: America/New_York 1900-1969 nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: America/New_York 1970-2037 nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: America/New_York 2038 on nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Europe/London pre-1900 nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Europe/London 1900-1969 nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Europe/London 1970-2037 nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Europe/London 2038 on nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Australia/Lord_Howe pre-1900 nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Australia/Lord_Howe 1900-1969 nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Australia/Lord_Howe 1970-2037 nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Australia/Lord_Howe 2038 on nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Pacific/Apia pre-1900 nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Pacific/Apia 1900-1969 nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Pacific/Apia 1970-2037 nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Pacific/Apia 2038 on nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: America/New_York pre-1900 nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: America/New_York 1900-1969 nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: America/New_York 1970-2037 nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: America/New_York 2038 on nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Europe/London pre-1900 nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Europe/London 1900-1969 nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Europe/London 1970-2037 nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Europe/London 2038 on nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Australia/Lord_Howe pre-1900 nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Australia/Lord_Howe 1900-1969 nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Australia/Lord_Howe 1970-2037 nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Australia/Lord_Howe 2038 on nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Pacific/Apia pre-1900 nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Pacific/Apia 1900-1969 nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Pacific/Apia 1970-2037 nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Pacific/Apia 2038 on nonexistent	windows-x86_64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: America/New_York pre-1900 nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: America/New_York 1900-1969 nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: America/New_York 1970-2037 nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: America/New_York 2038 on nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Europe/London pre-1900 nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Europe/London 1900-1969 nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Europe/London 1970-2037 nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Europe/London 2038 on nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Australia/Lord_Howe pre-1900 nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Australia/Lord_Howe 1900-1969 nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Australia/Lord_Howe 1970-2037 nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Australia/Lord_Howe 2038 on nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Pacific/Apia pre-1900 nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Pacific/Apia 1900-1969 nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Pacific/Apia 1970-2037 nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: wrong: Pacific/Apia 2038 on nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: America/New_York pre-1900 nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: America/New_York 1900-1969 nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: America/New_York 1970-2037 nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: America/New_York 2038 on nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Europe/London pre-1900 nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Europe/London 1900-1969 nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Europe/London 1970-2037 nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Europe/London 2038 on nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Australia/Lord_Howe pre-1900 nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Australia/Lord_Howe 1900-1969 nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Australia/Lord_Howe 1970-2037 nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Australia/Lord_Howe 2038 on nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Pacific/Apia pre-1900 nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Pacific/Apia 1900-1969 nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Pacific/Apia 1970-2037 nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+posixct_zones: as.POSIXct local default formats: other element changed: Pacific/Apia 2038 on nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
