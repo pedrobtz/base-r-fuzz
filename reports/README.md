@@ -13,12 +13,15 @@ order.
 
 | Group | Bugs | Where | On Bugzilla |
 | --- | --- | --- | --- |
-| 1. Number parsing | rbugs-4a, rbugs-6, rbugs-7, rbugs-20, rbugs-30 | `R_strtod`, `strtoi` | patch on PR#19091, note on PR#19353, 20 and 30 as extra commits |
+| 1. Number parsing | rbugs-4a, rbugs-6, rbugs-7, rbugs-20, rbugs-30 | `R_strtod`, `strtoi` | on PR#19091 and PR#19353 |
 | 2. Windows formatting | rbugs-4b, rbugs-4c, rbugs-24 | trio | new |
 | 3. Integer coercion and formatting | rbugs-19, rbugs-21, rbugs-22a to 22c, rbugs-23 | `coerce.c`, `sprintf.c`, `prettyNum`, `summary.c` | new |
 | 4. Encoding | rbugs-8, rbugs-9, rbugs-10a, rbugs-11, rbugs-12, rbugs-13 | `iconv`, `nchar` | new, citing PR#19207 and PR#19119 |
 | 5. Deparse round trips | rbugs-14a to 14d, rbugs-15b to 15g, rbugs-16b to 16f | `deparse.c` | new; rbugs-15a as a patch on PR#18769 |
 | 6. Date-times | rbugs-26, rbugs-27a to 27c, rbugs-28 | `datetime.c`, `dates.R`, `datetime.R` | new |
+
+Group 1's patch goes on PR#19091, with a note on PR#19353. rbugs-20
+and rbugs-30 are extra commits in it.
 
 Not reported:
 
