@@ -8,6 +8,7 @@
 | platforms | all |
 | R versions | 4.6.2, R-devel |
 | Bugzilla | duplicate of [PR#19353](https://bugs.r-project.org/show_bug.cgi?id=19353) item 1 (UNCONFIRMED, open; the maintainer's own report); checked 2026-12-26 |
+| patch | [pedrobtz/r-svn#14](https://github.com/pedrobtz/r-svn/pull/14) commit 3; Bugzilla text in [reports/group-1-number-parsing.md](../reports/group-1-number-parsing.md) |
 
 ## Reproduction
 

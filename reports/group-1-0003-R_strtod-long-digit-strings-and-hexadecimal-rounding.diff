@@ -1,0 +1,181 @@
+From 8258de4031cabe87842346a94350fa7e1cfaa831 Mon Sep 17 00:00:00 2001
+From: pedrobtz <pedrobtz@gmail.com>
+Date: Sat, 26 Dec 2026 08:33:08 +0100
+Subject: [PATCH 3/5] R_strtod(): long digit strings and hexadecimal rounding
+ (PR#19353)
+
+R_strtod5() accumulated every mantissa digit before scaling, so a long
+digit string overflowed to Inf, and to NaN once multiplied by a power
+of ten that underflowed, even for a small value such as
+paste0("1", strrep("0", 400), "e-400") (from about 309 digits where
+long double is double, 4932 with the x87 long double).  The decimal
+case is fixed by the previous commit, which converts any number whose
+digits exceed 2^53 - 1 from its digit string: this adds its tests.
+
+The hexadecimal branch scaled the accumulated mantissa with ldexpl(),
+so paste0("0x1.", strrep("0", 400)) gave Inf, and a mantissa of more
+than 53 bits (64 with the x87 long double) was rounded while being
+accumulated and again when scaled or converted to double.
+
+Keep the first 16 significant hexadecimal digits in a uint64_t, with
+the number of later digits and whether any of them is not 0, and round
+that once to the nearest double, ties to even, subnormal results
+included.  The accumulated 'ans' is still used for 'exact'.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ doc/NEWS.Rd          |  7 ++++++
+ src/main/util.c      | 52 ++++++++++++++++++++++++++++++++++----------
+ tests/reg-tests-1e.R | 39 +++++++++++++++++++++++++++++++++
+ 3 files changed, 86 insertions(+), 12 deletions(-)
+
+diff --git a/doc/NEWS.Rd b/doc/NEWS.Rd
+index 67b9f9068e..b0dfb04340 100644
+--- a/doc/NEWS.Rd
++++ b/doc/NEWS.Rd
+@@ -749,6 +749,13 @@
+       as \I{Suharto Anggono} noted in \PR{19091}.  The nearest, not
+       just one of the two nearest, is what \code{?NumericConstants}
+       now promises.
++
++      \item Numbers with very many digits, such as
++      \code{paste0("1", strrep("0", 400), "e-400")} or
++      \code{paste0("0x1.", strrep("0", 5000))}, no longer convert to
++      \code{NaN} or \code{Inf}, and hexadecimal numbers with more than
++      53 significant bits are now rounded correctly, where they could be
++      rounded twice: item 1 of \PR{19353}.
+     }
+   }
+ }
+diff --git a/src/main/util.c b/src/main/util.c
+index cc5882fd79..6b7f938684 100644
+--- a/src/main/util.c
++++ b/src/main/util.c
+@@ -2338,6 +2338,24 @@ static const double exact_pow10[] = {
+     1e12, 1e13, 1e14, 1e15, 1e16, 1e17, 1e18, 1e19, 1e20, 1e21, 1e22
+ };
+ 
++/* m * 2^e, plus less than 2^e if 'sticky', for m > 0, rounded to the
++   nearest double (to even if halfway): ldexp() alone would round
++   correctly only for m < 2^53. */
++static double round_ldexp(uint64_t m, bool sticky, int e)
++{
++    int nb = 64;
++    while (!(m >> (nb - 1))) nb--;
++    /* the last bit kept: that of 53 bits, or of 2^-1074 if subnormal */
++    int low = (e + nb - 53 > -1074) ? e + nb - 53 : -1074, shift = low - e;
++    if (shift <= 0) return ldexp((double) m, e);
++    if (shift > 64) return 0.0; /* less than half of 2^-1074 */
++    uint64_t half = (uint64_t) 1 << (shift - 1),
++	q = (shift < 64) ? m >> shift : 0,
++	r = (shift < 64) ? m & ((half << 1) - 1) : m;
++    if (r > half || (r == half && (sticky || (q & 1)))) q++;
++    return ldexp((double) q, low);
++}
++
+ double R_strtod5(const char *str, char **endptr, char dec,
+ 		 Rboolean NA, int exact)
+ {
+@@ -2384,16 +2402,29 @@ double R_strtod5(const char *str, char **endptr, char dec,
+ 
+ 	   Changed following PR#18805
+ 	 */
+-	int exph = -1;
++	int exph = -1, nsig = 0, nlater = 0;
++	/* The value is from the first 16 significant digits, m, the
++	   number of later digits, and whether any of those is not 0:
++	   'ans' (which may overflow to Inf) is only for 'exact'. */
++	uint64_t m = 0;
++	bool sticky = false;
+ 
+-	/* This will overflow to Inf if appropriate */
+ 	for(p += 2; p; p++) {
+-	    if('0' <= *p && *p <= '9') ans = 16*ans + (*p -'0');
+-	    else if('a' <= *p && *p <= 'f') ans = 16*ans + (*p -'a' + 10);
+-	    else if('A' <= *p && *p <= 'F') ans = 16*ans + (*p -'A' + 10);
++	    int d;
++	    if('0' <= *p && *p <= '9') d = *p - '0';
++	    else if('a' <= *p && *p <= 'f') d = *p - 'a' + 10;
++	    else if('A' <= *p && *p <= 'F') d = *p - 'A' + 10;
+ 	    else if(*p == dec) {exph = 0; continue;}
+ 	    else break;
++	    ans = 16*ans + d;
+ 	    if (exph >= 0) exph += 4;
++	    if (nsig < 16) {
++		m = 16*m + d;
++		if (m) nsig++;
++	    } else {
++		nlater++;
++		if (d) sticky = true;
++	    }
+ 	}
+ #define strtod_EXACT_CLAUSE						\
+ 	if(exact && ans > 0x1.fffffffffffffp52) {			\
+@@ -2433,13 +2464,10 @@ double R_strtod5(const char *str, char **endptr, char dec,
+ 	if (ans != 0.0) { /* PR#15976:  allow big exponents on 0 */
+ 	    if(exph > 0)
+ 		expn -= exph;
+-	    /* ldexp() scales exactly, rounding once for a subnormal result:
+-	       a factor 2^-expn overflows for expn <= -1024 (cf PR#17199) */
+-#ifdef HAVE_LONG_DOUBLE
+-	    ans = ldexpl(ans, expn);
+-#else
+-	    ans = ldexp(ans, expn);
+-#endif
++	    /* Rounding once: a factor 2^-expn overflows for expn <= -1024
++	       (cf PR#17199), and accumulating more than 53 (or 64) bits in
++	       'ans' rounds, to be rounded again here. */
++	    ans = round_ldexp(m, sticky, expn + 4 * nlater);
+ 	}
+ 	goto done;
+     } // end {hexadecimal case}
+diff --git a/tests/reg-tests-1e.R b/tests/reg-tests-1e.R
+index 6a35a08279..815e1d77db 100644
+--- a/tests/reg-tests-1e.R
++++ b/tests/reg-tests-1e.R
+@@ -5031,6 +5031,45 @@ stopifnot(exprs = {
+ ## some of x and most of the rest were 1 ulp out on x86_64 in R <= 4.6.2
+ 
+ 
++## R_strtod() accumulated every mantissa digit before scaling, so long
++## digit strings overflowed to Inf or NaN even for small values (PR#19353)
++for(n in c(310L, 4931L, 5000L, 20000L)) {
++    z <- strrep("0", n)
++    stopifnot(exprs = {
++        identical(as.numeric(paste0("1.", z)), 1)
++        identical(as.numeric(paste0("2.5", z)), 2.5)
++        identical(as.numeric(paste0("-2.5", z)), -2.5)
++        identical(as.numeric(paste0("0.", z, "1e", n + 1L)), 1)
++        identical(as.numeric(paste0("25", z, "e-", n + 1L)), 2.5)
++        identical(as.numeric(paste0("1", z)), Inf)
++        identical(as.numeric(paste0("0x1.", z)), 1)
++        identical(as.numeric(paste0("0x1", z, "p-", 4L * n)), 1)
++        identical(as.numeric(paste0("0x0.", z, "1p", 4L * n)), 1/16)
++        n > 8000L || identical(eval(str2lang(paste0("2.5", z))), 2.5) # parser's token limit
++        identical(scan(text = paste0("2.5", z), quiet = TRUE), 2.5)
++        identical(type.convert(paste0("2.5", z), as.is = TRUE), 2.5)
++    })
++}
++## gave Inf or NaN in R <= 4.6.2 (from about 4932 digits, or 309 where
++## long double is double), and the hexadecimal ones Inf
++stopifnot(exprs = {
++    identical(as.numeric(c("0x3da30e2f9ff325c126582289c6841p94",
++                           "0xc25845480ab06400.7bc0076658ffap333",
++                           "0x1.00000000000008", "0x1.00000000000018",
++                           "0x1.00000000000008000001",
++                           "0x1.fffffffffffff7ffffffffp1023",
++                           "0x1.fffffffffffff8p1023",
++                           "0x0.00000000000008p-1022",
++                           "0x0.00000000000008000000001p-1022")),
++              c(0x1.ed18717cff993p+207, 0x1.84b08a901560dp+396,
++                1, 1 + 2^-51, 1 + 2^-52, .Machine$double.xmax, Inf,
++                0, 2^-1074))
++    identical(as.numeric(paste0("0x1.00000000000008", strrep("0", 400), "1")),
++              1 + 2^-52)
++})
++## hexadecimal numbers of more than 53 bits were rounded twice, wrongly
++
++
+ 
+ 
+ ## keep at end

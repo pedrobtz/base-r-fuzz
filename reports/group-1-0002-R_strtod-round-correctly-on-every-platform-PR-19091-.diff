@@ -1,0 +1,209 @@
+From 7873301cd8edecac4b487c2ce92623ce1044fb19 Mon Sep 17 00:00:00 2001
+From: pedrobtz <pedrobtz@gmail.com>
+Date: Sat, 26 Dec 2026 08:25:30 +0100
+Subject: [PATCH 2/5] R_strtod(): round correctly on every platform (PR#19091
+ comment 8)
+
+With the 80-bit x87 long double of x86_64, R_strtod5() scales in long
+double and then converts to double, which rounds twice, and its powers
+of ten past 1e27 are not exact.  So about 1 in 2000 decimal numbers was
+1 ulp out, even short ones such as "15403341e229" or "817883668834e-15",
+and about half of the long strings at or next to a halfway point
+between two doubles.
+
+Use the previous commit's conversion on every platform, and remove the
+long double scaling.  A number whose digits are at most 2^53 - 1 and
+whose exponent is within +/-22 is still converted directly, but in
+double, where those are exact and one multiplication or division rounds
+correctly.
+
+?NumericConstants said that one of the nearest representable numbers
+is returned, and that R's own code is used: it now says the nearest,
+ties to even, and that strtod() is used for some decimal numbers.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ doc/NEWS.Rd                              | 10 ++++
+ src/library/base/man/NumericConstants.Rd |  9 ++--
+ src/main/util.c                          | 65 +++++++++---------------
+ tests/reg-tests-1e.R                     | 24 +++++++++
+ 4 files changed, 63 insertions(+), 45 deletions(-)
+
+diff --git a/doc/NEWS.Rd b/doc/NEWS.Rd
+index 87ebb49641..67b9f9068e 100644
+--- a/doc/NEWS.Rd
++++ b/doc/NEWS.Rd
+@@ -739,6 +739,16 @@
+       could round wrongly.  Previously, \code{0.9999999999999999} gave
+       \code{1} and \code{1.7976931348623157e308} gave \code{Inf},
+       fixing \PR{19091}.
++
++      \item On all platforms, decimal numbers are now converted to the
++      nearest double, the C library's \code{strtod()} converting all
++      but the simplest.  With the 80-bit \code{long double} of x86_64,
++      the result was rounded twice and powers of ten beyond
++      \code{1e27} were inexact, so that some numbers, even short ones
++      such as \code{15403341e229}, were 1 unit in the last place out,
++      as \I{Suharto Anggono} noted in \PR{19091}.  The nearest, not
++      just one of the two nearest, is what \code{?NumericConstants}
++      now promises.
+     }
+   }
+ }
+diff --git a/src/library/base/man/NumericConstants.Rd b/src/library/base/man/NumericConstants.Rd
+index 71fd35d6b9..6dda4111a7 100644
+--- a/src/library/base/man/NumericConstants.Rd
++++ b/src/library/base/man/NumericConstants.Rd
+@@ -61,10 +61,13 @@
+ \note{
+   When a string is parsed to input a numeric constant, the number may or
+   may not be representable exactly in the C double type used.  If not
+-  one of the nearest representable numbers will be returned.
++  the nearest representable number will be returned, the even one of two
++  equally near.
+ 
+-  \R's own C code is used to convert constants to binary numbers, so the
+-  effect can be expected to be the same on all platforms implementing
++  \R's own C code is used to convert constants to binary numbers, with
++  the C library's \code{strtod} for decimal numbers needing more than
++  one rounding, so the effect can be expected to be the same on all
++  platforms implementing
+   full \abbr{IEC} 60559 arithmetic (the most likely area of difference being
+   the handling of numbers less than \code{\link{.Machine}$double.xmin}).
+   The same code is used by \code{\link{scan}}.
+diff --git a/src/main/util.c b/src/main/util.c
+index 4c89269a4f..cc5882fd79 100644
+--- a/src/main/util.c
++++ b/src/main/util.c
+@@ -2185,11 +2185,14 @@ attribute_hidden int Rf_AdobeSymbol2ucs2(int n)
+    documented in R-exts only since R 4.4.1 )
+ */
+ 
+-#if !defined(HAVE_LONG_DOUBLE) || (SIZEOF_LONG_DOUBLE <= SIZEOF_DOUBLE)
+-/* Without a long double wider than double (arm64 macOS and Windows,
+-   --disable-long-double), the scaling in R_strtod5 is often 1 ulp out,
+-   and can be more: DBL_MAX gave Inf (PR#19091).  So the number is
+-   converted by the C library's strtod(), which is correctly rounded.
++/* R_strtod5 used to scale decimal numbers in LDOUBLE, which is not
++   correctly rounded.  Without a long double wider than double (arm64
++   macOS and Windows) it was often 1 ulp out, and could be more: DBL_MAX
++   gave Inf (PR#19091).  With the x87 long double the result was rounded
++   twice, and powers of ten beyond 1e27 are not exact, so some numbers,
++   even short ones such as 15403341e229, were 1 ulp out.  So all but the
++   simplest numbers are converted by the C library's strtod(), which is
++   correctly rounded.
+ 
+    strtod() is only given short strings: at most STRTOD_DIGITS + 1
+    significant digits and an exponent, which do not depend on the locale.
+@@ -2199,11 +2202,10 @@ attribute_hidden int Rf_AdobeSymbol2ucs2(int n)
+    between two such strings, and when they convert to different doubles,
+    which is rare, it is compared exactly with the halfway point.
+ */
+-# define USE_C_STRTOD
+-# define STRTOD_DIGITS 25
++#define STRTOD_DIGITS 25
+ /* A double has at most 767 significant digits, and a halfway point
+    between two doubles 768: later digits only matter if not all 0. */
+-# define MAX_SIG_DIGITS 768
++#define MAX_SIG_DIGITS 768
+ 
+ /* d[0..n) * 10^e, for digits d without leading zeros, n <= STRTOD_DIGITS + 1 */
+ static double short_strtod(const char *d, int n, int e)
+@@ -2329,7 +2331,12 @@ static double C_strtod(const char *s, const char *end, char dec, int expn)
+     }
+     return (a == b) ? a : halfway_strtod(sig, nsig, expn, more, a, b);
+ }
+-#endif
++
++/* the powers of ten that are exact in a double */
++static const double exact_pow10[] = {
++    1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11,
++    1e12, 1e13, 1e14, 1e15, 1e16, 1e17, 1e18, 1e19, 1e20, 1e21, 1e22
++};
+ 
+ double R_strtod5(const char *str, char **endptr, char dec,
+ 		 Rboolean NA, int exact)
+@@ -2478,41 +2485,15 @@ double R_strtod5(const char *str, char **endptr, char dec,
+ 	expn += expsign * n;
+     }
+ 
+-#ifdef USE_C_STRTOD
+     /* An integer up to 2^53 - 1 is exact in 'ans', as are 10^expn and
+-       10^-expn up to 1e22, so then the scaling below rounds only once. */
+-    if (ans > 0x1.fffffffffffffp52 || expn < -22 || expn > 22) {
++       10^-expn up to 1e22 in a double, so then one multiplication or
++       division in double rounds correctly.  Not in long double, whose
++       result would be rounded again on conversion to double. */
++    if (ans <= 0x1.fffffffffffffp52 && expn >= -22 && expn <= 22) {
++	double x = (double) ans;
++	ans = (expn < 0) ? x / exact_pow10[-expn] : x * exact_pow10[expn];
++    } else
+ 	ans = C_strtod(start, end, dec, expn);
+-	goto done;
+-    }
+-#else
+-    (void) start; (void) end;
+-#endif
+-    /* avoid unnecessary underflow for large negative exponents */
+-    if (expn + ndigits < -300) {
+-	for (n = 0; n < ndigits; n++) ans /= 10.0;
+-	expn += ndigits;
+-    }
+-    LDOUBLE p10 = 10., fac = 1.0;
+-    if (expn < -307) { /* use underflow, not overflow */
+-	for (n = -expn, fac = 1.0; n; n >>= 1, p10 *= p10)
+-	    if (n & 1) fac /= p10;
+-	ans *= fac;
+-    } else if (expn < 0) { /* positive powers are exact */
+-	for (n = -expn, fac = 1.0; n; n >>= 1, p10 *= p10)
+-	    if (n & 1) fac *= p10;
+-	ans /= fac;
+-    } else if (ans != 0.0) { /* PR#15976:  allow big exponents on 0, e.g. 0E4933 */
+-	for (n = expn, fac = 1.0; n; n >>= 1, p10 *= p10)
+-	    if (n & 1) fac *= p10;
+-	ans *= fac;
+-    }
+-
+-    /* explicit overflow to infinity */
+-    if (ans > DBL_MAX) {
+-	if (endptr) *endptr = (char *) p;
+-	return (sign > 0) ? R_PosInf : R_NegInf;
+-    }
+ 
+ done:
+     if (endptr) *endptr = (char *) p;
+diff --git a/tests/reg-tests-1e.R b/tests/reg-tests-1e.R
+index 56beb60ff9..6a35a08279 100644
+--- a/tests/reg-tests-1e.R
++++ b/tests/reg-tests-1e.R
+@@ -5007,6 +5007,30 @@ stopifnot(identical(as.numeric(x), 0x1.43f0a580dc5acp-253))
+ ## next to a halfway point: wrong on arm64, and strtod() of macOS aborts on it
+ 
+ 
++## R_strtod() rounded twice with the x87 long double of x86_64, whose
++## powers of ten past 1e27 are not exact either (PR#19091 comment 8)
++set.seed(1)
++x <- sprintf("%.16f", runif(1e5, 0, 0.9))
++half <- "1.00000000000000011102230246251565404236316680908203125" # 1 + 2^-53
++stopifnot(exprs = {
++    as.numeric(x) == as.numeric(substring(x, 3)) / 1e16 # rounds once
++    identical(as.numeric(c("15403341e229", "1.21918e-271", "817883668834e-15",
++                           "350e287", "1.528809557636875e-192",
++                           "9.625697680590006109e-160",
++                           "1.7976931348623158e+308")),
++              c(0x1.838f35ff7f677p+784, 0x1.07d1534e64b6fp-900,
++                0x1.acce7ce0689bbp-11, 0x1.cbb547777a285p+961,
++                0x1.be6815ab14aa2p-638, 0x1.b10d456fd9037p-529,
++                .Machine$double.xmax))
++    ## halfway, and next to it
++    identical(as.numeric(half), 1) # to even
++    identical(as.numeric(paste0(half, "1")), 1 + 2^-52)
++    identical(as.numeric(paste0(half, strrep("0", 900), "1")), 1 + 2^-52)
++    identical(as.numeric(paste0(substr(half, 1, 54), "4", strrep("9", 1000))), 1)
++})
++## some of x and most of the rest were 1 ulp out on x86_64 in R <= 4.6.2
++
++
+ 
+ 
+ ## keep at end

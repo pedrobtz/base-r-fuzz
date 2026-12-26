@@ -1,0 +1,578 @@
+diff --git a/doc/NEWS.Rd b/doc/NEWS.Rd
+index de08dd3593..7f390ca45f 100644
+--- a/doc/NEWS.Rd
++++ b/doc/NEWS.Rd
+@@ -731,6 +731,43 @@
+       next method including the internal default method (\PR{18779}).
+       Thanks to \I{Aidan Lakshman} for investigating during the 2026
+       \I{R Project Sprint}.
++
++      \item Where \code{long double} is no wider than \code{double}, as
++      on macOS and Windows on arm64, \code{as.numeric()}, \code{scan()}
++      and the parser now convert decimal numbers to the nearest double,
++      using the C library's \code{strtod()} for those the previous code
++      could round wrongly.  Previously, \code{0.9999999999999999} gave
++      \code{1} and \code{1.7976931348623157e308} gave \code{Inf},
++      fixing \PR{19091}.
++
++      \item On all platforms, decimal numbers are now converted to the
++      nearest double, the C library's \code{strtod()} converting all
++      but the simplest.  With the 80-bit \code{long double} of x86_64,
++      the result was rounded twice and powers of ten beyond
++      \code{1e27} were inexact, so that some numbers, even short ones
++      such as \code{15403341e229}, were 1 unit in the last place out,
++      as \I{Suharto Anggono} noted in \PR{19091}.  The nearest, not
++      just one of the two nearest, is what \code{?NumericConstants}
++      now promises.
++
++      \item Numbers with very many digits, such as
++      \code{paste0("1", strrep("0", 400), "e-400")} or
++      \code{paste0("0x1.", strrep("0", 5000))}, no longer convert to
++      \code{NaN} or \code{Inf}, and hexadecimal numbers with more than
++      53 significant bits are now rounded correctly, where they could be
++      rounded twice: item 1 of \PR{19353}.
++
++      \item \code{as.numeric()}, \code{scan()} and \code{type.convert()}
++      no longer accept hexadecimal numbers without digits, such as
++      \code{"0x."} or \code{"0xp3"} which gave \code{0}, nor with a
++      second point, as in \code{"0x1.8.8"}; nor does the parser accept
++      \code{0x.} as a constant.
++
++      \item \code{strtoi(x, base)} for \code{base} \code{0L} or
++      \code{2L} gives \code{NA} on all platforms for strings with the
++      prefix \code{0b} of C23, as documented now.  With \I{glibc} 2.38
++      or later and \R built as C23, \code{strtoi("0b101")} gave
++      \code{5}.
+     }
+   }
+ }
+diff --git a/src/library/base/man/NumericConstants.Rd b/src/library/base/man/NumericConstants.Rd
+index 71fd35d6b9..c982f3bea0 100644
+--- a/src/library/base/man/NumericConstants.Rd
++++ b/src/library/base/man/NumericConstants.Rd
+@@ -27,8 +27,9 @@
+   \code{L}.
+ 
+   Hexadecimal constants start with \samp{0x} or \samp{0X} followed by
+-  a non-empty sequence from \samp{0-9 a-f A-F .} which is interpreted as a
+-  hexadecimal number, optionally followed by a binary exponent.  A binary
++  a non-empty sequence from \samp{0-9 a-f A-F} possibly containing a
++  period, which is interpreted as a hexadecimal number, optionally
++  followed by a binary exponent.  A binary
+   exponent consists of a \code{P} or \code{p} followed by an optional
+   plus or minus sign followed by a non-empty sequence of (decimal)
+   digits, and indicates multiplication by a power of two.  Thus
+@@ -61,10 +62,13 @@
+ \note{
+   When a string is parsed to input a numeric constant, the number may or
+   may not be representable exactly in the C double type used.  If not
+-  one of the nearest representable numbers will be returned.
++  the nearest representable number will be returned, the even one of two
++  equally near.
+ 
+-  \R's own C code is used to convert constants to binary numbers, so the
+-  effect can be expected to be the same on all platforms implementing
++  \R's own C code is used to convert constants to binary numbers, with
++  the C library's \code{strtod} for decimal numbers needing more than
++  one rounding, so the effect can be expected to be the same on all
++  platforms implementing
+   full \abbr{IEC} 60559 arithmetic (the most likely area of difference being
+   the handling of numbers less than \code{\link{.Machine}$double.xmin}).
+   The same code is used by \code{\link{scan}}.
+diff --git a/src/library/base/man/strtoi.Rd b/src/library/base/man/strtoi.Rd
+index 45eda7aa2f..9ffac82c07 100644
+--- a/src/library/base/man/strtoi.Rd
++++ b/src/library/base/man/strtoi.Rd
+@@ -27,6 +27,9 @@
+   followed by \samp{x} or \samp{X}) and hexadecimal constants (prefix
+   \samp{0x} or \samp{0X}) are interpreted as base \code{8} and
+   \code{16}; all other strings are interpreted as base \code{10}.
++  The prefix \samp{0b} or \samp{0B} of binary constants, which C23
++  allows for bases \code{0} and \code{2}, is not accepted: such strings
++  give \code{NA} on all platforms.
+ 
+   For a base greater than \code{10}, letters \samp{a} to \samp{z} (or
+   \samp{A} to \samp{Z}) are used to represent \code{10} to \code{35}.
+diff --git a/src/main/character.c b/src/main/character.c
+index e0bfcc1b64..d3450057f5 100644
+--- a/src/main/character.c
++++ b/src/main/character.c
+@@ -1787,6 +1787,15 @@ static int strtoi(SEXP s, int base)
+ {
+     if(s == NA_STRING || CHAR(s)[0] == '\0') return(NA_INTEGER);
+ 
++    /* C23's strtol() accepts a prefix 0b or 0B in bases 0 and 2.  The
++       'b' used to end the number, giving NA: keep that everywhere. */
++    if(base == 0 || base == 2) {
++	const char *p = CHAR(s);
++	while (isspace((unsigned char) *p)) p++;
++	if (*p == '+' || *p == '-') p++;
++	if (p[0] == '0' && (p[1] == 'b' || p[1] == 'B')) return(NA_INTEGER);
++    }
++
+     /* strtol might return extreme values on error */
+     errno = 0;
+     char *endp;
+diff --git a/src/main/gram.c b/src/main/gram.c
+index 388d665666..869b285bbd 100644
+--- a/src/main/gram.c
++++ b/src/main/gram.c
+@@ -4934,9 +4934,9 @@ static int NumericValue(int c)
+ 		if (c == '.') {
+ 		    if (seendot) return ERROR;
+ 		    seendot = 1;
+-		}
++		} else
++		    nd++;
+ 		YYTEXT_PUSH(c, yyp);
+-		nd++;
+ 	    }
+ 	    if (nd == 0) return ERROR;
+ 	    if (c == 'p' || c == 'P') {
+diff --git a/src/main/gram.y b/src/main/gram.y
+index 87979c533e..4cbaecfe01 100644
+--- a/src/main/gram.y
++++ b/src/main/gram.y
+@@ -2625,9 +2625,9 @@ static int NumericValue(int c)
+ 		if (c == '.') {
+ 		    if (seendot) return ERROR;
+ 		    seendot = 1;
+-		}
++		} else
++		    nd++;
+ 		YYTEXT_PUSH(c, yyp);
+-		nd++;
+ 	    }
+ 	    if (nd == 0) return ERROR;
+ 	    if (c == 'p' || c == 'P') {
+diff --git a/src/main/util.c b/src/main/util.c
+index 07500d74bb..e7014212ae 100644
+--- a/src/main/util.c
++++ b/src/main/util.c
+@@ -2185,6 +2185,177 @@ attribute_hidden int Rf_AdobeSymbol2ucs2(int n)
+    documented in R-exts only since R 4.4.1 )
+ */
+ 
++/* R_strtod5 used to scale decimal numbers in LDOUBLE, which is not
++   correctly rounded.  Without a long double wider than double (arm64
++   macOS and Windows) it was often 1 ulp out, and could be more: DBL_MAX
++   gave Inf (PR#19091).  With the x87 long double the result was rounded
++   twice, and powers of ten beyond 1e27 are not exact, so some numbers,
++   even short ones such as 15403341e229, were 1 ulp out.  So all but the
++   simplest numbers are converted by the C library's strtod(), which is
++   correctly rounded.
++
++   strtod() is only given short strings: at most STRTOD_DIGITS + 1
++   significant digits and an exponent, which do not depend on the locale.
++   That of macOS (since 13.3) fails an assertion and aborts on some
++   strings of more digits close to a halfway point between two doubles,
++   and the UCRT's ignores digits after the 768th.  A longer number lies
++   between two such strings, and when they convert to different doubles,
++   which is rare, it is compared exactly with the halfway point.
++*/
++#define STRTOD_DIGITS 25
++/* A double has at most 767 significant digits, and a halfway point
++   between two doubles 768: later digits only matter if not all 0. */
++#define MAX_SIG_DIGITS 768
++
++/* d[0..n) * 10^e, for digits d without leading zeros, n <= STRTOD_DIGITS + 1 */
++static double short_strtod(const char *d, int n, int e)
++{
++    char buf[STRTOD_DIGITS + 16];
++    memcpy(buf, d, n);
++    snprintf(buf + n, sizeof(buf) - n, "e%d", e);
++    return strtod(buf, NULL);
++}
++
++/* The digits of x > 0, exactly (all 767, some trailing zeros), with the
++   exponent of the last in *e */
++static int exact_digits(double x, char *d, int *e)
++{
++    char buf[MAX_SIG_DIGITS + 32], *p = buf;
++    int n = 0;
++
++    snprintf(buf, sizeof(buf), "%.*e", MAX_SIG_DIGITS - 2, x);
++    for ( ; *p != 'e'; p++) /* skip the decimal point, whatever it is */
++	if (*p >= '0' && *p <= '9') d[n++] = *p;
++    *e = atoi(p + 1) - (n - 1);
++    return n;
++}
++
++/* s = x * 10^ex + y * 10^ey, for nx digits x and ny digits y without
++   leading zeros.  Returns the number of digits of s (at most 1 + their
++   span), with the exponent of the last in *es. */
++static int add_digits(const char *x, int nx, int ex,
++		      const char *y, int ny, int ey, char *s, int *es)
++{
++    if (nx == 0) ex = ey;
++    if (ny == 0) ey = ex;
++    int e = (ex < ey) ? ex : ey,
++	top = (ex + nx > ey + ny) ? ex + nx : ey + ny,
++	n = top - e + 1, carry = 0;
++    for (int k = e; k <= top; k++) {
++	int t = carry;
++	if (k >= ex && k < ex + nx) t += x[ex + nx - 1 - k] - '0';
++	if (k >= ey && k < ey + ny) t += y[ey + ny - 1 - k] - '0';
++	s[top - k] = (char) ('0' + t % 10);
++	carry = t / 10;
++    }
++    if (s[0] == '0') memmove(s, s + 1, --n);
++    *es = e;
++    return n;
++}
++
++/* The sign of x * 10^ex - y * 10^ey, digits as for add_digits */
++static int cmp_digits(const char *x, int nx, int ex,
++		      const char *y, int ny, int ey)
++{
++    if (ex + nx != ey + ny) return (ex + nx > ey + ny) ? 1 : -1;
++    for (int i = 0; i < nx || i < ny; i++) {
++	char cx = (i < nx) ? x[i] : '0', cy = (i < ny) ? y[i] : '0';
++	if (cx != cy) return (cx > cy) ? 1 : -1;
++    }
++    return 0;
++}
++
++/* The number d[0..n) * 10^e, plus a little if 'more', is between the
++   adjacent doubles a < b (b may be Inf).  It rounds to the nearer, or
++   to the even one if halfway: compare twice it with a + b, exactly. */
++static double halfway_strtod(const char *d, int n, int e, bool more,
++			     double a, double b)
++{
++    char da[MAX_SIG_DIGITS], db[MAX_SIG_DIGITS + 1], dh[MAX_SIG_DIGITS],
++	sum[MAX_SIG_DIGITS + 3], twice[MAX_SIG_DIGITS + 2];
++    int na = 0, ea = 0, nb, eb, es, ew;
++
++    if (a > 0) na = exact_digits(a, da, &ea);
++    if (b <= DBL_MAX) nb = exact_digits(b, db, &eb);
++    else { /* a is DBL_MAX: the halfway point is that to 2^1024 */
++	int nh = exact_digits(0x1p1023, dh, &eb);
++	nb = add_digits(dh, nh, eb, dh, nh, eb, db, &eb);
++    }
++    int ns = add_digits(da, na, ea, db, nb, eb, sum, &es),
++	nw = add_digits(d, n, e, d, n, e, twice, &ew),
++	c = cmp_digits(twice, nw, ew, sum, ns, es);
++    if (c == 0) {
++	if (more) c = 1;
++	else { /* exactly halfway: to even */
++	    uint64_t u;
++	    memcpy(&u, &a, sizeof(u));
++	    c = (u & 1) ? 1 : -1;
++	}
++    }
++    return (c < 0) ? a : b;
++}
++
++/* The number is the digits in [s, end), ignoring the decimal point dec,
++   read as an integer and multiplied by 10^expn. */
++static double C_strtod(const char *s, const char *end, char dec, int expn)
++{
++    char sig[MAX_SIG_DIGITS], t[STRTOD_DIGITS + 1];
++    int nsig = 0, k = STRTOD_DIGITS, i;
++    bool more = false; /* a digit after the first MAX_SIG_DIGITS is not 0 */
++
++    for ( ; s < end; s++) {
++	if (*s == dec || (nsig == 0 && *s == '0')) continue;
++	if (nsig < MAX_SIG_DIGITS) sig[nsig++] = *s;
++	else {
++	    expn++;
++	    if (*s != '0') more = true;
++	}
++    }
++    if (!more)
++	for ( ; nsig > 0 && sig[nsig - 1] == '0'; nsig--) expn++;
++    if (nsig == 0) return 0.0;
++    if (nsig <= STRTOD_DIGITS + 1) return short_strtod(sig, nsig, expn);
++
++    /* The number is strictly between t and t + 1 (times 10^(expn+nsig-k)),
++       for t its first k digits: when those convert to the same double,
++       so does the number. */
++    double a = short_strtod(sig, k, expn + nsig - k), b;
++    memcpy(t, sig, k);
++    for (i = k - 1; i >= 0 && t[i] == '9'; i--) t[i] = '0';
++    if (i >= 0) {
++	t[i]++;
++	b = short_strtod(t, k, expn + nsig - k);
++    } else { /* t + 1 is 10^k */
++	t[0] = '1';
++	b = short_strtod(t, 1, expn + nsig);
++    }
++    return (a == b) ? a : halfway_strtod(sig, nsig, expn, more, a, b);
++}
++
++/* the powers of ten that are exact in a double */
++static const double exact_pow10[] = {
++    1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11,
++    1e12, 1e13, 1e14, 1e15, 1e16, 1e17, 1e18, 1e19, 1e20, 1e21, 1e22
++};
++
++/* m * 2^e, plus less than 2^e if 'sticky', for m > 0, rounded to the
++   nearest double (to even if halfway): ldexp() alone would round
++   correctly only for m < 2^53. */
++static double round_ldexp(uint64_t m, bool sticky, int e)
++{
++    int nb = 64;
++    while (!(m >> (nb - 1))) nb--;
++    /* the last bit kept: that of 53 bits, or of 2^-1074 if subnormal */
++    int low = (e + nb - 53 > -1074) ? e + nb - 53 : -1074, shift = low - e;
++    if (shift <= 0) return ldexp((double) m, e);
++    if (shift > 64) return 0.0; /* less than half of 2^-1074 */
++    uint64_t half = (uint64_t) 1 << (shift - 1),
++	q = (shift < 64) ? m >> shift : 0,
++	r = (shift < 64) ? m & ((half << 1) - 1) : m;
++    if (r > half || (r == half && (sticky || (q & 1)))) q++;
++    return ldexp((double) q, low);
++}
++
+ double R_strtod5(const char *str, char **endptr, char dec,
+ 		 Rboolean NA, int exact)
+ {
+@@ -2231,16 +2402,36 @@ double R_strtod5(const char *str, char **endptr, char dec,
+ 
+ 	   Changed following PR#18805
+ 	 */
+-	int exph = -1;
++	int exph = -1, nd = 0, nsig = 0, nlater = 0;
++	/* The value is from the first 16 significant digits, m, the
++	   number of later digits, and whether any of those is not 0:
++	   'ans' (which may overflow to Inf) is only for 'exact'. */
++	uint64_t m = 0;
++	bool sticky = false;
++	const char *x = p + 1;
+ 
+-	/* This will overflow to Inf if appropriate */
++	/* A second point ends the number, as in C99 */
+ 	for(p += 2; p; p++) {
+-	    if('0' <= *p && *p <= '9') ans = 16*ans + (*p -'0');
+-	    else if('a' <= *p && *p <= 'f') ans = 16*ans + (*p -'a' + 10);
+-	    else if('A' <= *p && *p <= 'F') ans = 16*ans + (*p -'A' + 10);
+-	    else if(*p == dec) {exph = 0; continue;}
++	    int d;
++	    if('0' <= *p && *p <= '9') d = *p - '0';
++	    else if('a' <= *p && *p <= 'f') d = *p - 'a' + 10;
++	    else if('A' <= *p && *p <= 'F') d = *p - 'A' + 10;
++	    else if(*p == dec && exph < 0) {exph = 0; continue;}
+ 	    else break;
++	    nd++;
++	    ans = 16*ans + d;
+ 	    if (exph >= 0) exph += 4;
++	    if (nsig < 16) {
++		m = 16*m + d;
++		if (m) nsig++;
++	    } else {
++		nlater++;
++		if (d) sticky = true;
++	    }
++	}
++	if (nd == 0) { /* not a hexadecimal number, but "0" followed by 'x' */
++	    p = x;
++	    goto done;
+ 	}
+ #define strtod_EXACT_CLAUSE						\
+ 	if(exact && ans > 0x1.fffffffffffffp52) {			\
+@@ -2280,18 +2471,16 @@ double R_strtod5(const char *str, char **endptr, char dec,
+ 	if (ans != 0.0) { /* PR#15976:  allow big exponents on 0 */
+ 	    if(exph > 0)
+ 		expn -= exph;
+-	    /* ldexp() scales exactly, rounding once for a subnormal result:
+-	       a factor 2^-expn overflows for expn <= -1024 (cf PR#17199) */
+-#ifdef HAVE_LONG_DOUBLE
+-	    ans = ldexpl(ans, expn);
+-#else
+-	    ans = ldexp(ans, expn);
+-#endif
++	    /* Rounding once: a factor 2^-expn overflows for expn <= -1024
++	       (cf PR#17199), and accumulating more than 53 (or 64) bits in
++	       'ans' rounds, to be rounded again here. */
++	    ans = round_ldexp(m, sticky, expn + 4 * nlater);
+ 	}
+ 	goto done;
+     } // end {hexadecimal case}
+ 
+     int ndigits = 0;
++    const char *start = p;
+     for ( ; *p >= '0' && *p <= '9'; p++, ndigits++) ans = 10*ans + (*p - '0');
+     if (*p == dec)
+ 	for (p++; *p >= '0' && *p <= '9'; p++, ndigits++, expn--)
+@@ -2302,6 +2491,7 @@ double R_strtod5(const char *str, char **endptr, char dec,
+ 	goto done;
+     }
+     strtod_EXACT_CLAUSE;
++    const char *end = p;
+ 
+     if (*p == 'e' || *p == 'E') {
+ 	int ndigits = 0;
+@@ -2330,31 +2520,15 @@ double R_strtod5(const char *str, char **endptr, char dec,
+ 	expn += expsign * n;
+     }
+ 
+-    /* avoid unnecessary underflow for large negative exponents */
+-    if (expn + ndigits < -300) {
+-	for (n = 0; n < ndigits; n++) ans /= 10.0;
+-	expn += ndigits;
+-    }
+-    LDOUBLE p10 = 10., fac = 1.0;
+-    if (expn < -307) { /* use underflow, not overflow */
+-	for (n = -expn, fac = 1.0; n; n >>= 1, p10 *= p10)
+-	    if (n & 1) fac /= p10;
+-	ans *= fac;
+-    } else if (expn < 0) { /* positive powers are exact */
+-	for (n = -expn, fac = 1.0; n; n >>= 1, p10 *= p10)
+-	    if (n & 1) fac *= p10;
+-	ans /= fac;
+-    } else if (ans != 0.0) { /* PR#15976:  allow big exponents on 0, e.g. 0E4933 */
+-	for (n = expn, fac = 1.0; n; n >>= 1, p10 *= p10)
+-	    if (n & 1) fac *= p10;
+-	ans *= fac;
+-    }
+-
+-    /* explicit overflow to infinity */
+-    if (ans > DBL_MAX) {
+-	if (endptr) *endptr = (char *) p;
+-	return (sign > 0) ? R_PosInf : R_NegInf;
+-    }
++    /* An integer up to 2^53 - 1 is exact in 'ans', as are 10^expn and
++       10^-expn up to 1e22 in a double, so then one multiplication or
++       division in double rounds correctly.  Not in long double, whose
++       result would be rounded again on conversion to double. */
++    if (ans <= 0x1.fffffffffffffp52 && expn >= -22 && expn <= 22) {
++	double x = (double) ans;
++	ans = (expn < 0) ? x / exact_pow10[-expn] : x * exact_pow10[expn];
++    } else
++	ans = C_strtod(start, end, dec, expn);
+ 
+ done:
+     if (endptr) *endptr = (char *) p;
+diff --git a/tests/reg-tests-1e.R b/tests/reg-tests-1e.R
+index cba952e91b..2fad5f9c6a 100644
+--- a/tests/reg-tests-1e.R
++++ b/tests/reg-tests-1e.R
+@@ -4978,6 +4978,128 @@ stopifnot(exprs = {
+ ## same results as before, which took 2-4 times as long for the tenth name
+ 
+ 
++## R_strtod() was not correctly rounded where long double is double, as
++## on macOS and Windows on arm64 (PR#19091)
++stopifnot(exprs = {
++    identical(0.9999999999999999, 1 - 2^-53)
++    identical(as.numeric("0.9999999999999999"), 1 - 2^-53)
++    identical(as.numeric("1.7976931348623157e+308"), .Machine$double.xmax)
++    identical(as.numeric(c("1.8000000000000003", "1e300",
++                           "2.2250738585072009e-308", "2.4703282292062328e-324",
++                           "4.9911105725155504e+135", "5.55786689003137e-300",
++                           "4.176359831e89", "9847e-26",
++                           "-177253333.333333343267441")),
++              c(0x1.ccccccccccccep+0, 0x1.7e43c8800759cp+996,
++                0x0.fffffffffffffp-1022, 0x0.0000000000001p-1022,
++                0x1.b77ae0bf34dadp+450, 0x1.dc6c96da267ecp-995,
++                0x1.a3e243834a166p+297, 0x1.dc2bf4a6afb2bp-74,
++                -0x1.52157aaaaaaabp+27))
++    identical(scan(text = "0.9999999999999999", quiet = TRUE), 1 - 2^-53)
++    identical(type.convert("1.7976931348623157e+308", as.is = TRUE),
++              .Machine$double.xmax)
++})
++## each was 1 ulp out on arm64 in R <= 4.6.2, and DBL_MAX gave Inf
++x <- paste0("8.742502065409320310132526336969440795710003427145462965015937",
++            "06423657579722735873694689936307499846460891715336915016375574",
++            "62923297114559979738989714163846474040290200237152056271923046",
++            "00660971436454360627976711839437484741210937500000000001e-77")
++stopifnot(identical(as.numeric(x), 0x1.43f0a580dc5acp-253))
++## next to a halfway point: wrong on arm64, and strtod() of macOS aborts on it
++
++
++## R_strtod() rounded twice with the x87 long double of x86_64, whose
++## powers of ten past 1e27 are not exact either (PR#19091 comment 8)
++set.seed(1)
++x <- sprintf("%.16f", runif(1e5, 0, 0.9))
++half <- "1.00000000000000011102230246251565404236316680908203125" # 1 + 2^-53
++stopifnot(exprs = {
++    as.numeric(x) == as.numeric(substring(x, 3)) / 1e16 # rounds once
++    identical(as.numeric(c("15403341e229", "1.21918e-271", "817883668834e-15",
++                           "350e287", "1.528809557636875e-192",
++                           "9.625697680590006109e-160",
++                           "1.7976931348623158e+308")),
++              c(0x1.838f35ff7f677p+784, 0x1.07d1534e64b6fp-900,
++                0x1.acce7ce0689bbp-11, 0x1.cbb547777a285p+961,
++                0x1.be6815ab14aa2p-638, 0x1.b10d456fd9037p-529,
++                .Machine$double.xmax))
++    ## halfway, and next to it
++    identical(as.numeric(half), 1) # to even
++    identical(as.numeric(paste0(half, "1")), 1 + 2^-52)
++    identical(as.numeric(paste0(half, strrep("0", 900), "1")), 1 + 2^-52)
++    identical(as.numeric(paste0(substr(half, 1, 54), "4", strrep("9", 1000))), 1)
++})
++## some of x and most of the rest were 1 ulp out on x86_64 in R <= 4.6.2
++
++
++## R_strtod() accumulated every mantissa digit before scaling, so long
++## digit strings overflowed to Inf or NaN even for small values (PR#19353)
++for(n in c(310L, 4931L, 5000L, 20000L)) {
++    z <- strrep("0", n)
++    stopifnot(exprs = {
++        identical(as.numeric(paste0("1.", z)), 1)
++        identical(as.numeric(paste0("2.5", z)), 2.5)
++        identical(as.numeric(paste0("-2.5", z)), -2.5)
++        identical(as.numeric(paste0("0.", z, "1e", n + 1L)), 1)
++        identical(as.numeric(paste0("25", z, "e-", n + 1L)), 2.5)
++        identical(as.numeric(paste0("1", z)), Inf)
++        identical(as.numeric(paste0("0x1.", z)), 1)
++        identical(as.numeric(paste0("0x1", z, "p-", 4L * n)), 1)
++        identical(as.numeric(paste0("0x0.", z, "1p", 4L * n)), 1/16)
++        n > 8000L || identical(eval(str2lang(paste0("2.5", z))), 2.5) # parser's token limit
++        identical(scan(text = paste0("2.5", z), quiet = TRUE), 2.5)
++        identical(type.convert(paste0("2.5", z), as.is = TRUE), 2.5)
++    })
++}
++## gave Inf or NaN in R <= 4.6.2 (from about 4932 digits, or 309 where
++## long double is double), and the hexadecimal ones Inf
++stopifnot(exprs = {
++    identical(as.numeric(c("0x3da30e2f9ff325c126582289c6841p94",
++                           "0xc25845480ab06400.7bc0076658ffap333",
++                           "0x1.00000000000008", "0x1.00000000000018",
++                           "0x1.00000000000008000001",
++                           "0x1.fffffffffffff7ffffffffp1023",
++                           "0x1.fffffffffffff8p1023",
++                           "0x0.00000000000008p-1022",
++                           "0x0.00000000000008000000001p-1022")),
++              c(0x1.ed18717cff993p+207, 0x1.84b08a901560dp+396,
++                1, 1 + 2^-51, 1 + 2^-52, .Machine$double.xmax, Inf,
++                0, 2^-1074))
++    identical(as.numeric(paste0("0x1.00000000000008", strrep("0", 400), "1")),
++              1 + 2^-52)
++})
++## hexadecimal numbers of more than 53 bits were rounded twice, wrongly
++
++
++## R_strtod() accepted hexadecimal numbers without digits or with two points
++x <- c("0x ", "0x.", "0xp3", "0x.p1", "0x1.8.8", "0x1..8")
++stopifnot(exprs = {
++    is.na(suppressWarnings(as.numeric(x)))
++    is.na(suppressWarnings(as.integer(x)))
++    identical(type.convert(x, as.is = TRUE), x)
++    identical(as.numeric(c("0x.8", "0x8.", "0x1.8", " 0x1p3 ", "0X.8P1", "0x00.")),
++              c(0.5, 8, 1.5, 8, 1, 0))
++    identical(str2lang("0x.8"), 0.5)
++    identical(str2lang("0x8."), 8)
++})
++for(s in c("0x.", "0x.p1", "0x.L", "0x.i"))
++    stopifnot(inherits(tryCatch(str2lang(s), error = identity), "error"))
++## the first four gave 0, the others 24.5 and 1.5, and the parser
++## accepted 0x. as 0, in R <= 4.6.2
++
++
++## strtoi() accepted the binary prefix 0b of C23 where strtol() does
++x <- c("0b101", "0B101", " -0b1", "+0b1", "0b")
++stopifnot(exprs = {
++    is.na(strtoi(x))
++    is.na(strtoi(x, 2L))
++    identical(strtoi(c("101", " -101", "0101"), 2L), c(5L, -5L, 5L))
++    identical(strtoi(c("0x1f", "017", "0", "-0"), 0L), c(31L, 15L, 0L, 0L))
++    identical(strtoi("0b101", 16L), 45313L)
++    identical(strtoi("0b", 36L), 11L)
++})
++## gave 5 5 -1 1 NA with glibc >= 2.38 for R built as C23, in R <= 4.6.2
++
++
+ 
+ 
+ ## keep at end
