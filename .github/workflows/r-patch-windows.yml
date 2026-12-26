@@ -108,7 +108,7 @@ jobs:
         shell: bash
         working-directory: r
         run: |
-          curl --retry 3 -fsSL "https://raw.githubusercontent.com/r-devel/actions/$RDA_SHA/build-r-windows/winarm64-fc.patch" -o ../winarm64-fc.patch
+          curl --retry 6 --retry-delay 20 -fsSL "https://raw.githubusercontent.com/r-devel/actions/$RDA_SHA/build-r-windows/winarm64-fc.patch" -o ../winarm64-fc.patch
           git apply --verbose ../winarm64-fc.patch
 
       - name: Set up build tools (Rtools45 toolchain, MSYS2, TinyTeX)
@@ -133,8 +133,8 @@ jobs:
             : > src/gnuwin32/MkRules.local
             gcc --version
           fi
-          curl --retry 3 -fsSL https://curl.se/ca/cacert.pem -o etc/curl-ca-bundle.crt
-          curl --retry 3 -fsSL "$tcltk" -o ../tcltk.zip
+          curl --retry 6 --retry-delay 20 -fsSL https://curl.se/ca/cacert.pem -o etc/curl-ca-bundle.crt
+          curl --retry 6 --retry-delay 20 -fsSL "$tcltk" -o ../tcltk.zip
           unzip -q ../tcltk.zip
           cd src/gnuwin32
           # in sequence: 'recommended' needs the MkRules that 'all' makes
