@@ -139,3 +139,11 @@ documented, with the citation in the harness:
   first class of a missing argument's error, `evalError` interpreted
   and `getvarError` compiled (R 4.5.0's NEWS, R's
   `tests/reg-tests-1e.R`).
+- `harnesses/altrep_compare.R` (Stage 8): `sum()` of a `compact_realseq`
+  when it is the correctly rounded exact sum (`?sum`: extended-precision
+  accumulators are "possibly platform-dependent"), the type of
+  `seq.int()` and `seq()` (`?seq`: "programmers should not rely on
+  which"), whether a result is ALTREP and the loss of a wrapper's
+  metadata, the options a deferred conversion records (R 3.6.0's NEWS on
+  `OutDec`), the values of sequences past 2^53, and Quicksort's order of
+  ties (`?sort`), which is not generated.
