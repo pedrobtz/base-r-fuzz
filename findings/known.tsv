@@ -305,3 +305,9 @@ utf8_decode: nchar chars: wrong count: noncharacter	windows-aarch64	pedrobtz/r-b
 utf8_decode: nchar chars allowNA: invalid not NA: > U+10FFFF	linux-x86_64	pedrobtz/r-bugs#13	glibc mbstowcs() accepts UTF-8 past U+10FFFF
 utf8_decode: nchar chars: invalid no error: > U+10FFFF	linux-x86_64	pedrobtz/r-bugs#13	glibc mbstowcs() accepts UTF-8 past U+10FFFF
 utf8_iconv: iconv sub=Unicode/c99: not run: never returns in this R (PR#19207)	*	R PR#19207	iconv(sub = "Unicode") loops in R <= 4.6.2; fixed in R-devel r90659
+integer_parse: as.integer: rounding: decimal fraction	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+integer_parse: as.integer: rounding: decimal fraction near +-2^31	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+integer_parse: as.integer warning: missing: decimal fraction near +-2^31	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+integer_parse: as.integer: rounding: decimal fraction	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+integer_parse: as.integer: rounding: decimal fraction near +-2^31	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+integer_parse: as.integer warning: missing: decimal fraction near +-2^31	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
