@@ -32,6 +32,14 @@
 # check, "<check>: <side>: <input class>", and never the value.
 library(zufuzz)
 library(oracle)
+# Stage 9: platform_output() and platform_wrap() (harnesses/lib/platform.R).
+local({
+  file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+  lib <- file.path(dirname(sub("^--file=", "", file_arg[1L])), "lib", "platform.R")
+  if (!length(file_arg) || !file.exists(lib)) lib <- file.path("harnesses", "lib", "platform.R")
+  sys.source(lib, envir = globalenv())
+})
+
 
 # The shared helpers sit next to the harness, wherever it is run from.
 local({
@@ -129,7 +137,12 @@ digits_ok <- function(r_text, c_text, x, shown) {
 
 check_spec <- function(name, r_text, x, spec, width = spec$width) {
   c_text <- c_snprintf(spec_format(spec, width), x)
-  if (!digits_ok(r_text, c_text, x, shown_digits(spec$conv, spec$precision, c_text))) {
+  ok <- digits_ok(r_text, c_text, x, shown_digits(spec$conv, spec$precision, c_text))
+  platform_output(name, r_text,
+    check = name, reference = c_text, class = input_class(x),
+    documented = if (ok && !identical(r_text, c_text)) "C 7.21.6.1: digits past 17 between the 17-digit neighbours"
+  )
+  if (!ok) {
     paste(name, "digits", sep = ": ")
   }
 }
@@ -156,6 +169,15 @@ check_format <- function(x) {
 check_round_trip <- function(name, text, x) {
   reference <- c_strtod(text)
   ours <- tryCatch(eval(str2lang(text), baseenv()), error = function(e) NA_real_)
+  # Stage 9: hexNumeric writes %a, whose form ?sprintf leaves open ("The
+  # format is not uniquely defined"; "The treatment of denormalized (aka
+  # 'subnormal') numbers is very platform-dependent").
+  hex_doc <- if (grepl("hexNumeric", name, fixed = TRUE) &&
+    (abs(x) < .Machine$double.xmin || grepl("0x[2-9a-f]", text))) {
+    "?sprintf: the form of %a is not uniquely defined, subnormals very platform-dependent"
+  }
+  platform_output(name, text, check = name, class = input_class(x), documented = hex_doc)
+  platform_output(paste("parse of", name), ours, check = name, reference = reference, class = input_class(x))
   side <- c(
     if (is.na(reference) || !same_double(reference, x)) "format",
     if (!is.na(reference) && (!is.double(ours) || length(ours) != 1L ||
@@ -181,8 +203,15 @@ test_one_input <- function(data) {
   spec_c$precision <- digits
 
   hex <- sprintf("%a", x)
+  # C (7.21.6.1) leaves the hex digits of %a to the implementation, but
+  # for a normalised x the digit before the point must not be 0.
+  platform_output("sprintf %a", hex,
+    check = "sprintf %a", class = input_class(x),
+    documented = if (abs(x) < .Machine$double.xmin || grepl("^-?0x[1-9a-f]", hex)) "C 7.21.6.1: %a digits are implementation-defined"
+  )
   deparsed <- deparse(x, control = "digits17")
   dput_text <- utils::capture.output(dput(x, control = "digits17"))
+  platform_output("dput digits17", dput_text, check = "dput digits17", class = input_class(x))
 
   failed <- c(
     check_spec("sprintf %.17g", sprintf("%.17g", x), x, list(conv = "g", precision = 17L, flags = "", width = 0L)),
@@ -204,4 +233,4 @@ test_one_input <- function(data) {
   }
 }
 
-fuzz(test_one_input, engine = "none")
+fuzz(platform_wrap(test_one_input), engine = "none")

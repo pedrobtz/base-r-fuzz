@@ -17,6 +17,13 @@
 #   $GITHUB_STEP_SUMMARY and run-output/<harness>/.
 # - The exit status is 1 only on a new fingerprint, a corpus regression or
 #   a harness that does not run.
+# - Stage 9: the corpus and a fixed-seed batch of platform_inputs inputs
+#   (from the generator, 500 unless it sets platform_inputs) are run with
+#   BRF_PLATFORM_OUT set, so the harness hashes every output
+#   (harnesses/lib/platform.R). The seed is PLATFORM_SEED (CI passes the
+#   run id, the same in every job of a run), else 9. The hashes, with the
+#   fingerprints each input showed, go to run-output/<harness>/platform.tsv.gz
+#   and the inputs to platform-inputs.tsv.gz, for scripts/compare.R.
 library(zufuzz)
 
 args <- commandArgs(trailingOnly = TRUE)
@@ -26,6 +33,7 @@ if (!length(args)) {
 name <- args[[1L]]
 budget <- as.numeric(c(args[-1L], 60)[[1L]])
 seed <- as.integer(c(args[-(1:2)], Sys.getenv("FUZZ_SEED", format(Sys.Date(), "%Y%m%d")))[[1L]])
+platform_seed <- as.integer(as.numeric(Sys.getenv("PLATFORM_SEED", "9")) %% .Machine$integer.max)
 
 harness <- file.path("harnesses", paste0(name, ".R"))
 generator <- file.path("harnesses", paste0(name, ".gen.R"))
@@ -72,12 +80,16 @@ describe <- gen$describe %||% function(bytes) {
 }
 
 sha1 <- function(bytes) digest::digest(bytes, "sha1", serialize = FALSE)
+platform_inputs <- as.integer(gen$platform_inputs %||% 500L)
 
 # --- Findings -----------------------------------------------------------
 
 # One row per fingerprint: how often it was seen, the first input that
 # showed it, and up to keep_per_fingerprint artifacts.
 seen <- new.env()
+# Stage 9: the fingerprints of each hashed input, by its sha1.
+input_fps <- new.env()
+platform_file <- normalizePath(file.path(out, "platform-raw.tsv"), mustWork = FALSE)
 executions <- 0L
 failing_inputs <- 0L
 order_counter <- 0L
@@ -129,9 +141,10 @@ record <- function(fp, finding, order, origin) {
 
 # Runs every file in dir. order_of maps an input's sha1 to its place in
 # the order the inputs were made.
-run_dir <- function(dir, order_of, origin) {
+run_dir <- function(dir, order_of, origin, hashed = FALSE) {
   artifacts <- tempfile("artifacts-")
-  res <- fuzz_file(harness, corpus = dir, engine = "none", artifact_dir = artifacts, quiet = TRUE)
+  env <- if (hashed) c(BRF_PLATFORM_OUT = platform_file) else character()
+  res <- fuzz_file(harness, corpus = dir, engine = "none", artifact_dir = artifacts, quiet = TRUE, env = env)
   # zufuzz#199: the count of executions is only in stdout.
   ran <- regmatches(res$stdout, regexpr("[0-9]+(?= input\\(s\\))", res$stdout, perl = TRUE))
   if (!identical(res$status, 0L) || !length(ran)) {
@@ -142,8 +155,12 @@ run_dir <- function(dir, order_of, origin) {
   failing_inputs <<- failing_inputs + length(res$findings)
   for (finding in res$findings) {
     order <- get0(finding$sidecar$sha1, envir = order_of, inherits = FALSE, ifnotfound = Inf)
-    for (fp in fingerprints_of(finding)) {
+    fps <- fingerprints_of(finding)
+    for (fp in fps) {
       record(fp, finding, order, origin)
+    }
+    if (hashed) {
+      assign(finding$sidecar$sha1, unique(c(get0(finding$sidecar$sha1, input_fps, inherits = FALSE), fps)), envir = input_fps)
     }
   }
   unlink(artifacts, recursive = TRUE)
@@ -161,11 +178,35 @@ for (path in corpus_files) {
   order_counter <- order_counter + 1L
   assign(sha1(readBin(path, "raw", file.size(path))), order_counter, envir = corpus_order)
 }
+platform_bytes <- new.env()
 if (length(corpus_files)) {
-  run_dir(corpus, corpus_order, "corpus")
+  run_dir(corpus, corpus_order, "corpus", hashed = TRUE)
+  for (path in corpus_files) {
+    bytes <- readBin(path, "raw", file.size(path))
+    assign(sha1(bytes), bytes, envir = platform_bytes)
+  }
 }
 corpus_fingerprints <- ls(seen)
 corpus_executions <- executions
+
+# --- Platform hashes: a fixed-seed batch --------------------------------
+
+set.seed(platform_seed)
+dir <- file.path(tempdir(), "platform")
+dir.create(dir)
+order_of <- new.env()
+for (bytes in generate(platform_inputs)) {
+  order_counter <- order_counter + 1L
+  key <- sha1(bytes)
+  if (!exists(key, envir = order_of, inherits = FALSE)) {
+    assign(key, order_counter, envir = order_of)
+    assign(key, bytes, envir = platform_bytes)
+    writeBin(bytes, file.path(dir, key))
+  }
+}
+run_dir(dir, order_of, "fixed", hashed = TRUE)
+unlink(dir, recursive = TRUE)
+platform_executions <- executions
 
 # --- Fuzzing ------------------------------------------------------------
 
@@ -216,6 +257,47 @@ replayed <- vapply(fps, function(fp) {
   if (ok) "yes" else "NO"
 }, "")
 
+# --- Platform hashes ----------------------------------------------------
+
+platform_rows <- if (file.exists(platform_file) && file.size(platform_file) > 0) {
+  utils::read.delim(platform_file,
+    header = FALSE, colClasses = "character", quote = "", comment.char = "",
+    na.strings = character(),
+    col.names = c("input", "output", "hash", "hash_na", "reference", "check", "documented", "class", "shown")
+  )
+} else {
+  NULL
+}
+unlink(platform_file)
+if (!is.null(platform_rows)) {
+  status_of <- function(fp) {
+    i <- match(fp, known$fingerprint)
+    if (is.na(i)) paste(fp, "[new]") else paste0(fp, " [known ", known$issue[[i]], "]")
+  }
+  platform_rows <- cbind(
+    harness = name, platform = platform,
+    r = paste(R.version$major, R.version$minor, R.version$`svn rev`, sep = "."),
+    platform_rows
+  )
+  con <- gzfile(file.path(out, "platform.tsv.gz"), "w")
+  utils::write.table(platform_rows, con, sep = "\t", quote = FALSE, row.names = FALSE)
+  close(con)
+  # One line per input: its sha1, how the summary shows it, its bytes in
+  # hex, and the fingerprints it showed here, with their status.
+  keys <- unique(platform_rows$input)
+  con <- gzfile(file.path(out, "platform-inputs.tsv.gz"), "w")
+  writeLines(vapply(keys, function(key) {
+    bytes <- get0(key, platform_bytes, inherits = FALSE)
+    if (is.null(bytes)) bytes <- raw()
+    fps <- get0(key, input_fps, inherits = FALSE)
+    paste(key, gsub("[\t\n\r]", " ", describe(bytes)), paste(format(bytes), collapse = ""),
+      if (is.null(fps)) "" else paste(vapply(fps, status_of, ""), collapse = " ;; "),
+      sep = "\t"
+    )
+  }, ""), con)
+  close(con)
+}
+
 # --- Summary ------------------------------------------------------------
 
 cell <- function(x) gsub("|", "\\|", x, fixed = TRUE)
@@ -243,9 +325,11 @@ summary <- c(
   sprintf("### %s on %s: %s", name, platform, verdict),
   "",
   sprintf(
-    "%s, %s, `sizeof.longdouble` %d, zufuzz %s, seed %d, %.0f s, %d executions (%d from the corpus), %d failing inputs.",
+    "%s, %s, `sizeof.longdouble` %d, zufuzz %s, seed %d, %.0f s, %d executions (%d from the corpus, %d from the platform batch of seed %d), %d failing inputs, %d hashed outputs.",
     R.version.string, R.version$platform, .Machine$sizeof.longdouble,
-    packageVersion("zufuzz"), seed, elapsed(), executions, corpus_executions, failing_inputs
+    packageVersion("zufuzz"), seed, elapsed(), executions, corpus_executions,
+    platform_executions - corpus_executions, platform_seed, failing_inputs,
+    if (is.null(platform_rows)) 0L else nrow(platform_rows)
   ),
   "",
   table_lines,

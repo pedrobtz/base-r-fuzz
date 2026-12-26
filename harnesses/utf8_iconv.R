@@ -38,6 +38,14 @@
 # wrong>: <input class>", never the value.
 library(zufuzz)
 library(oracle)
+# Stage 9: platform_output() and platform_wrap() (harnesses/lib/platform.R).
+local({
+  file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+  lib <- file.path(dirname(sub("^--file=", "", file_arg[1L])), "lib", "platform.R")
+  if (!length(file_arg) || !file.exists(lib)) lib <- file.path("harnesses", "lib", "platform.R")
+  sys.source(lib, envir = globalenv())
+})
+
 
 if (!isTRUE(l10n_info()[["UTF-8"]])) {
   stop("utf8_iconv needs a UTF-8 locale, not ", Sys.getlocale("LC_CTYPE"))
@@ -301,6 +309,14 @@ test_one_input <- function(data) {
       fail <<- c(fail, paste(check, what, class, sep = ": "))
     }
   }
+  # Records R's result for the platform comparison and returns it.
+  rec <- function(check, got, want, class = cls) {
+    platform_output(check, got,
+      check = check, reference = want, class = class,
+      documented = if (is_documented(check, class)) "the documented table (?iconv, ?Encoding)"
+    )
+    got
+  }
 
   # From UTF-8, without sub: the string (toRaw = TRUE, since UTF-16LE
   # and UTF-32LE output has NULs), and the raw bytes, NULs included. The
@@ -311,10 +327,10 @@ test_one_input <- function(data) {
     want <- expected(data, s, to)
     if (!has_nul) {
       got <- attempt(function() iconv(rawToChar(data), "UTF-8", to, toRaw = TRUE)[[1L]])
-      add(paste0("iconv UTF-8>", to), compare_raw(got, want))
+      add(paste0("iconv UTF-8>", to), compare_raw(rec(paste0("iconv UTF-8>", to), got, want), want))
     }
     if (to %in% raw_targets) {
-      add(paste0("iconv UTF-8>", to, " [raw input]"), compare_raw(iconv_raw(data, "UTF-8", to), want, data))
+      add(paste0("iconv UTF-8>", to, " [raw input]"), compare_raw(rec(paste0("iconv UTF-8>", to, " [raw input]"), iconv_raw(data, "UTF-8", to), want), want, data))
     }
   }
 
@@ -330,7 +346,8 @@ test_one_input <- function(data) {
           next
         }
         got <- attempt(function() iconv(x, "UTF-8", to, sub = sub, toRaw = TRUE)[[1L]])
-        add(check, compare_raw(got, expected(data, s, to, sub)))
+        want_sub <- expected(data, s, to, sub)
+        add(check, compare_raw(rec(check, got, want_sub), want_sub))
       }
     }
   }
@@ -341,7 +358,7 @@ test_one_input <- function(data) {
     for (form in c("UTF-16LE", "UTF-32LE")) {
       there <- iconv_raw(data, "UTF-8", form)
       back <- if (failed(there) || is.null(there)) there else iconv_raw(there, form, "UTF-8")
-      add(paste("iconv round trip via", form), compare_raw(back, data))
+      add(paste("iconv round trip via", form), compare_raw(rec(paste("iconv round trip via", form), back, data), data))
       add(paste0("iconv ", form, ">UTF-8"), compare_raw(iconv_raw(utf_encode_string(s$cp, form), form, "UTF-8"), data))
     }
   }
@@ -349,7 +366,7 @@ test_one_input <- function(data) {
   # From latin1: every byte is a character.
   lcls <- latin1_class(data)
   add(
-    "iconv latin1>UTF-8", compare_raw(iconv_raw(data, "latin1", "UTF-8"), utf_encode_string(as.integer(data))),
+    "iconv latin1>UTF-8", compare_raw(rec("iconv latin1>UTF-8", iconv_raw(data, "latin1", "UTF-8"), utf_encode_string(as.integer(data)), lcls), utf_encode_string(as.integer(data))),
     lcls
   )
 
@@ -359,13 +376,13 @@ test_one_input <- function(data) {
     Encoding(xm) <- "UTF-8"
     xl <- x
     Encoding(xl) <- "latin1"
-    add("enc2utf8", compare_string(attempt(function() enc2utf8(x)), data))
-    add("enc2native", compare_string(attempt(function() enc2native(x)), data))
-    add("enc2utf8 [marked]", compare_string(attempt(function() enc2utf8(xm)), data))
-    add("enc2native [marked]", compare_string(attempt(function() enc2native(xm)), data))
+    add("enc2utf8", compare_string(rec("enc2utf8", attempt(function() enc2utf8(x)), data), data))
+    add("enc2native", compare_string(rec("enc2native", attempt(function() enc2native(x)), data), data))
+    add("enc2utf8 [marked]", compare_string(rec("enc2utf8 [marked]", attempt(function() enc2utf8(xm)), data), data))
+    add("enc2native [marked]", compare_string(rec("enc2native [marked]", attempt(function() enc2native(xm)), data), data))
     want <- expected_cp1252(data)
-    add("enc2utf8 [latin1]", compare_string(attempt(function() enc2utf8(xl)), want), lcls)
-    add("enc2native [latin1]", compare_string(attempt(function() enc2native(xl)), want), lcls)
+    add("enc2utf8 [latin1]", compare_string(rec("enc2utf8 [latin1]", attempt(function() enc2utf8(xl)), want, lcls), want), lcls)
+    add("enc2native [latin1]", compare_string(rec("enc2native [latin1]", attempt(function() enc2native(xl)), want, lcls), want), lcls)
   }
 
   if (length(fail)) {
@@ -373,4 +390,4 @@ test_one_input <- function(data) {
   }
 }
 
-fuzz(test_one_input, engine = "none")
+fuzz(platform_wrap(test_one_input), engine = "none")

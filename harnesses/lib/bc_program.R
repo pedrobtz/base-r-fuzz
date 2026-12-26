@@ -41,8 +41,12 @@ bc_constants <- local({
   utf8 <- "\u00e9t\u00e9"
   list(
     # doubles
-    0, neg_zero, 1, -1, 0.5, 2, 3, -2.5, 0.1, 1 / 3, 1e308, -1e308, 1e-300,
-    4.9406564584124654e-324, 2.2250738585072014e-308, 2^53, 2^53 + 2,
+    # Decimal constants that are not dyadic come from their bits: R's
+    # parser rounds them differently by platform (rbugs-4a, rbugs-7),
+    # and Stage 9 compares the platforms' results.
+    0, neg_zero, 1, -1, 0.5, 2, 3, -2.5, bc_from_bits("3fb999999999999a"), 1 / 3,
+    bc_from_bits("7fe1ccf385ebc8a0"), -bc_from_bits("7fe1ccf385ebc8a0"), bc_from_bits("01a56e1fc2f8f359"),
+    bc_from_bits("0000000000000001"), bc_from_bits("0010000000000000"), 2^53, 2^53 + 2,
     .Machine$double.eps, NA_real_, pos_nan, neg_nan, Inf, -Inf,
     # integers
     0L, 1L, -1L, 2L, 3L, NA_integer_, .Machine$integer.max,

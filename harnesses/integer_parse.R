@@ -41,6 +41,14 @@
 # check, "<check>: <side>: <input class>", and never the value.
 library(zufuzz)
 library(oracle)
+# Stage 9: platform_output() and platform_wrap() (harnesses/lib/platform.R).
+local({
+  file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+  lib <- file.path(dirname(sub("^--file=", "", file_arg[1L])), "lib", "platform.R")
+  if (!length(file_arg) || !file.exists(lib)) lib <- file.path("harnesses", "lib", "platform.R")
+  sys.source(lib, envir = globalenv())
+})
+
 
 local({
   file <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -130,6 +138,8 @@ test_one_input <- function(data) {
   expected <- truncated(ref$double)
   ours <- with_warnings(as.integer(s))
   as_double <- suppressWarnings(as.numeric(s))
+  platform_output("as.integer", ours, check = c("as.integer", "as.integer warning"), reference = expected, class = input_class(ref))
+  platform_output("as.numeric", as_double, check = "as.integer", reference = ref$double, class = input_class(ref))
 
   reads <- function(v) !(is.na(v) && !is.nan(v))
   side <- if (reads(as_double) != (ref$kind %in% c("decimal", "hex", "special"))) {
@@ -159,4 +169,4 @@ test_one_input <- function(data) {
   }
 }
 
-fuzz(test_one_input, engine = "none")
+fuzz(platform_wrap(test_one_input), engine = "none")

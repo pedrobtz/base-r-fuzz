@@ -15,12 +15,12 @@ filed yet. A duplicate has the same function and the same behaviour;
 related means an earlier report on the same code or input that does
 not cover this behaviour.
 
-There are 59 bugs. 6 duplicate an open or closed report,
+There are 62 bugs. 6 duplicate an open or closed report,
 5 are already fixed in R-devel (one of them, rbugs-40, duplicates a
-closed report too), 15 are related to an earlier report, and
-33 have no prior report. Stage 7's four (rbugs-31 to rbugs-34) and
-Stage 8's seven (rbugs-35 to rbugs-40) were checked on 2026-12-26 as
-well.
+closed report too), 17 are related to an earlier report, and
+34 have no prior report. Stage 7's four (rbugs-31 to rbugs-34),
+Stage 8's seven (rbugs-35 to rbugs-40) and Stage 9's three (rbugs-41
+to rbugs-43) were checked on 2026-12-26 as well.
 
 ## Catalogue
 
@@ -85,6 +85,9 @@ well.
 | [rbugs-38b](rbugs-38b.md) | 8 | altrep_compare | all | 4.6.2, R-devel | From 2^52 the `sum()` of a `compact_realseq` is not its correctly rounded sum | [#38](https://github.com/pedrobtz/r-findings/issues/38) | no prior report | `pedrobtz/r-findings#38` rows whose note starts "compact_realseq_Sum" |
 | [rbugs-39](rbugs-39.md) | 8 | altrep_compare | all | 4.6.2 only | `seq.int()` with `length.out` gives NA where a sequence reaches -2^31 | [#39](https://github.com/pedrobtz/r-findings/issues/39) | fixed in R-devel [r90933](https://github.com/r-devel/r-svn/commit/1670ac67470218ed78ded17547c839bd5ac6b2c5) | `pedrobtz/r-findings#39` |
 | [rbugs-40](rbugs-40.md) | 8 | altrep_compare | all | 4.6.2 only | A wrapper of a wrapper is unusable after `serialize()`: "REFCNT on locked WRAPPER data" | [#40](https://github.com/pedrobtz/r-findings/issues/40) | duplicate of [PR#19354](https://bugs.r-project.org/show_bug.cgi?id=19354) item 1 (CLOSED FIXED; the maintainer's own report), fixed in R-devel [r90948](https://github.com/r-devel/r-svn/commit/654a9ec742a7e1b2293c4fe8dbbf441a16dde6bd) | `pedrobtz/r-findings#40` |
+| [rbugs-41](rbugs-41.md) | 9 | round_signif | all | 4.6.2, R-devel | `round(x, digits)` with digits -5, -9, -11 or -15 gives a neighbour of the multiple of 10^-digits: `round(123456, -5)` is 99999.999999999985 | [#41](https://github.com/pedrobtz/r-findings/issues/41) | no prior report; related to [PR#17668](https://bugs.r-project.org/show_bug.cgi?id=17668) | `pedrobtz/r-findings#41` |
+| [rbugs-42](rbugs-42.md) | 9 | round_signif | all | 4.6.2, R-devel | `signif(x, digits)` for digits 17 to 22 changes about 10% of doubles, though 17 digits name every double | [#42](https://github.com/pedrobtz/r-findings/issues/42) | no prior report; related to [PR#18889](https://bugs.r-project.org/show_bug.cgi?id=18889) | `pedrobtz/r-findings#42` |
+| [rbugs-43](rbugs-43.md) | 9 | accumulators | Linux x86_64, Windows x64 | 4.6.2, R-devel | x86_64: `sum()` and `prod()` give Inf where the correctly rounded result is DBL_MAX: the long double is tested against DBL_MAX before it is rounded | [#43](https://github.com/pedrobtz/r-findings/issues/43) | no prior report | `pedrobtz/r-findings#43` |
 
 R-devel means the CI jobs' R-devel, r91149 or later.
 
@@ -115,6 +118,21 @@ R-devel means the CI jobs' R-devel, r91149 or later.
   digits on every platform and brackets longer decimals exactly, as the
   patch does. The 241-digit string from the group 1 report is a
   `decimal_parse` corpus seed and an oracle self-test.
+- **The Windows UCRT's `strtod()` breaks a 23-digit tie away from
+  even**, on x64 and arm64: `28373004286549986328.125e-6` is exactly
+  halfway between two doubles, and the UCRT gives the odd one
+  (`0x42b9ce1ad77a55fd`; ties-to-even is `...5fc`). R's own parser on
+  arm64 gives the same wrong double (rbugs-4a), so on Windows arm64 R
+  and the oracle agreed and `decimal_parse` missed it until Stage 9
+  compared the platforms. On
+  Windows the harness now checks every decimal's `strtod()` by exact
+  arithmetic (see its header).
+- **The Windows x64 C library's `asinh()`** is one ulp off at 1:
+  `asinh(1)` is `0x1.c34366179d426p-1`, and the correctly rounded value
+  is `...427`, which the other three platforms give. C11 5.2.4.2.2p6
+  leaves the accuracy of `<math.h>` to the implementation, so
+  `compiler_eval` marks programs that call a C library function as a
+  documented platform difference.
 - **Harness and oracle mistakes** found so far are listed in the pull
   requests that fixed them: PR #6 (a `vapply()` names attribute in the
   `substr()` check; a Table 3-7 predicate in the oracle test), PR #7
@@ -135,7 +153,18 @@ R-devel means the CI jobs' R-devel, r91149 or later.
   fingerprint to every check after it, so steps are compared one at a
   time; the fingerprints split one bug by the direction of a sort, the
   no-NA flag and every combination of edges, 58 of them for six bugs,
-  so a class now names one edge).
+  so a class now names one edge) and PR #24 (Stage 9: the output hasher
+  recursed for ever on a named list's attributes, so every list hashed
+  as the same error; it serialized R's own vectors, which raised
+  rbugs-40 for a wrapper of a wrapper in R 4.6.2; and inputs that should
+  be the same everywhere were not: `compiler_eval`'s constant pool and
+  `r_value.R`'s 0.1 were parsed from decimal text, which arm64 parses
+  otherwise (rbugs-4a), `r_value.R` scaled decimal doubles by `10^k`,
+  which is the C library's `pow()`, wrote code constants with
+  `sprintf("%.15g")` and parsed them back (rbugs-4a, rbugs-4b), and
+  translated latin1 identifiers with CP1252's undefined bytes, so
+  they are now built from bits, by exact IEEE steps and without those
+  bytes).
 
 ## Documented behaviour left out
 
@@ -174,3 +203,41 @@ documented, with the citation in the harness:
   metadata, the options a deferred conversion records (R 3.6.0's NEWS on
   `OutDec`), the values of sequences past 2^53, and Quicksort's order of
   ties (`?sort`), which is not generated.
+- Stage 9, the comparison of platforms (`scripts/compare.R`): an output
+  is left out on a platform where the harness marks it documented. NA
+  against NaN (`?NA`) is left out everywhere. The marks:
+  - `harnesses/accumulators.R`: the width of `sum()`'s, `prod()`'s,
+    `cumsum()`'s, `mean()`'s and `var()`'s accumulator (`?sum`:
+    "possibly platform-dependent"; `?.Machine`'s Note), and the
+    products clang fuses into `var()`'s sum on arm64 (C11 6.5p8,
+    `FP_CONTRACT`).
+  - `harnesses/date_civil.R` and `harnesses/posixct_utc.R`: the text of
+    years outside 1000..9999 (`?strptime`, "Printing years": Linux/glibc
+    does not pad years 0 to 999).
+  - `harnesses/posixct_zones.R`: `as.POSIXct()` of nonexistent and
+    ambiguous local times (`?as.POSIXlt`: "OS-specific").
+  - `harnesses/integer_format.R`: `sprintf()` of NA under the "0" or " "
+    flag (`?sprintf`: the "0" flag on strings "zero-pads on some
+    platforms and is ignored on others"; macOS writes `00NA`).
+  - `harnesses/double_format.R` and `harnesses/serialize_roundtrip.R`:
+    the form of `%a` (`?sprintf`: "not uniquely defined", subnormals
+    "very platform-dependent"; glibc writes `0x0.8p-1022`, others
+    `0x1p-1023`), in `sprintf("%a")`, `deparse(control = "hexNumeric")`
+    and `serialize(ascii = NA)`, found in the stream's text when the
+    subnormal is inside an environment.
+  - `harnesses/compiler_eval.R`: `%%` with complete loss of accuracy
+    (`?Arithmetic`: "may be platform-dependent"), the quotation
+    marks of messages, compared as ASCII (`?sQuote`), and programs that
+    call a C library function such as `exp()`, `asinh()` or `lgamma()`
+    (C11 5.2.4.2.2p6: their accuracy is implementation-defined).
+  - `harnesses/deparse_roundtrip.R`: values with a non-ASCII name,
+    which Linux may leave unquoted where macOS and Windows backquote it
+    (`?make.names`: what is a letter "depends on the current locale"),
+    and the `%a` text of a subnormal under `"exact"` and `"all"`, as
+    for `%a` below.
+  - `harnesses/decimal_parse.R`: on Windows, the reference is corrected
+    where the UCRT's `strtod()` is wrong (see "Not R bugs"), before it
+    is recorded.
+  - `harnesses/round_signif.R`: ties and the digits past the ones
+    asked for (`?Round`: "round(0.15, 1) could be either 0.1 or 0.2"),
+    so only results that need no tie are checked.

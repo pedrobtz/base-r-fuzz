@@ -32,10 +32,23 @@
 #     date_civil.
 #   - ?round.POSIXt: trunc() and round() to secs, mins, hours, days.
 #
+# Stage 9 (platforms compared, scripts/compare.R): the formatted
+# outputs of a time whose year is outside 1000..9999 are marked
+# documented, as in date_civil.R (?strptime, "Printing years": Linux/glibc
+# does not pad years 0 to 999).
+#
 # Every check runs on every input. The error has one line per failing
 # check, "<check>: <what>: <class>", never the value.
 library(zufuzz)
 library(oracle)
+# Stage 9: platform_output() and platform_wrap() (harnesses/lib/platform.R).
+local({
+  file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+  lib <- file.path(dirname(sub("^--file=", "", file_arg[1L])), "lib", "platform.R")
+  if (!length(file_arg) || !file.exists(lib)) lib <- file.path("harnesses", "lib", "platform.R")
+  sys.source(lib, envir = globalenv())
+})
+
 
 local({
   file <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -168,6 +181,16 @@ test_one_input <- function(data) {
   # --- as.POSIXlt ------------------------------------------------------
   lt <- as.POSIXlt(ct)
   u <- unclass(lt)
+  platform_output("as.POSIXlt", u, check = "as.POSIXlt", class = cls)
+  # Stage 9: years outside 1000..9999 print differently by platform
+  # (?strptime, "Printing years").
+  years_doc <- if (cal$y < 1000 || cal$y > 9999) {
+    "?strptime, Printing years: years 0 to 999 unpadded on Linux/glibc, before 1 CE not printed by OS facilities"
+  }
+  platform_output("format %OS6", format(ct, "%Y-%m-%d %H:%M:%OS6"), check = "format %OS6", class = cls, documented = years_doc)
+  platform_output("format digits", format(ct, digits = n), check = "format digits", class = cls, documented = years_doc)
+  platform_output("as.character", as.character(ct), check = "as.character", class = cls)
+  platform_output("strftime", format(ct, "%j|%U|%W|%u|%V|%G|%w|%H|%M|%S|%s"), check = "strftime", class = cls, documented = years_doc)
   got <- c(u$year + 1900, u$mon + 1, u$mday, u$hour, u$min, u$wday, u$yday, u$isdst, u$gmtoff)
   want <- c(cal$y, cal$m, cal$d, cal$hour, cal$min, cal$wday, cal$yday, 0, 0)
   names(want) <- c("year", "mon", "mday", "hour", "min", "wday", "yday", "isdst", "gmtoff")
@@ -266,4 +289,4 @@ test_one_input <- function(data) {
   report(cls)
 }
 
-fuzz(test_one_input, engine = "none")
+fuzz(platform_wrap(test_one_input), engine = "none")

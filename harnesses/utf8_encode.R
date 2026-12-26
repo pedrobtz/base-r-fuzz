@@ -25,6 +25,14 @@
 # "<check>: <what went wrong>: <input class>", never the value.
 library(zufuzz)
 library(oracle)
+# Stage 9: platform_output() and platform_wrap() (harnesses/lib/platform.R).
+local({
+  file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+  lib <- file.path(dirname(sub("^--file=", "", file_arg[1L])), "lib", "platform.R")
+  if (!length(file_arg) || !file.exists(lib)) lib <- file.path("harnesses", "lib", "platform.R")
+  sys.source(lib, envir = globalenv())
+})
+
 
 is_high <- function(cp) !is.na(cp) & cp >= 0xD800 & cp <= 0xDBFF
 is_low <- function(cp) !is.na(cp) & cp >= 0xDC00 & cp <= 0xDFFF
@@ -147,6 +155,11 @@ test_one_input <- function(data) {
   cp <- readBin(data, "integer", length(data) %/% 4L, size = 4L, endian = "little")
   fail <- character()
   add <- function(check, what) if (length(what)) fail <<- c(fail, paste0(check, ": ", what))
+  out <- function(check, value) platform_output(check, value, check = check, class = cp_class(cp))
+
+  out("intToUtf8", attempt(function() intToUtf8(cp)))
+  out("intToUtf8 multiple", attempt(function() intToUtf8(cp, multiple = TRUE)))
+  out("intToUtf8 allow_surrogate_pairs", attempt(function() intToUtf8(cp, allow_surrogate_pairs = TRUE)))
 
   add("intToUtf8", compare_one(attempt(function() intToUtf8(cp)), one_string(cp)))
 
@@ -195,4 +208,4 @@ test_one_input <- function(data) {
   }
 }
 
-fuzz(test_one_input, engine = "none")
+fuzz(platform_wrap(test_one_input), engine = "none")

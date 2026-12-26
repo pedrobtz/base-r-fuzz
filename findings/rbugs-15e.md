@@ -29,6 +29,20 @@ No report.
 In `findings/known.tsv`: `pedrobtz/r-bugs#15` rows with classes
 `native*` and string classes.
 
+Stage 9 (PR #24) added the class `character: latin1` on Windows x64 and
+arm64, 12 rows. A latin1 string from zufuzz's generator held 0x90, a
+byte CP1252 leaves undefined; Windows translated it to U+0090, which
+`deparse()` writes as `\u0090` next to the octal escapes of the
+string's control characters:
+
+```r
+deparse(intToUtf8(c(0x18, 0x11, 0xd4, 0x90)))  # "\030\021Ô\u0090": the same parse error
+```
+
+macOS and Linux translate the byte to the text `<90>`, so the string
+round trips there. `?Encoding` leaves these bytes to the system.
+
 ## Evidence
 
 - [run 51873973033](https://github.com/pedrobtz/base-r-fuzz/actions/runs/51873973033) (Stage 3, PR #7)
+- [run 51981330294](https://github.com/pedrobtz/base-r-fuzz/actions/runs/51981330294) (Stage 9, PR #24): the four Windows jobs, class `character: latin1`

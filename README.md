@@ -21,7 +21,9 @@ pedrobtz/r-bugs. [PLAN.md](PLAN.md) has the design and the stages.
   generator and shrinker of the byte compiler harness (`bc_program.R`),
   and the case decoder of the ALTREP harness, which builds each vector
   through R's ALTREP classes and as an ordinary copy (`altrep_case.R`).
-  It is not a harness.
+  `platform.R` gives every harness `platform_output()`, which hashes
+  each output for the comparison of platforms (below). It is not a
+  harness.
 - `oracle/`: an R package whose C code calls the C runtime's `snprintf()`
   and `strtod()` (`oracle::c_snprintf()`, `oracle::c_strtod()`), so that
   a harness can check R against an independent implementation.
@@ -33,7 +35,10 @@ pedrobtz/r-bugs. [PLAN.md](PLAN.md) has the design and the stages.
   and UTF-32LE encoder (`oracle::utf_encode()`), written from the Unicode
   Standard. For the integer harnesses it calls `strtol()`
   (`oracle::c_strtol()`) and `snprintf()` with one `%d`, `%i`, `%o`,
-  `%x` or `%X` conversion (`oracle::c_snprintf_int()`).
+  `%x` or `%X` conversion (`oracle::c_snprintf_int()`). For the
+  `accumulators` harness it models R's `sum`, `prod`, `cumsum`, `mean`
+  and `var` in C, with a long double or a double accumulator
+  (`oracle::model_sum()` and its siblings).
   `oracle/tests/` checks the oracle itself, the UTF-8 code against
   published test vectors.
 - `corpus/<name>/`: seeds, plus every input that ever found a bug.
@@ -41,6 +46,8 @@ pedrobtz/r-bugs. [PLAN.md](PLAN.md) has the design and the stages.
   bug with its Bugzilla status, and `findings/<id>.md`, a note per bug.
 - `findings/known.tsv`: the fingerprints of bugs already reported.
 - `scripts/run.R`: the runner.
+- `scripts/compare.R`: the comparison of platforms, run after the
+  matrix.
 
 ## Running a harness locally
 
@@ -66,6 +73,13 @@ or `FUZZ_SEED`). The runner:
 4. writes `run-output/<name>/summary.md`, `fingerprints.tsv`, and up to
    three artifacts (input and zufuzz sidecar) per fingerprint under
    `findings/<hash>/`, with the fingerprint in `FINGERPRINT`.
+
+Before fuzzing, the runner also runs a fixed batch of 500 generated
+inputs (`platform_inputs` in the generator changes the count) from the
+seed `PLATFORM_SEED` (default 9). With the corpus, these are the inputs
+every platform sees. For each, every `platform_output()` call adds a
+row to `platform.tsv.gz`, and `platform-inputs.tsv.gz` keeps each input
+with its fingerprints.
 
 It exits 1 only on a new fingerprint, a corpus finding that is not
 known, or a harness that does not run. Known bugs are counted but do not
@@ -119,6 +133,27 @@ without failing fast. Pull requests fuzz for 60 seconds per harness, the
 nightly run for 600, and a manual run for the budget it is given. Each
 job writes its table to the job summary and uploads `run-output/` as the
 `findings-<os>-r-<version>` artifact.
+
+The `compare platforms` job then reads every artifact and compares the
+jobs of one R version, input by input, by the hashes of each output.
+CI sets `PLATFORM_SEED` to the run id, so all jobs draw the same fixed
+batch. A difference is explained, and left out, when the platforms that
+no check flagged and no harness accepted as documented agree, or differ
+the same way as the oracle's reference, or when only `NA` against `NaN`
+differs (`?NA`). Any other difference gets a fingerprint:
+
+```text
+platforms: deparse_roundtrip: deparse exact: double: differs on windows-aarch64
+```
+
+It names the platforms whose value is not the reference group's: that
+of Linux x86_64, else macOS arm64, else Windows x86_64. When the
+oracle's reference is one value everywhere, the tail is instead `not
+the oracle's value on <platforms>`. `differences.tsv` has the full
+partition and the values.
+Its rows in `findings/known.tsv` use the platform `*`, `r-release` or
+`r-devel`. The job writes `summary.md` and `differences.tsv` to the
+`compare-platforms` artifact, and fails only on a new fingerprint.
 
 ## Stage 3 R bugs
 

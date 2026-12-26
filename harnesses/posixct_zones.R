@@ -35,9 +35,21 @@
 #     has no exact form), and "%s (Output only.) The number of seconds
 #     since the epoch".
 #
+# Stage 9 (platforms compared, scripts/compare.R): as.POSIXct() of a
+# nonexistent or ambiguous local time is marked documented: ?as.POSIXlt,
+# "What happens in such cases is OS-specific".
+#
 # Every check runs on every input. The error has one line per failing
 # check, "<check>: <what>: <zone> <class>", never the value.
 library(zufuzz)
+# Stage 9: platform_output() and platform_wrap() (harnesses/lib/platform.R).
+local({
+  file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+  lib <- file.path(dirname(sub("^--file=", "", file_arg[1L])), "lib", "platform.R")
+  if (!length(file_arg) || !file.exists(lib)) lib <- file.path("harnesses", "lib", "platform.R")
+  sys.source(lib, envir = globalenv())
+})
+
 
 local({
   file <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -111,6 +123,8 @@ test_one_input <- function(data) {
     off <- unclass(lt)$gmtoff
     k <- civil_of_seconds(t, if (is.na(off)) 0 else off)
     cls <- paste(zone, band(k$y))
+    platform_output("as.POSIXlt", unclass(lt), check = c("as.POSIXlt", "format %z"), class = cls)
+    platform_output("format", format(ct, "%Y-%m-%d %H:%M:%S %z"), check = c("format", "format %z"), class = cls)
     if (is.na(off)) {
       fail("as.POSIXlt gmtoff: NA")
     } else {
@@ -154,6 +168,12 @@ test_one_input <- function(data) {
       back <- as.numeric(as.POSIXct(text, tz = zone, format = "%Y-%m-%d %H:%M:%S"))
       kind <- if (!length(inst$valid)) "nonexistent" else if (length(inst$valid) > 1L) "ambiguous" else "unique"
       cls <- paste(cls, kind)
+      # Stage 9: ?as.POSIXlt, "What happens in such cases is
+      # OS-specific", for a nonexistent or an ambiguous local time.
+      platform_output("as.POSIXct local", back,
+        check = "as.POSIXct local", class = cls,
+        documented = if (kind != "unique") "?as.POSIXlt: nonexistent and ambiguous local times are OS-specific"
+      )
       ok <- switch(kind,
         nonexistent = is.na(back) || back %in% inst$all,
         ambiguous = !is.na(back) && back %in% inst$valid,
@@ -196,4 +216,4 @@ test_one_input <- function(data) {
   }
 }
 
-fuzz(test_one_input, engine = "none")
+fuzz(platform_wrap(test_one_input), engine = "none")

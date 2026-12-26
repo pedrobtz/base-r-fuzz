@@ -62,6 +62,14 @@
 # by its syntax or a complex or subnormal constant in it, a double by its
 # kind, an attribute by its name's kind), never the value.
 library(zufuzz)
+# Stage 9: platform_output() and platform_wrap() (harnesses/lib/platform.R).
+local({
+  file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+  lib <- file.path(dirname(sub("^--file=", "", file_arg[1L])), "lib", "platform.R")
+  if (!length(file_arg) || !file.exists(lib)) lib <- file.path("harnesses", "lib", "platform.R")
+  sys.source(lib, envir = globalenv())
+})
+
 
 # The shared decoder and comparator, next to this file (Rscript runs the
 # harness by path, from the repository root or elsewhere).
@@ -157,6 +165,42 @@ sides <- function(x, f) {
   )
 }
 
+# Stage 9: "exact" and "all" write doubles that do not round trip in
+# decimal as %a, and ?sprintf says %a of a subnormal is very
+# platform-dependent: glibc writes 0x0.<digits>p-1022, other libraries a
+# normalised mantissa with an exponent below -1022.
+hex_subnormal <- function(text) {
+  if (!inherits(text, "failed") && any(grepl(
+    "0x0\\.[0-9a-f]*[1-9a-f]+p-1022|0x1(\\.[0-9a-f]*)?p-10(2[3-9]|[3-7][0-9])",
+    text, useBytes = TRUE
+  ))) {
+    "?sprintf: %a of a subnormal is very platform-dependent"
+  }
+}
+
+# Whether a value holds a name or a symbol with a non-ASCII character:
+# in names and other attributes, list elements, calls and closures.
+non_ascii_names <- function(x, depth = 0L) {
+  if (depth > 30L) {
+    return(FALSE)
+  }
+  bad <- function(s) any(!is.na(s) & grepl("[^ -~]", s, useBytes = TRUE))
+  here <- switch(typeof(x),
+    symbol = bad(as.character(x)),
+    language = ,
+    pairlist = bad(names(x)) || any(vapply(as.list(x), function(e) {
+      !missing(e) && non_ascii_names(e, depth + 1L)
+    }, NA)),
+    list = ,
+    expression = any(vapply(x, non_ascii_names, NA, depth = depth + 1L)),
+    closure = non_ascii_names(formals(x), depth + 1L) || non_ascii_names(body(x), depth + 1L),
+    FALSE
+  )
+  here || bad(names(x)) ||
+    (typeof(x) != "environment" && !is.null(attributes(x)) &&
+      any(vapply(attributes(x), non_ascii_names, NA, depth = depth + 1L)))
+}
+
 test_one_input <- function(data) {
   x <- decode_value(data, "deparse")
   if (any(vapply(framings, function(f) {
@@ -168,6 +212,25 @@ test_one_input <- function(data) {
     return(invisible())
   }
   results <- lapply(framings, function(f) sides(x, f))
+  # Stage 9: whether a non-ASCII name needs backquotes depends on which
+  # characters count as letters: ?make.names, "The definition of a letter
+  # depends on the current locale", with R's own tables on Windows and
+  # macOS and the OS's on Linux.
+  name_doc <- if (isTRUE(tryCatch(non_ascii_names(x), error = function(e) FALSE))) {
+    "?make.names: which characters are letters depends on the locale and OS"
+  }
+  for (name in names(framings)) {
+    # ?file: text-mode connections on Windows write CRLF, which dput()'s
+    # file has; it is compared with LF.
+    text <- tryCatch(
+      gsub("\r\n", "\n", to_text(x, framings[[name]]), fixed = TRUE, useBytes = TRUE),
+      error = function(e) structure(conditionMessage(e), class = "failed")
+    )
+    platform_output(name, text,
+      check = c(name, paste(sub("^(dput|deparse) ", "dput ", name), "vs deparse")), class = typeof(x),
+      documented = name_doc %||% hex_subnormal(text)
+    )
+  }
   failures <- character()
   for (name in names(framings)) {
     for (side in results[[name]]) {
@@ -203,4 +266,4 @@ test_one_input <- function(data) {
   }
 }
 
-fuzz(test_one_input, engine = "none")
+fuzz(platform_wrap(test_one_input), engine = "none")

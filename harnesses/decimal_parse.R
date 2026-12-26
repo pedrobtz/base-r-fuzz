@@ -16,6 +16,13 @@
 # some long strings next to a halfway point; that also takes the UCRT's
 # long-string errors out of the oracle.
 #
+# On Windows the exact arithmetic checks strtod() on every decimal, not
+# only where R disagrees with it: the UCRT rounds some short halfway
+# cases away from even (28373004286549986328.125e-6), and R's own
+# parser on arm64 gives the same wrong double (rbugs-4a), so on Windows
+# arm64 the two agreed and the error went unseen until Stage 9 compared
+# the platforms.
+#
 # Only strings in the syntax both sides document are tested: C99's
 # strtod() and ?NumericConstants agree on decimals and on "0x" hex with an
 # optional "." and "p" exponent, and both take a leading sign (the parser
@@ -31,6 +38,14 @@
 # means strtod() itself is not correctly rounded.
 library(zufuzz)
 library(oracle)
+# Stage 9: platform_output() and platform_wrap() (harnesses/lib/platform.R).
+local({
+  file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+  lib <- file.path(dirname(sub("^--file=", "", file_arg[1L])), "lib", "platform.R")
+  if (!length(file_arg) || !file.exists(lib)) lib <- file.path("harnesses", "lib", "platform.R")
+  sys.source(lib, envir = globalenv())
+})
+
 
 # The shared helpers sit next to the harness, wherever it is run from.
 local({
@@ -102,6 +117,8 @@ r_parse <- function(s) {
   tryCatch(eval(str2lang(s), baseenv()), error = function(e) NA_real_, warning = function(w) NA_real_)
 }
 
+ucrt <- .Platform$OS.type == "windows"
+
 test_one_input <- function(data) {
   if (!length(data) || length(data) > 6000L || any(data > as.raw(0x7e)) || any(data < as.raw(0x20))) {
     return(invisible())
@@ -118,8 +135,18 @@ test_one_input <- function(data) {
     "as.numeric" = suppressWarnings(as.numeric(s)),
     "parse" = r_parse(s)
   )
+  # Recorded on the way out, with the reference as corrected below.
+  on.exit(for (out in names(ours)) {
+    platform_output(out, ours[[out]],
+      check = c(out, "as.numeric and parse", "strtod"),
+      reference = reference, class = input_class(s, reference)
+    )
+  })
   wrong <- vapply(ours, function(v) is.na(v) || !same_double(v, reference), NA)
-  if (!any(wrong)) {
+  # The UCRT's strtod() is checked even where R agrees with it: it rounds
+  # some short halfway cases away from even, and so does R on Windows
+  # arm64 (rbugs-4a), which then went unseen (Stage 9).
+  if (!any(wrong) && !ucrt) {
     return(invisible())
   }
   # Who is right? Only asked on a disagreement: it costs about a
@@ -146,10 +173,10 @@ test_one_input <- function(data) {
     if (oracle_ok) {
       reference <- (if (startsWith(s, "-")) -1 else 1) * right[[1L]]
       wrong <- vapply(ours, function(v) is.na(v) || !same_double(v, reference), NA)
-      if (!any(wrong)) {
-        return(invisible())
-      }
     }
+  }
+  if (oracle_ok && !any(wrong)) {
+    return(invisible())
   }
   class <- input_class(s, reference)
   # as.numeric() and the parser share R_strtod: when both are wrong the
@@ -169,4 +196,4 @@ test_one_input <- function(data) {
   stop(errorCondition(paste(failed, collapse = "\n"), class = "check_failure"))
 }
 
-fuzz(test_one_input, engine = "none")
+fuzz(platform_wrap(test_one_input), engine = "none")

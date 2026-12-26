@@ -21,6 +21,14 @@
 # Every check runs on every input. The error has one line per failing
 # check, "<function>: value: <input class>", and never the value.
 library(zufuzz)
+# Stage 9: platform_output() and platform_wrap() (harnesses/lib/platform.R).
+local({
+  file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+  lib <- file.path(dirname(sub("^--file=", "", file_arg[1L])), "lib", "platform.R")
+  if (!length(file_arg) || !file.exists(lib)) lib <- file.path("harnesses", "lib", "platform.R")
+  sys.source(lib, envir = globalenv())
+})
+
 
 local({
   file <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -112,6 +120,7 @@ test_one_input <- function(data) {
   failed <- character()
   for (f in names(results)) {
     r <- results[[f]]
+    platform_output(f, r[[1L]], check = f, reference = r[[2L]], class = paste(how_a, "a,", how_b, "b"))
     if (!identical(r[[1L]], r[[2L]])) {
       cls <- if (f %in% c("bitwShiftL", "bitwShiftR")) {
         paste(how_a, "a,", if (valid_shift(n)) "n 0..31" else if (is.na(n)) "n NA" else "n out of range")
@@ -128,4 +137,4 @@ test_one_input <- function(data) {
   }
 }
 
-fuzz(test_one_input, engine = "none")
+fuzz(platform_wrap(test_one_input), engine = "none")

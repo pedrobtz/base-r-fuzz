@@ -65,6 +65,20 @@
 # merging -0 with 0 (pedrobtz/r-bugs#29). Its class is "constant pool",
 # whatever it led to: 1 %/% -0 is -Inf.
 #
+# Stage 9 (platforms compared, scripts/compare.R): the interpreter's
+# results are compared between platforms. The constant pool
+# (harnesses/lib/bc_program.R) builds its non-dyadic decimal constants
+# from their bits: R's parser rounds 1e308, 1e-300 and DBL_MIN wrongly
+# where long double is double (rbugs-4a), so the source text gave each
+# platform other constants and every program using them differed.
+#
+# Messages are compared with ASCII quotes: ?sQuote leaves the quotation
+# marks to the locale (Windows writes '+' where Unix writes \u2018+\u2019).
+# A program whose %% lost all accuracy (R's warning) is marked documented:
+# ?Arithmetic says %% results "may be platform-dependent". So is one that
+# calls a <math.h> function (C11 5.2.4.2.2p6: their accuracy is
+# implementation-defined; Windows x64's asinh(1) is 1 ulp off).
+#
 # Every check runs on every input. Each failing check gives one line,
 # "<mode>: <run>: <aspect>: <kind>: <class>": the mode (cmpfun O2,
 # compile O0, jit, ...), the run (first or second), the aspect (value,
@@ -75,6 +89,14 @@
 # that way (class_priority below), with "argument missing" or
 # "argument default" when the call needs one. Never the value.
 library(zufuzz)
+# Stage 9: platform_output() and platform_wrap() (harnesses/lib/platform.R).
+local({
+  file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+  lib <- file.path(dirname(sub("^--file=", "", file_arg[1L])), "lib", "platform.R")
+  if (!length(file_arg) || !file.exists(lib)) lib <- file.path("harnesses", "lib", "platform.R")
+  sys.source(lib, envir = globalenv())
+})
+
 
 local({
   file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
@@ -373,12 +395,52 @@ class_priority <- unique(c(
   c(outer(c("<-", "=", "<<-"), c("var", "index", "dollar", "names_index", "nested", "attr", "names", "length"), paste))
 ))
 
+# The constructs whose results come from the C library's <math.h>.
+libm_functions <- c(
+  "exp", "expm1", "log1p", "cos", "sin", "tan", "acos", "asin", "atan", "cosh",
+  "sinh", "tanh", "acosh", "asinh", "atanh", "lgamma", "gamma", "digamma",
+  "trigamma", "log", "log2", "log10", "atan2", "beta", "lbeta", "choose",
+  "lchoose", "^", "Mod", "Arg"
+)
+
 test_one_input <- function(data) {
   p <- decode_program(data)
   oracles <- list(
     closure = run_mode(p, "interpreted"),
     toplevel = run_mode(p, "toplevel")
   )
+  # The interpreter is the oracle here, so nothing judges its own
+  # results: the platforms must agree on them.
+  # ?Arithmetic: %% "can be subject to catastrophic loss of accuracy if
+  # x is much larger than y, and a warning is given", and its results
+  # "may be platform-dependent" (R's myfmod() works in long double).
+  modulus <- if (grepl("complete loss of accuracy in modulus", paste(unlist(oracles), collapse = " "), fixed = TRUE)) {
+    "?Arithmetic: %% with complete loss of accuracy is platform-dependent"
+  }
+  # R calls the C library for these, and C11 5.2.4.2.2p6 leaves "The
+  # accuracy of the floating-point operations ... and of the library
+  # functions in <math.h>" to the implementation: Windows x64's asinh(1)
+  # is 1 ulp from the correctly rounded value. Stage 11 checks them
+  # against MPFR.
+  if (is.null(modulus) && any(libm_functions %in% bc_constructs(p))) {
+    modulus <- "C11 5.2.4.2.2p6: the accuracy of <math.h> functions is implementation-defined"
+  }
+  # Messages quote with directional quotes on Unix-alikes and ASCII ones
+  # on Windows (?sQuote: "The choice of the appropriate quotation marks
+  # depends on both the locale and the available character sets"), so
+  # they are compared with ASCII quotes.
+  ascii_quotes <- function(x) {
+    if (is.character(x)) {
+      gsub("[\u2018\u2019]", "'", gsub("[\u201c\u201d]", "\"", x))
+    } else if (is.list(x) && !is.object(x)) {
+      x[] <- lapply(x, ascii_quotes)
+      x
+    } else {
+      x
+    }
+  }
+  platform_output("interpreted", ascii_quotes(oracles$closure), documented = modulus)
+  platform_output("toplevel", ascii_quotes(oracles$toplevel), documented = modulus)
   failures <- character()
   classes <- list()
   for (mode in c(closure_modes, toplevel_modes)) {
@@ -399,4 +461,4 @@ test_one_input <- function(data) {
   }
 }
 
-fuzz(test_one_input, engine = "none")
+fuzz(platform_wrap(test_one_input), engine = "none")
