@@ -14,8 +14,9 @@ pedrobtz/r-bugs. [PLAN.md](PLAN.md) has the design and the stages.
   as raw vectors, and `describe(bytes)` says how the summary shows one.
   Without it, inputs are random 8-byte strings.
 - `harnesses/lib/`: code shared by harnesses and generators, such as the
-  exact decimal arithmetic of the number harnesses and the 32-bit
-  arithmetic of the integer ones. It is not a harness.
+  exact decimal arithmetic of the number harnesses, the 32-bit
+  arithmetic of the integer ones, and the R value decoder and comparator
+  of the serialization harnesses (`r_value.R`). It is not a harness.
 - `oracle/`: an R package whose C code calls the C runtime's `snprintf()`
   and `strtod()` (`oracle::c_snprintf()`, `oracle::c_strtod()`), so that
   a harness can check R against an independent implementation. It also
@@ -107,3 +108,20 @@ without failing fast. Pull requests fuzz for 60 seconds per harness, the
 nightly run for 600, and a manual run for the budget it is given. Each
 job writes its table to the job summary and uploads `run-output/` as the
 `findings-<os>-r-<version>` artifact.
+
+## Stage 3 R bugs
+
+`serialize_roundtrip` and `deparse_roundtrip` found these on R 4.6.2, on
+every platform. Their fingerprints are in `findings/known.tsv`.
+
+- pedrobtz/r-bugs#14: complex numbers deparse to text that reads back
+  as another value (an `NA` part loses the other part's digits, complex
+  constants in calls, `NA_complex_` next to other numbers).
+- pedrobtz/r-bugs#15: names and strings deparse unescaped, or with
+  escapes the parser refuses.
+- pedrobtz/r-bugs#16: `=` calls, named raw vectors, pairlists with empty
+  elements and `->` do not round trip.
+- pedrobtz/r-bugs#17: `identical()` fails with "protection stack
+  overflow" on two environments that hold themselves in an attribute.
+- pedrobtz/r-bugs#18: putting such an environment into a list overflows
+  the C stack and kills R. The generator avoids these environments.

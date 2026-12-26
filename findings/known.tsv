@@ -405,3 +405,849 @@ integer_format: sprintf %x: padding: near -INT_MAX	windows-aarch64	pedrobtz/r-bu
 integer_strtoi: strtoi: strtol: base 2, invalid	linux-x86_64	pedrobtz/r-bugs#30	glibc strtol() takes C23 0b/0B in base 0 and 2 when R is built as C23 (GCC 15 default)
 integer_strtoi: strtoi: strtol: base 0, invalid	linux-x86_64	pedrobtz/r-bugs#30	glibc strtol() takes C23 0b/0B in base 0 and 2 when R is built as C23 (GCC 15 default)
 integer_strtoi: strtoi: strtol: default base, invalid	linux-x86_64	pedrobtz/r-bugs#30	glibc strtol() takes C23 0b/0B in base 0 and 2 when R is built as C23 (GCC 15 default)
+deparse_roundtrip: deparse all: value: double: ordinary	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+deparse_roundtrip: deparse all: value: double: subnormal	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+deparse_roundtrip: deparse all: value: complex: ordinary	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+deparse_roundtrip: deparse all: value: complex: subnormal	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+deparse_roundtrip: dput all: value: double: ordinary	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+deparse_roundtrip: dput all: value: double: subnormal	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+deparse_roundtrip: dput all: value: complex: ordinary	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+deparse_roundtrip: dput all: value: complex: subnormal	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+deparse_roundtrip: deparse exact: value: double: subnormal	macos-aarch64	pedrobtz/r-bugs#5	R 4.6 hex branch of R_strtod overflows at 2^1024; %a writes subnormals normalised
+deparse_roundtrip: deparse exact: value: complex: subnormal	macos-aarch64	pedrobtz/r-bugs#5	R 4.6 hex branch of R_strtod overflows at 2^1024; %a writes subnormals normalised
+deparse_roundtrip: deparse exact width=20: value: double: subnormal	macos-aarch64	pedrobtz/r-bugs#5	R 4.6 hex branch of R_strtod overflows at 2^1024; %a writes subnormals normalised
+deparse_roundtrip: deparse exact width=20: value: complex: subnormal	macos-aarch64	pedrobtz/r-bugs#5	R 4.6 hex branch of R_strtod overflows at 2^1024; %a writes subnormals normalised
+deparse_roundtrip: deparse exact width=500: value: double: subnormal	macos-aarch64	pedrobtz/r-bugs#5	R 4.6 hex branch of R_strtod overflows at 2^1024; %a writes subnormals normalised
+deparse_roundtrip: deparse exact width=500: value: complex: subnormal	macos-aarch64	pedrobtz/r-bugs#5	R 4.6 hex branch of R_strtod overflows at 2^1024; %a writes subnormals normalised
+deparse_roundtrip: dput exact: value: double: subnormal	macos-aarch64	pedrobtz/r-bugs#5	R 4.6 hex branch of R_strtod overflows at 2^1024; %a writes subnormals normalised
+deparse_roundtrip: dput exact: value: complex: subnormal	macos-aarch64	pedrobtz/r-bugs#5	R 4.6 hex branch of R_strtod overflows at 2^1024; %a writes subnormals normalised
+deparse_roundtrip: deparse all: value: double: ordinary	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+deparse_roundtrip: deparse all: value: double: subnormal	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+deparse_roundtrip: deparse all: value: complex: ordinary	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+deparse_roundtrip: deparse all: value: complex: subnormal	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+deparse_roundtrip: dput all: value: double: ordinary	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+deparse_roundtrip: dput all: value: double: subnormal	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+deparse_roundtrip: dput all: value: complex: ordinary	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+deparse_roundtrip: dput all: value: complex: subnormal	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+deparse_roundtrip: deparse exact: value: double: subnormal	windows-aarch64	pedrobtz/r-bugs#5	R 4.6 hex branch of R_strtod overflows at 2^1024; %a writes subnormals normalised
+deparse_roundtrip: deparse exact: value: complex: subnormal	windows-aarch64	pedrobtz/r-bugs#5	R 4.6 hex branch of R_strtod overflows at 2^1024; %a writes subnormals normalised
+deparse_roundtrip: deparse exact width=20: value: double: subnormal	windows-aarch64	pedrobtz/r-bugs#5	R 4.6 hex branch of R_strtod overflows at 2^1024; %a writes subnormals normalised
+deparse_roundtrip: deparse exact width=20: value: complex: subnormal	windows-aarch64	pedrobtz/r-bugs#5	R 4.6 hex branch of R_strtod overflows at 2^1024; %a writes subnormals normalised
+deparse_roundtrip: deparse exact width=500: value: double: subnormal	windows-aarch64	pedrobtz/r-bugs#5	R 4.6 hex branch of R_strtod overflows at 2^1024; %a writes subnormals normalised
+deparse_roundtrip: deparse exact width=500: value: complex: subnormal	windows-aarch64	pedrobtz/r-bugs#5	R 4.6 hex branch of R_strtod overflows at 2^1024; %a writes subnormals normalised
+deparse_roundtrip: dput exact: value: double: subnormal	windows-aarch64	pedrobtz/r-bugs#5	R 4.6 hex branch of R_strtod overflows at 2^1024; %a writes subnormals normalised
+deparse_roundtrip: dput exact: value: complex: subnormal	windows-aarch64	pedrobtz/r-bugs#5	R 4.6 hex branch of R_strtod overflows at 2^1024; %a writes subnormals normalised
+deparse_roundtrip: deparse exact: value: double: subnormal	windows-x86_64	pedrobtz/r-bugs#5	R 4.6 hex branch of R_strtod overflows at 2^1024; %a writes subnormals normalised
+deparse_roundtrip: deparse exact: value: complex: subnormal	windows-x86_64	pedrobtz/r-bugs#5	R 4.6 hex branch of R_strtod overflows at 2^1024; %a writes subnormals normalised
+deparse_roundtrip: deparse exact width=20: value: double: subnormal	windows-x86_64	pedrobtz/r-bugs#5	R 4.6 hex branch of R_strtod overflows at 2^1024; %a writes subnormals normalised
+deparse_roundtrip: deparse exact width=20: value: complex: subnormal	windows-x86_64	pedrobtz/r-bugs#5	R 4.6 hex branch of R_strtod overflows at 2^1024; %a writes subnormals normalised
+deparse_roundtrip: deparse exact width=500: value: double: subnormal	windows-x86_64	pedrobtz/r-bugs#5	R 4.6 hex branch of R_strtod overflows at 2^1024; %a writes subnormals normalised
+deparse_roundtrip: deparse exact width=500: value: complex: subnormal	windows-x86_64	pedrobtz/r-bugs#5	R 4.6 hex branch of R_strtod overflows at 2^1024; %a writes subnormals normalised
+deparse_roundtrip: dput exact: value: double: subnormal	windows-x86_64	pedrobtz/r-bugs#5	R 4.6 hex branch of R_strtod overflows at 2^1024; %a writes subnormals normalised
+deparse_roundtrip: dput exact: value: complex: subnormal	windows-x86_64	pedrobtz/r-bugs#5	R 4.6 hex branch of R_strtod overflows at 2^1024; %a writes subnormals normalised
+deparse_roundtrip: deparse all: value: complex: infinite and ordinary	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (15 digits: one part is infinite)
+deparse_roundtrip: deparse all: value: complex: infinite and subnormal	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (15 digits: one part is infinite)
+deparse_roundtrip: deparse exact: value: complex: infinite and ordinary	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (15 digits: one part is infinite)
+deparse_roundtrip: deparse exact: value: complex: infinite and subnormal	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (15 digits: one part is infinite)
+deparse_roundtrip: deparse exact width=20: value: complex: infinite and ordinary	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (15 digits: one part is infinite)
+deparse_roundtrip: deparse exact width=20: value: complex: infinite and subnormal	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (15 digits: one part is infinite)
+deparse_roundtrip: deparse exact width=500: value: complex: infinite and ordinary	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (15 digits: one part is infinite)
+deparse_roundtrip: deparse exact width=500: value: complex: infinite and subnormal	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (15 digits: one part is infinite)
+deparse_roundtrip: dput all: value: complex: infinite and ordinary	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (15 digits: one part is infinite)
+deparse_roundtrip: dput all: value: complex: infinite and subnormal	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (15 digits: one part is infinite)
+deparse_roundtrip: dput exact: value: complex: infinite and ordinary	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (15 digits: one part is infinite)
+deparse_roundtrip: dput exact: value: complex: infinite and subnormal	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (15 digits: one part is infinite)
+deparse_roundtrip: deparse all: value: complex: infinite and ordinary	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (15 digits: one part is infinite)
+deparse_roundtrip: deparse all: value: complex: infinite and subnormal	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (15 digits: one part is infinite)
+deparse_roundtrip: deparse exact: value: complex: infinite and ordinary	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (15 digits: one part is infinite)
+deparse_roundtrip: deparse exact: value: complex: infinite and subnormal	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (15 digits: one part is infinite)
+deparse_roundtrip: deparse exact width=20: value: complex: infinite and ordinary	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (15 digits: one part is infinite)
+deparse_roundtrip: deparse exact width=20: value: complex: infinite and subnormal	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (15 digits: one part is infinite)
+deparse_roundtrip: deparse exact width=500: value: complex: infinite and ordinary	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (15 digits: one part is infinite)
+deparse_roundtrip: deparse exact width=500: value: complex: infinite and subnormal	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (15 digits: one part is infinite)
+deparse_roundtrip: dput all: value: complex: infinite and ordinary	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (15 digits: one part is infinite)
+deparse_roundtrip: dput all: value: complex: infinite and subnormal	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (15 digits: one part is infinite)
+deparse_roundtrip: dput exact: value: complex: infinite and ordinary	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (15 digits: one part is infinite)
+deparse_roundtrip: dput exact: value: complex: infinite and subnormal	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (15 digits: one part is infinite)
+deparse_roundtrip: deparse all: value: call with a complex constant	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse all: value: call with a complex constant and a subnormal constant	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse all: value: complex	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse all: value: complex, attributes	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse all: value: complex: NA and ordinary	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse all: value: complex: NA and subnormal	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse all: value: complex: NA and 0	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse all: value: complex: NA and -0	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse all: value: complex: -0	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse all: value: closure	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse all: value: closure, attributes	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse all: value: expression	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse all: value: expression, attributes	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse all: value: list	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse all: value: list, attributes	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact: value: call with a complex constant	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact: value: call with a complex constant and a subnormal constant	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact: value: complex	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact: value: complex, attributes	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact: value: complex: NA and ordinary	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact: value: complex: NA and subnormal	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact: value: complex: NA and 0	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact: value: complex: NA and -0	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact: value: complex: -0	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact: value: closure	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact: value: closure, attributes	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact: value: expression	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact: value: expression, attributes	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact: value: list	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact: value: list, attributes	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=20: value: call with a complex constant	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=20: value: call with a complex constant and a subnormal constant	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=20: value: complex	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=20: value: complex, attributes	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=20: value: complex: NA and ordinary	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=20: value: complex: NA and subnormal	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=20: value: complex: NA and 0	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=20: value: complex: NA and -0	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=20: value: complex: -0	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=20: value: closure	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=20: value: closure, attributes	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=20: value: expression	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=20: value: expression, attributes	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=20: value: list	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=20: value: list, attributes	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=500: value: call with a complex constant	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=500: value: call with a complex constant and a subnormal constant	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=500: value: complex	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=500: value: complex, attributes	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=500: value: complex: NA and ordinary	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=500: value: complex: NA and subnormal	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=500: value: complex: NA and 0	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=500: value: complex: NA and -0	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=500: value: complex: -0	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=500: value: closure	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=500: value: closure, attributes	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=500: value: expression	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=500: value: expression, attributes	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=500: value: list	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse exact width=500: value: list, attributes	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput all: value: call with a complex constant	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput all: value: call with a complex constant and a subnormal constant	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput all: value: complex	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput all: value: complex, attributes	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput all: value: complex: NA and ordinary	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput all: value: complex: NA and subnormal	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput all: value: complex: NA and 0	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput all: value: complex: NA and -0	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput all: value: complex: -0	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput all: value: closure	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput all: value: closure, attributes	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput all: value: expression	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput all: value: expression, attributes	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput all: value: list	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput all: value: list, attributes	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput exact: value: call with a complex constant	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput exact: value: call with a complex constant and a subnormal constant	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput exact: value: complex	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput exact: value: complex, attributes	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput exact: value: complex: NA and ordinary	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput exact: value: complex: NA and subnormal	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput exact: value: complex: NA and 0	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput exact: value: complex: NA and -0	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput exact: value: complex: -0	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput exact: value: closure	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput exact: value: closure, attributes	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput exact: value: expression	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput exact: value: expression, attributes	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput exact: value: list	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: dput exact: value: list, attributes	*	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value
+deparse_roundtrip: deparse all: deparse: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: deparse: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: deparse: symbol invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: deparse: raw: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: deparse: raw: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: names non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: names non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: names with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: attribute named non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: attribute named non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: attribute named with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: value: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: value: names non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: value: names non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: value: names with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: value: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: value: attribute named non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: value: attribute named non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: value: attribute named with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: raw: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: raw: names non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: raw: names non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: raw: names with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: raw: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: raw: attribute named non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: raw: attribute named non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: raw: attribute named with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: value: raw: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: value: raw: attribute named non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: value: raw: attribute named non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: value: raw: attribute named with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: symbol non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: symbol dots	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: symbol reserved	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: symbol syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: character: UTF-8	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: character: native	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: character: native invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: closure	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: closure, attributes	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: call with a complex constant	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: call with a subnormal constant	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: call with a complex constant and a subnormal constant	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: call `if`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: call `for`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: call `while`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: call `repeat`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: call `function`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: call `(`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: call `{`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: call `[`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: call `[[`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: call `$`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: call `@`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: call `<-`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: call `<<-`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: call `->`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: call `~`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: call `?`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: call `::`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: call `:::`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: call operator	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: call function syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: call function non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: call function dots	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: call function reserved	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: call head language	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: deparse: attribute dim	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: attribute dim	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: value: attribute dim	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: deparse: attribute dimnames	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: attribute dimnames	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: value: attribute dimnames	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: value: attribute named syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: value: raw: attribute named syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: deparse: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: deparse: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: deparse: symbol invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: deparse: raw: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: deparse: raw: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: names non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: names non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: names with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: attribute named non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: attribute named non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: attribute named with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: value: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: value: names non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: value: names non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: value: names with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: value: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: value: attribute named non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: value: attribute named non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: value: attribute named with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: raw: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: raw: names non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: raw: names non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: raw: names with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: raw: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: raw: attribute named non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: raw: attribute named non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: raw: attribute named with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: value: raw: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: value: raw: attribute named non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: value: raw: attribute named non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: value: raw: attribute named with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: symbol non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: symbol dots	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: symbol reserved	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: symbol syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: character: UTF-8	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: character: native	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: character: native invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: closure	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: closure, attributes	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: call with a complex constant	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: call with a subnormal constant	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: call with a complex constant and a subnormal constant	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: call `if`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: call `for`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: call `while`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: call `repeat`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: call `function`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: call `(`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: call `{`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: call `[`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: call `[[`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: call `$`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: call `@`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: call `<-`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: call `<<-`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: call `->`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: call `~`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: call `?`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: call `::`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: call `:::`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: call operator	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: call function syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: call function non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: call function dots	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: call function reserved	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: call head language	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: deparse: attribute dim	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: attribute dim	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: value: attribute dim	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: deparse: attribute dimnames	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: parse: attribute dimnames	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: value: attribute dimnames	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: value: attribute named syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact: value: raw: attribute named syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: deparse: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: deparse: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: deparse: symbol invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: deparse: raw: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: deparse: raw: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: names non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: names non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: names with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: attribute named non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: attribute named non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: attribute named with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: value: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: value: names non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: value: names non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: value: names with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: value: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: value: attribute named non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: value: attribute named non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: value: attribute named with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: raw: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: raw: names non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: raw: names non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: raw: names with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: raw: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: raw: attribute named non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: raw: attribute named non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: raw: attribute named with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: value: raw: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: value: raw: attribute named non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: value: raw: attribute named non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: value: raw: attribute named with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: symbol non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: symbol dots	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: symbol reserved	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: symbol syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: character: UTF-8	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: character: native	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: character: native invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: closure	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: closure, attributes	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: call with a complex constant	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: call with a subnormal constant	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: call with a complex constant and a subnormal constant	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: call `if`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: call `for`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: call `while`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: call `repeat`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: call `function`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: call `(`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: call `{`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: call `[`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: call `[[`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: call `$`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: call `@`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: call `<-`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: call `<<-`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: call `->`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: call `~`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: call `?`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: call `::`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: call `:::`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: call operator	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: call function syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: call function non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: call function dots	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: call function reserved	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: call head language	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: deparse: attribute dim	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: attribute dim	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: value: attribute dim	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: deparse: attribute dimnames	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: parse: attribute dimnames	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: value: attribute dimnames	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: value: attribute named syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=20: value: raw: attribute named syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: deparse: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: deparse: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: deparse: symbol invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: deparse: raw: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: deparse: raw: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: names non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: names non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: names with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: attribute named non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: attribute named non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: attribute named with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: value: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: value: names non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: value: names non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: value: names with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: value: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: value: attribute named non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: value: attribute named non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: value: attribute named with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: raw: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: raw: names non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: raw: names non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: raw: names with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: raw: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: raw: attribute named non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: raw: attribute named non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: raw: attribute named with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: value: raw: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: value: raw: attribute named non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: value: raw: attribute named non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: value: raw: attribute named with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: symbol non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: symbol dots	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: symbol reserved	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: symbol syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: character: UTF-8	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: character: native	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: character: native invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: closure	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: closure, attributes	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: call with a complex constant	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: call with a subnormal constant	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: call with a complex constant and a subnormal constant	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: call `if`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: call `for`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: call `while`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: call `repeat`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: call `function`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: call `(`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: call `{`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: call `[`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: call `[[`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: call `$`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: call `@`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: call `<-`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: call `<<-`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: call `->`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: call `~`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: call `?`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: call `::`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: call `:::`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: call operator	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: call function syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: call function non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: call function dots	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: call function reserved	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: call head language	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: deparse: attribute dim	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: attribute dim	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: value: attribute dim	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: deparse: attribute dimnames	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: parse: attribute dimnames	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: value: attribute dimnames	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: value: attribute named syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse exact width=500: value: raw: attribute named syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: deparse: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: deparse: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: deparse: symbol invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: deparse: raw: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: deparse: raw: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: names non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: names non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: names with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: attribute named non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: attribute named non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: attribute named with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: value: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: value: names non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: value: names non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: value: names with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: value: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: value: attribute named non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: value: attribute named non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: value: attribute named with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: raw: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: raw: names non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: raw: names non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: raw: names with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: raw: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: raw: attribute named non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: raw: attribute named non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: raw: attribute named with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: value: raw: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: value: raw: attribute named non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: value: raw: attribute named non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: value: raw: attribute named with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: symbol non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: symbol dots	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: symbol reserved	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: symbol syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: character: UTF-8	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: character: native	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: character: native invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: closure	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: closure, attributes	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: call with a complex constant	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: call with a subnormal constant	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: call with a complex constant and a subnormal constant	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: call `if`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: call `for`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: call `while`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: call `repeat`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: call `function`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: call `(`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: call `{`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: call `[`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: call `[[`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: call `$`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: call `@`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: call `<-`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: call `<<-`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: call `->`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: call `~`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: call `?`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: call `::`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: call `:::`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: call operator	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: call function syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: call function non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: call function dots	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: call function reserved	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: call head language	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: deparse: attribute dim	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: attribute dim	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: value: attribute dim	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: deparse: attribute dimnames	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: parse: attribute dimnames	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: value: attribute dimnames	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: value: attribute named syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput all: value: raw: attribute named syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: deparse: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: deparse: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: deparse: symbol invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: deparse: raw: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: deparse: raw: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: names non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: names non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: names with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: attribute named non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: attribute named non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: attribute named with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: value: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: value: names non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: value: names non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: value: names with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: value: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: value: attribute named non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: value: attribute named non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: value: attribute named with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: raw: names invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: raw: names non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: raw: names non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: raw: names with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: raw: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: raw: attribute named non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: raw: attribute named non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: raw: attribute named with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: value: raw: attribute named invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: value: raw: attribute named non-printable	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: value: raw: attribute named non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: value: raw: attribute named with a backslash	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: symbol non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: symbol dots	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: symbol reserved	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: symbol syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: character: UTF-8	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: character: native	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: character: native invalid	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: closure	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: closure, attributes	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: call with a complex constant	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: call with a subnormal constant	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: call with a complex constant and a subnormal constant	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: call `if`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: call `for`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: call `while`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: call `repeat`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: call `function`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: call `(`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: call `{`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: call `[`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: call `[[`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: call `$`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: call `@`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: call `<-`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: call `<<-`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: call `->`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: call `~`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: call `?`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: call `::`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: call `:::`	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: call operator	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: call function syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: call function non-syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: call function dots	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: call function reserved	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: call head language	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: deparse: attribute dim	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: attribute dim	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: value: attribute dim	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: deparse: attribute dimnames	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: parse: attribute dimnames	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: value: attribute dimnames	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: value: attribute named syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: dput exact: value: raw: attribute named syntactic	*	pedrobtz/r-bugs#15	names and strings deparse unescaped, or with escapes the parser refuses
+deparse_roundtrip: deparse all: parse: call `=`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: call `if`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: call `for`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: call `while`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: call `repeat`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: call `function`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: call `break`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: call `next`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: call `(`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: call `{`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: call `[`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: call `[[`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: call `$`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: call `@`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: call `<-`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: call `<<-`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: call `=`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: call `->`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: call `~`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: call `?`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: call `::`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: call `:::`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: call operator	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: call function syntactic	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: call function non-syntactic	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: call function dots	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: call function reserved	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: call head language	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: pairlist	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: pairlist, attributes	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: raw: names invalid	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: raw: names non-printable	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: raw: names non-syntactic	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: raw: names with a backslash	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: raw: names syntactic	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: parse: call `=`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: call `if`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: call `for`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: call `while`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: call `repeat`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: call `function`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: call `break`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: call `next`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: call `(`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: call `{`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: call `[`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: call `[[`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: call `$`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: call `@`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: call `<-`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: call `<<-`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: call `=`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: call `->`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: call `~`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: call `?`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: call `::`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: call `:::`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: call operator	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: call function syntactic	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: call function non-syntactic	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: call function dots	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: call function reserved	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: call head language	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: pairlist	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: pairlist, attributes	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: raw: names invalid	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: raw: names non-printable	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: raw: names non-syntactic	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: raw: names with a backslash	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact: value: raw: names syntactic	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: parse: call `=`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: call `if`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: call `for`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: call `while`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: call `repeat`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: call `function`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: call `break`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: call `next`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: call `(`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: call `{`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: call `[`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: call `[[`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: call `$`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: call `@`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: call `<-`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: call `<<-`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: call `=`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: call `->`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: call `~`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: call `?`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: call `::`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: call `:::`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: call operator	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: call function syntactic	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: call function non-syntactic	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: call function dots	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: call function reserved	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: call head language	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: pairlist	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: pairlist, attributes	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: raw: names invalid	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: raw: names non-printable	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: raw: names non-syntactic	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: raw: names with a backslash	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=20: value: raw: names syntactic	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: parse: call `=`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: call `if`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: call `for`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: call `while`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: call `repeat`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: call `function`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: call `break`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: call `next`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: call `(`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: call `{`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: call `[`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: call `[[`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: call `$`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: call `@`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: call `<-`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: call `<<-`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: call `=`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: call `->`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: call `~`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: call `?`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: call `::`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: call `:::`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: call operator	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: call function syntactic	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: call function non-syntactic	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: call function dots	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: call function reserved	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: call head language	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: pairlist	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: pairlist, attributes	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: raw: names invalid	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: raw: names non-printable	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: raw: names non-syntactic	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: raw: names with a backslash	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse exact width=500: value: raw: names syntactic	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: parse: call `=`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: call `if`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: call `for`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: call `while`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: call `repeat`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: call `function`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: call `break`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: call `next`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: call `(`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: call `{`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: call `[`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: call `[[`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: call `$`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: call `@`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: call `<-`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: call `<<-`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: call `=`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: call `->`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: call `~`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: call `?`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: call `::`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: call `:::`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: call operator	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: call function syntactic	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: call function non-syntactic	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: call function dots	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: call function reserved	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: call head language	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: pairlist	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: pairlist, attributes	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: raw: names invalid	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: raw: names non-printable	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: raw: names non-syntactic	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: raw: names with a backslash	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput all: value: raw: names syntactic	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: parse: call `=`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: call `if`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: call `for`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: call `while`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: call `repeat`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: call `function`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: call `break`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: call `next`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: call `(`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: call `{`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: call `[`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: call `[[`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: call `$`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: call `@`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: call `<-`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: call `<<-`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: call `=`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: call `->`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: call `~`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: call `?`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: call `::`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: call `:::`	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: call operator	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: call function syntactic	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: call function non-syntactic	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: call function dots	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: call function reserved	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: call head language	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: pairlist	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: pairlist, attributes	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: raw: names invalid	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: raw: names non-printable	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: raw: names non-syntactic	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: raw: names with a backslash	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: dput exact: value: raw: names syntactic	*	pedrobtz/r-bugs#16	=, ->, raw names and pairlists with empty elements do not round trip
+deparse_roundtrip: deparse all: value: call with a subnormal constant	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (a subnormal constant in a call)
+deparse_roundtrip: deparse exact: value: call with a subnormal constant	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (a subnormal constant in a call)
+deparse_roundtrip: deparse exact width=20: value: call with a subnormal constant	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (a subnormal constant in a call)
+deparse_roundtrip: deparse exact width=500: value: call with a subnormal constant	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (a subnormal constant in a call)
+deparse_roundtrip: dput all: value: call with a subnormal constant	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (a subnormal constant in a call)
+deparse_roundtrip: dput exact: value: call with a subnormal constant	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (a subnormal constant in a call)
+deparse_roundtrip: deparse all: value: call with a subnormal constant	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (a subnormal constant in a call)
+deparse_roundtrip: deparse exact: value: call with a subnormal constant	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (a subnormal constant in a call)
+deparse_roundtrip: deparse exact width=20: value: call with a subnormal constant	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (a subnormal constant in a call)
+deparse_roundtrip: deparse exact width=500: value: call with a subnormal constant	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (a subnormal constant in a call)
+deparse_roundtrip: dput all: value: call with a subnormal constant	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (a subnormal constant in a call)
+deparse_roundtrip: dput exact: value: call with a subnormal constant	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here (a subnormal constant in a call)
+deparse_roundtrip: deparse all: value: complex: subnormal	linux-x86_64	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value (a -0 part)
+deparse_roundtrip: deparse exact: value: complex: subnormal	linux-x86_64	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value (a -0 part)
+deparse_roundtrip: deparse exact width=20: value: complex: subnormal	linux-x86_64	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value (a -0 part)
+deparse_roundtrip: deparse exact width=500: value: complex: subnormal	linux-x86_64	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value (a -0 part)
+deparse_roundtrip: dput all: value: complex: subnormal	linux-x86_64	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value (a -0 part)
+deparse_roundtrip: dput exact: value: complex: subnormal	linux-x86_64	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value (a -0 part)
+deparse_roundtrip: deparse all: value: complex: subnormal	windows-x86_64	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value (a -0 part)
+deparse_roundtrip: dput all: value: complex: subnormal	windows-x86_64	pedrobtz/r-bugs#14	complex numbers deparse to text that reads back as another value (a -0 part)
