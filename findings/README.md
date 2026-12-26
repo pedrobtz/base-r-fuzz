@@ -15,9 +15,10 @@ filed yet. A duplicate has the same function and the same behaviour;
 related means an earlier report on the same code or input that does
 not cover this behaviour.
 
-There are 48 bugs. 6 duplicate an open or closed report,
-3 are already fixed in R-devel, 12 are related to an
-earlier report, and 27 have no prior report.
+There are 52 bugs. 6 duplicate an open or closed report,
+3 are already fixed in R-devel, 15 are related to an
+earlier report, and 28 have no prior report. Stage 7's four (rbugs-31
+to rbugs-34) were checked on 2026-12-26 as well.
 
 ## Catalogue
 
@@ -69,8 +70,12 @@ earlier report, and 27 have no prior report.
 | [rbugs-27b](rbugs-27b.md) | 6 | posixct_utc | all | 4.6.2, R-devel | `as.POSIXlt()` of a time in (-5.6e-17, 0) gives `sec = 60` | [#27](https://github.com/pedrobtz/r-bugs/issues/27) | no prior report; related to [PR#17667](https://bugs.r-project.org/show_bug.cgi?id=17667) | `pedrobtz/r-bugs#27` rows with note "d - floor(d) rounds to 1 ..." |
 | [rbugs-27c](rbugs-27c.md) | 6 | posixct_utc | all | 4.6.2, R-devel | `format(<POSIXct>, digits = n)` prints trailing zeros | [#27](https://github.com/pedrobtz/r-bugs/issues/27) | no prior report; related to [PR#17221](https://bugs.r-project.org/show_bug.cgi?id=17221) | `pedrobtz/r-bugs#27` rows with note "format(digits =) prints trailing zeros" |
 | [rbugs-28](rbugs-28.md) | 6 | date_civil | all | 4.6.2, R-devel | Fractional `Date`: `as.POSIXct()` keeps the fraction, `as.POSIXlt()` drops it | [#28](https://github.com/pedrobtz/r-bugs/issues/28) | no prior report | `pedrobtz/r-bugs#28` |
-| [rbugs-29](rbugs-29.md) | 3 | deparse_roundtrip (by accident) | all | 4.6.2, R-devel | The byte compiler folds `-0` to `0` in constants | [#29](https://github.com/pedrobtz/r-bugs/issues/29) | duplicate of [PR#19353](https://bugs.r-project.org/show_bug.cgi?id=19353) item 2 (UNCONFIRMED, open; the maintainer's own report) | none: the harness builds -0 and -NaN from their bits; a `-0` seed replays it |
+| [rbugs-29](rbugs-29.md) | 3 | deparse_roundtrip (by accident), compiler_eval | all | 4.6.2, R-devel | The byte compiler folds `-0` to `0` in constants | [#29](https://github.com/pedrobtz/r-bugs/issues/29) | duplicate of [PR#19353](https://bugs.r-project.org/show_bug.cgi?id=19353) item 2 (UNCONFIRMED, open; the maintainer's own report) | `pedrobtz/r-bugs#29` (class `constant pool`) |
 | [rbugs-30](rbugs-30.md) | 5 | integer_strtoi | Linux x86_64 (glibc 2.38 or later, R built as C23) | 4.6.2, R-devel | `strtoi()` accepts C23's `0b`/`0B` prefix on Linux | [#30](https://github.com/pedrobtz/r-bugs/issues/30) | no prior report; patch ready: [pedrobtz/r-svn#14](https://github.com/pedrobtz/r-svn/pull/14) | `pedrobtz/r-bugs#30` |
+| [rbugs-31](rbugs-31.md) | 7 | compiler_eval | all | 4.6.2, R-devel | Byte-compiled `switch()` differs from `do_switch()`: an extra coercion warning, an empty default that falls through, other error messages | [#31](https://github.com/pedrobtz/r-bugs/issues/31) | no prior report; related to [PR#19425](https://bugs.r-project.org/show_bug.cgi?id=19425) and [PR#19118](https://bugs.r-project.org/show_bug.cgi?id=19118) | `pedrobtz/r-bugs#31` (class `switch`) |
+| [rbugs-32](rbugs-32.md) | 7 | compiler_eval | all | 4.6.2, R-devel | Byte code makes invisible values visible: `return(x <- 1)`, and tail values at optimize level 1 | [#32](https://github.com/pedrobtz/r-bugs/issues/32) | no prior report; related to [PR#18813](https://bugs.r-project.org/show_bug.cgi?id=18813) | `pedrobtz/r-bugs#32` (aspect `visible`) |
+| [rbugs-33](rbugs-33.md) | 7 | compiler_eval | all | 4.6.2, R-devel | Byte-compiled `log(x, b)` fails on a missing `b` that the interpreter takes as the default base | [#33](https://github.com/pedrobtz/r-bugs/issues/33) | no prior report | `pedrobtz/r-bugs#33` (class `log, argument missing`) |
+| [rbugs-34](rbugs-34.md) | 7 | compiler_eval | all | 4.6.2, R-devel | Since R 4.6.0, interpreted `sin(-0)` (and 9 more) is `+0`; byte code gives `-0` | [#34](https://github.com/pedrobtz/r-bugs/issues/34) | no prior report; related to [PR#19286](https://bugs.r-project.org/show_bug.cgi?id=19286) (CONFIRMED, open) | `pedrobtz/r-bugs#34` (classes `sin`, `tan`, ..., `log1p`) |
 
 R-devel means the CI jobs' R-devel, r91149 or later.
 
@@ -98,8 +103,12 @@ R-devel means the CI jobs' R-devel, r91149 or later.
   requests that fixed them: PR #6 (a `vapply()` names attribute in the
   `substr()` check; a Table 3-7 predicate in the oracle test), PR #7
   (the byte compiler's `-0` folding, now rbugs-29, made a decoder
-  nondeterministic) and PR #9 (date arithmetic compared as exact, an
-  off-by-one in the oracle's floor, an integer/double `identical()`).
+  nondeterministic), PR #9 (date arithmetic compared as exact, an
+  off-by-one in the oracle's floor, an integer/double `identical()`)
+  and PR #14 (`paste0(".c", integer(0))` is `".c"`; a constant-pool
+  check that wanted a sign-only difference, though `1 %/% -0` is
+  `-Inf`; a value or visibility difference counted when one side
+  failed).
 
 ## Documented behaviour left out
 
@@ -125,3 +134,8 @@ documented, with the citation in the harness:
 - `harnesses/posixct_zones.R` (Stage 6): ambiguous local times whose
   two instants share `isdst` are accepted either way
   (`?DateTimeClasses`).
+- `harnesses/compiler_eval.R` (Stage 7): condition calls (`?conditions`),
+  which NaN comes out, NA or another (`?Arithmetic`, `?NA`), and the
+  first class of a missing argument's error, `evalError` interpreted
+  and `getvarError` compiled (R 4.5.0's NEWS, R's
+  `tests/reg-tests-1e.R`).

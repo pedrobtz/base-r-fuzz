@@ -4,7 +4,7 @@
 | --- | --- |
 | r-bugs draft | [pedrobtz/r-bugs#29](https://github.com/pedrobtz/r-bugs/issues/29) |
 | stage | 3 |
-| harness | deparse_roundtrip (by accident) |
+| harness | deparse_roundtrip (by accident), compiler_eval (Stage 7) |
 | platforms | all |
 | R versions | 4.6.2, R-devel |
 | Bugzilla | duplicate of [PR#19353](https://bugs.r-project.org/show_bug.cgi?id=19353) item 2 (UNCONFIRMED, open; the maintainer's own report); checked 2026-12-26 |
@@ -32,8 +32,13 @@ the same mechanism and behaviour (`-(0 * 0)` compiled), with the
 
 ## Fingerprints
 
-In `findings/known.tsv`: none: the harness builds -0 and -NaN from their
-bits; a `-0` seed replays it.
+In `findings/known.tsv`: `pedrobtz/r-bugs#29` (189 rows, `*`), the
+`compiler_eval` fingerprints of class `constant pool`: a difference
+that goes away when the constants holding a zero are moved into
+variables. It shows at optimize levels 1 to 3, not 0, and through the
+JIT. `deparse_roundtrip` has none: its decoder builds -0 and -NaN from
+their bits, and a `-0` seed replays it. In `compiler_eval`,
+`corpus/compiler_eval/r-bugs-29-minus-zero` replays it.
 
 ## Evidence
 

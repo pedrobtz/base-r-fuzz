@@ -1409,3 +1409,586 @@ posixct_zones: as.POSIXct local default formats: other element changed: Pacific/
 posixct_zones: as.POSIXct local default formats: other element changed: Pacific/Apia 1900-1969 nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
 posixct_zones: as.POSIXct local default formats: other element changed: Pacific/Apia 1970-2037 nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
 posixct_zones: as.POSIXct local default formats: other element changed: Pacific/Apia 2038 on nonexistent	windows-aarch64	pedrobtz/r-bugs#25	a DST-gap time makes tryFormats fall back to %Y-%m-%d for every element
+compiler_eval: cmpfun O1: first: value: zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O1: first: value: value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O1: first: locals: zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O1: first: locals: value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O1: first: enclosing: zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O1: first: enclosing: value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O1: first: error: class: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O1: first: warnings: extra: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O2: first: value: zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O2: first: value: value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O2: first: locals: zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O2: first: locals: value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O2: first: enclosing: zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O2: first: enclosing: value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O2: first: error: class: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O2: first: warnings: extra: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O3: first: value: zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O3: first: value: value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O3: first: locals: zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O3: first: locals: value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O3: first: enclosing: zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O3: first: enclosing: value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O3: first: error: class: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O3: first: warnings: extra: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O1: first: value: zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O1: first: value: value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O1: first: locals: zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O1: first: locals: value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O1: first: enclosing: zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O1: first: enclosing: value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O1: first: error: class: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O1: first: warnings: extra: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O2: first: value: zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O2: first: value: value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O2: first: locals: zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O2: first: locals: value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O2: first: enclosing: zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O2: first: enclosing: value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O2: first: error: class: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O2: first: warnings: extra: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O3: first: value: zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O3: first: value: value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O3: first: locals: zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O3: first: locals: value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O3: first: enclosing: zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O3: first: enclosing: value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O3: first: error: class: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O3: first: warnings: extra: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: jit: second: value: zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: jit: second: value: value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: jit: second: locals: zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: jit: second: locals: value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: jit: second: enclosing: zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: jit: second: enclosing: value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: jit: second: error: class: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: jit: second: warnings: extra: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O1: first: value: attribute zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O1: first: value: attribute value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O1: first: value: type: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O1: first: value: length: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O1: first: locals: attribute zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O1: first: locals: attribute value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O1: first: locals: type: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O1: first: locals: length: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O1: first: enclosing: attribute zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O1: first: enclosing: attribute value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O1: first: enclosing: type: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O1: first: enclosing: length: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O1: first: error: message: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O1: first: error: spurious: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O1: first: error: missing: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O1: first: warnings: missing: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O1: first: visible: differs: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O1: first: locals: names: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O1: first: enclosing: names: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O2: first: value: attribute zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O2: first: value: attribute value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O2: first: value: type: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O2: first: value: length: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O2: first: locals: attribute zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O2: first: locals: attribute value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O2: first: locals: type: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O2: first: locals: length: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O2: first: enclosing: attribute zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O2: first: enclosing: attribute value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O2: first: enclosing: type: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O2: first: enclosing: length: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O2: first: error: message: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O2: first: error: spurious: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O2: first: error: missing: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O2: first: warnings: missing: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O2: first: visible: differs: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O2: first: locals: names: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O2: first: enclosing: names: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O3: first: value: attribute zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O3: first: value: attribute value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O3: first: value: type: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O3: first: value: length: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O3: first: locals: attribute zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O3: first: locals: attribute value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O3: first: locals: type: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O3: first: locals: length: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O3: first: enclosing: attribute zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O3: first: enclosing: attribute value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O3: first: enclosing: type: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O3: first: enclosing: length: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O3: first: error: message: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O3: first: error: spurious: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O3: first: error: missing: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O3: first: warnings: missing: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O3: first: visible: differs: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O3: first: locals: names: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O3: first: enclosing: names: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O1: first: value: attribute zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O1: first: value: attribute value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O1: first: value: type: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O1: first: value: length: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O1: first: locals: attribute zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O1: first: locals: attribute value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O1: first: locals: type: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O1: first: locals: length: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O1: first: enclosing: attribute zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O1: first: enclosing: attribute value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O1: first: enclosing: type: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O1: first: enclosing: length: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O1: first: error: message: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O1: first: error: spurious: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O1: first: error: missing: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O1: first: warnings: missing: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O1: first: visible: differs: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O1: first: locals: names: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O1: first: enclosing: names: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O2: first: value: attribute zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O2: first: value: attribute value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O2: first: value: type: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O2: first: value: length: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O2: first: locals: attribute zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O2: first: locals: attribute value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O2: first: locals: type: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O2: first: locals: length: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O2: first: enclosing: attribute zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O2: first: enclosing: attribute value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O2: first: enclosing: type: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O2: first: enclosing: length: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O2: first: error: message: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O2: first: error: spurious: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O2: first: error: missing: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O2: first: warnings: missing: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O2: first: visible: differs: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O2: first: locals: names: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O2: first: enclosing: names: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O3: first: value: attribute zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O3: first: value: attribute value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O3: first: value: type: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O3: first: value: length: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O3: first: locals: attribute zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O3: first: locals: attribute value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O3: first: locals: type: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O3: first: locals: length: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O3: first: enclosing: attribute zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O3: first: enclosing: attribute value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O3: first: enclosing: type: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O3: first: enclosing: length: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O3: first: error: message: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O3: first: error: spurious: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O3: first: error: missing: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O3: first: warnings: missing: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O3: first: visible: differs: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O3: first: locals: names: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: compile O3: first: enclosing: names: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: jit: second: value: attribute zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: jit: second: value: attribute value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: jit: second: value: type: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: jit: second: value: length: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: jit: second: locals: attribute zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: jit: second: locals: attribute value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: jit: second: locals: type: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: jit: second: locals: length: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: jit: second: enclosing: attribute zero sign: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: jit: second: enclosing: attribute value: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: jit: second: enclosing: type: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: jit: second: enclosing: length: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: jit: second: error: message: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: jit: second: error: spurious: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: jit: second: error: missing: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: jit: second: warnings: missing: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: jit: second: visible: differs: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: jit: second: locals: names: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: jit: second: enclosing: names: constant pool	*	pedrobtz/r-bugs#29	the constant pool merges -0 with 0 (do_putconst() compares with identical(num.eq = TRUE))
+compiler_eval: cmpfun O1: first: enclosing: attributes: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O1: first: enclosing: zero sign: atan	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O1: first: enclosing: zero sign: sin	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O1: first: enclosing: zero sign: sinh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O1: first: enclosing: zero sign: tanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O1: first: error: class: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
+compiler_eval: cmpfun O1: first: error: class: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O1: first: error: message: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O1: first: error: missing: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O1: first: error: spurious: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
+compiler_eval: cmpfun O1: first: locals: attributes: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
+compiler_eval: cmpfun O1: first: locals: names: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
+compiler_eval: cmpfun O1: first: locals: names: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O1: first: locals: type: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
+compiler_eval: cmpfun O1: first: locals: type: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O1: first: locals: value: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O1: first: locals: value: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
+compiler_eval: cmpfun O1: first: locals: value: log1p	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O1: first: locals: value: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O1: first: locals: zero sign: asin	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O1: first: locals: zero sign: asinh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O1: first: locals: zero sign: atan	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O1: first: locals: zero sign: atanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O1: first: locals: zero sign: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O1: first: locals: zero sign: sin	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O1: first: locals: zero sign: sinh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O1: first: locals: zero sign: tan	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O1: first: locals: zero sign: tanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O1: first: value: type: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O1: first: value: value: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O1: first: value: value: log1p	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O1: first: value: zero sign: asinh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O1: first: value: zero sign: atanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O1: first: value: zero sign: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O1: first: value: zero sign: tanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O1: first: visible: differs: !	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O1: first: visible: differs: %%	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O1: first: visible: differs: -	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O1: first: visible: differs: <	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O1: first: visible: differs: ==	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O1: first: visible: differs: >	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O1: first: visible: differs: Im	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O1: first: visible: differs: identical	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O1: first: visible: differs: if	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O1: first: visible: differs: is.character	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O1: first: visible: differs: is.finite	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O1: first: visible: differs: is.function	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O1: first: visible: differs: is.infinite	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O1: first: visible: differs: is.nan	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O1: first: visible: differs: return	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O1: first: visible: differs: sinpi	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O1: first: visible: differs: sum	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O1: first: visible: differs: switch	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O1: first: visible: differs: switch, argument default	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O1: first: visible: differs: switch, argument missing	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O1: first: visible: differs: trunc	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O1: first: visible: differs: vector	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O1: first: warnings: extra: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O1: first: warnings: extra: switch, argument default	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O1: first: warnings: extra: switch, argument missing	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O1: first: warnings: missing: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
+compiler_eval: cmpfun O2: first: enclosing: attributes: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O2: first: enclosing: zero sign: atan	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O2: first: enclosing: zero sign: sin	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O2: first: enclosing: zero sign: sinh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O2: first: enclosing: zero sign: tanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O2: first: error: class: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
+compiler_eval: cmpfun O2: first: error: class: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O2: first: error: message: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O2: first: error: missing: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O2: first: error: spurious: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
+compiler_eval: cmpfun O2: first: locals: attributes: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
+compiler_eval: cmpfun O2: first: locals: names: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
+compiler_eval: cmpfun O2: first: locals: names: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O2: first: locals: type: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
+compiler_eval: cmpfun O2: first: locals: type: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O2: first: locals: value: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O2: first: locals: value: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
+compiler_eval: cmpfun O2: first: locals: value: log1p	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O2: first: locals: value: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O2: first: locals: zero sign: asin	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O2: first: locals: zero sign: asinh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O2: first: locals: zero sign: atan	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O2: first: locals: zero sign: atanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O2: first: locals: zero sign: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O2: first: locals: zero sign: sin	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O2: first: locals: zero sign: sinh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O2: first: locals: zero sign: tan	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O2: first: locals: zero sign: tanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O2: first: value: type: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O2: first: value: value: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O2: first: value: value: log1p	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O2: first: value: zero sign: asinh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O2: first: value: zero sign: atanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O2: first: value: zero sign: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O2: first: value: zero sign: tanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O2: first: visible: differs: !	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O2: first: visible: differs: %%	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O2: first: visible: differs: -	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O2: first: visible: differs: <	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O2: first: visible: differs: ==	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O2: first: visible: differs: >	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O2: first: visible: differs: Im	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O2: first: visible: differs: identical	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O2: first: visible: differs: if	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O2: first: visible: differs: is.character	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O2: first: visible: differs: is.finite	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O2: first: visible: differs: is.function	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O2: first: visible: differs: is.infinite	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O2: first: visible: differs: is.nan	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O2: first: visible: differs: return	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O2: first: visible: differs: sinpi	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O2: first: visible: differs: sum	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O2: first: visible: differs: switch	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O2: first: visible: differs: switch, argument default	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O2: first: visible: differs: switch, argument missing	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O2: first: visible: differs: trunc	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O2: first: visible: differs: vector	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O2: first: warnings: extra: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O2: first: warnings: extra: switch, argument default	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O2: first: warnings: extra: switch, argument missing	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O2: first: warnings: missing: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
+compiler_eval: cmpfun O3: first: enclosing: attributes: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O3: first: enclosing: zero sign: atan	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O3: first: enclosing: zero sign: sin	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O3: first: enclosing: zero sign: sinh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O3: first: enclosing: zero sign: tanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O3: first: error: class: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
+compiler_eval: cmpfun O3: first: error: class: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O3: first: error: message: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O3: first: error: missing: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O3: first: error: spurious: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
+compiler_eval: cmpfun O3: first: locals: attributes: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
+compiler_eval: cmpfun O3: first: locals: names: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
+compiler_eval: cmpfun O3: first: locals: names: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O3: first: locals: type: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
+compiler_eval: cmpfun O3: first: locals: type: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O3: first: locals: value: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O3: first: locals: value: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
+compiler_eval: cmpfun O3: first: locals: value: log1p	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O3: first: locals: value: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O3: first: locals: zero sign: asin	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O3: first: locals: zero sign: asinh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O3: first: locals: zero sign: atan	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O3: first: locals: zero sign: atanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O3: first: locals: zero sign: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O3: first: locals: zero sign: sin	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O3: first: locals: zero sign: sinh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O3: first: locals: zero sign: tan	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O3: first: locals: zero sign: tanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O3: first: value: type: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O3: first: value: value: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O3: first: value: value: log1p	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O3: first: value: zero sign: asinh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O3: first: value: zero sign: atanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O3: first: value: zero sign: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O3: first: value: zero sign: tanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: cmpfun O3: first: visible: differs: !	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O3: first: visible: differs: %%	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O3: first: visible: differs: -	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O3: first: visible: differs: <	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O3: first: visible: differs: ==	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O3: first: visible: differs: >	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O3: first: visible: differs: Im	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O3: first: visible: differs: identical	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O3: first: visible: differs: if	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O3: first: visible: differs: is.character	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O3: first: visible: differs: is.finite	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O3: first: visible: differs: is.function	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O3: first: visible: differs: is.infinite	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O3: first: visible: differs: is.nan	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O3: first: visible: differs: return	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O3: first: visible: differs: sinpi	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O3: first: visible: differs: sum	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O3: first: visible: differs: switch	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O3: first: visible: differs: switch, argument default	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O3: first: visible: differs: switch, argument missing	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O3: first: visible: differs: trunc	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O3: first: visible: differs: vector	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: cmpfun O3: first: warnings: extra: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O3: first: warnings: extra: switch, argument default	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O3: first: warnings: extra: switch, argument missing	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O3: first: warnings: missing: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
+compiler_eval: compile O1: first: enclosing: attributes: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: compile O1: first: enclosing: zero sign: atan	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O1: first: enclosing: zero sign: sin	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O1: first: enclosing: zero sign: sinh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O1: first: enclosing: zero sign: tanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O1: first: error: class: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: compile O1: first: error: message: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: compile O1: first: error: missing: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: compile O1: first: locals: names: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: compile O1: first: locals: type: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: compile O1: first: locals: value: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O1: first: locals: value: log1p	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O1: first: locals: value: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: compile O1: first: locals: zero sign: asin	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O1: first: locals: zero sign: asinh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O1: first: locals: zero sign: atan	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O1: first: locals: zero sign: atanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O1: first: locals: zero sign: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O1: first: locals: zero sign: sin	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O1: first: locals: zero sign: sinh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O1: first: locals: zero sign: tan	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O1: first: locals: zero sign: tanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O1: first: value: type: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: compile O1: first: value: value: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O1: first: value: value: log1p	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O1: first: value: zero sign: asinh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O1: first: value: zero sign: atanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O1: first: value: zero sign: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O1: first: value: zero sign: tanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O1: first: visible: differs: !	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O1: first: visible: differs: %%	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O1: first: visible: differs: -	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O1: first: visible: differs: <	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O1: first: visible: differs: ==	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O1: first: visible: differs: >	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O1: first: visible: differs: Im	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O1: first: visible: differs: identical	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O1: first: visible: differs: if	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O1: first: visible: differs: is.character	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O1: first: visible: differs: is.finite	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O1: first: visible: differs: is.function	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O1: first: visible: differs: is.infinite	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O1: first: visible: differs: is.nan	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O1: first: visible: differs: return	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O1: first: visible: differs: sinpi	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O1: first: visible: differs: sum	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O1: first: visible: differs: switch	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O1: first: visible: differs: trunc	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O1: first: visible: differs: vector	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O1: first: warnings: extra: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: compile O2: first: enclosing: attributes: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: compile O2: first: enclosing: zero sign: atan	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O2: first: enclosing: zero sign: sin	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O2: first: enclosing: zero sign: sinh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O2: first: enclosing: zero sign: tanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O2: first: error: class: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: compile O2: first: error: message: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: compile O2: first: error: missing: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: compile O2: first: locals: names: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: compile O2: first: locals: type: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: compile O2: first: locals: value: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O2: first: locals: value: log1p	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O2: first: locals: value: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: compile O2: first: locals: zero sign: asin	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O2: first: locals: zero sign: asinh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O2: first: locals: zero sign: atan	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O2: first: locals: zero sign: atanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O2: first: locals: zero sign: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O2: first: locals: zero sign: sin	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O2: first: locals: zero sign: sinh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O2: first: locals: zero sign: tan	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O2: first: locals: zero sign: tanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O2: first: value: type: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: compile O2: first: value: value: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O2: first: value: value: log1p	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O2: first: value: zero sign: asinh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O2: first: value: zero sign: atanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O2: first: value: zero sign: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O2: first: value: zero sign: tanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O2: first: visible: differs: !	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O2: first: visible: differs: %%	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O2: first: visible: differs: -	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O2: first: visible: differs: <	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O2: first: visible: differs: ==	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O2: first: visible: differs: >	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O2: first: visible: differs: Im	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O2: first: visible: differs: identical	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O2: first: visible: differs: if	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O2: first: visible: differs: is.character	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O2: first: visible: differs: is.finite	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O2: first: visible: differs: is.function	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O2: first: visible: differs: is.infinite	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O2: first: visible: differs: is.nan	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O2: first: visible: differs: return	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O2: first: visible: differs: sinpi	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O2: first: visible: differs: sum	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O2: first: visible: differs: switch	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O2: first: visible: differs: trunc	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O2: first: visible: differs: vector	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O2: first: warnings: extra: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: compile O3: first: enclosing: attributes: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: compile O3: first: enclosing: zero sign: atan	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O3: first: enclosing: zero sign: sin	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O3: first: enclosing: zero sign: sinh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O3: first: enclosing: zero sign: tanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O3: first: error: class: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: compile O3: first: error: message: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: compile O3: first: error: missing: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: compile O3: first: locals: names: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: compile O3: first: locals: type: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: compile O3: first: locals: value: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O3: first: locals: value: log1p	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O3: first: locals: value: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: compile O3: first: locals: zero sign: asin	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O3: first: locals: zero sign: asinh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O3: first: locals: zero sign: atan	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O3: first: locals: zero sign: atanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O3: first: locals: zero sign: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O3: first: locals: zero sign: sin	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O3: first: locals: zero sign: sinh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O3: first: locals: zero sign: tan	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O3: first: locals: zero sign: tanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O3: first: value: type: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: compile O3: first: value: value: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O3: first: value: value: log1p	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O3: first: value: zero sign: asinh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O3: first: value: zero sign: atanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O3: first: value: zero sign: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O3: first: value: zero sign: tanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: compile O3: first: visible: differs: !	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O3: first: visible: differs: %%	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O3: first: visible: differs: -	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O3: first: visible: differs: <	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O3: first: visible: differs: ==	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O3: first: visible: differs: >	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O3: first: visible: differs: Im	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O3: first: visible: differs: identical	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O3: first: visible: differs: if	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O3: first: visible: differs: is.character	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O3: first: visible: differs: is.finite	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O3: first: visible: differs: is.function	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O3: first: visible: differs: is.infinite	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O3: first: visible: differs: is.nan	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O3: first: visible: differs: return	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O3: first: visible: differs: sinpi	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O3: first: visible: differs: sum	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O3: first: visible: differs: switch	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O3: first: visible: differs: trunc	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O3: first: visible: differs: vector	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: compile O3: first: warnings: extra: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: jit: second: enclosing: attributes: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: jit: second: enclosing: zero sign: atan	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: jit: second: enclosing: zero sign: sin	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: jit: second: enclosing: zero sign: sinh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: jit: second: enclosing: zero sign: tanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: jit: second: error: class: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
+compiler_eval: jit: second: error: class: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: jit: second: error: message: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: jit: second: error: missing: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: jit: second: error: spurious: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
+compiler_eval: jit: second: locals: attributes: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
+compiler_eval: jit: second: locals: names: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
+compiler_eval: jit: second: locals: names: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: jit: second: locals: type: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
+compiler_eval: jit: second: locals: type: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: jit: second: locals: value: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: jit: second: locals: value: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
+compiler_eval: jit: second: locals: value: log1p	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: jit: second: locals: value: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: jit: second: locals: zero sign: asin	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: jit: second: locals: zero sign: asinh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: jit: second: locals: zero sign: atan	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: jit: second: locals: zero sign: atanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: jit: second: locals: zero sign: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: jit: second: locals: zero sign: sin	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: jit: second: locals: zero sign: sinh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: jit: second: locals: zero sign: tan	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: jit: second: locals: zero sign: tanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: jit: second: value: type: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: jit: second: value: value: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: jit: second: value: value: log1p	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: jit: second: value: zero sign: asinh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: jit: second: value: zero sign: atanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: jit: second: value: zero sign: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: jit: second: value: zero sign: tanh	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: jit: second: visible: differs: !	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: jit: second: visible: differs: %%	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: jit: second: visible: differs: -	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: jit: second: visible: differs: <	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: jit: second: visible: differs: ==	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: jit: second: visible: differs: >	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: jit: second: visible: differs: Im	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: jit: second: visible: differs: identical	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: jit: second: visible: differs: if	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: jit: second: visible: differs: is.character	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: jit: second: visible: differs: is.finite	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: jit: second: visible: differs: is.function	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: jit: second: visible: differs: is.infinite	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: jit: second: visible: differs: is.nan	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: jit: second: visible: differs: return	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: jit: second: visible: differs: sinpi	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: jit: second: visible: differs: sum	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: jit: second: visible: differs: switch	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: jit: second: visible: differs: switch, argument default	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: jit: second: visible: differs: switch, argument missing	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: jit: second: visible: differs: trunc	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: jit: second: visible: differs: vector	*	pedrobtz/r-bugs#32	byte code makes invisible values visible: return() arguments, and tail values at optimize 1
+compiler_eval: jit: second: warnings: extra: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: jit: second: warnings: extra: switch, argument default	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: jit: second: warnings: extra: switch, argument missing	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: jit: second: warnings: missing: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
