@@ -143,10 +143,14 @@ the same way as the oracle's reference, or when only `NA` against `NaN`
 differs (`?NA`). Any other difference gets a fingerprint:
 
 ```text
-platforms: accumulators: sum: beyond DBL_MAX: linux-x86_64 | macos-aarch64
+platforms: deparse_roundtrip: deparse exact: double: differs on windows-aarch64
 ```
 
-The platforms after the class are grouped by the value they agree on.
+It names the platforms whose value is not the reference group's: that
+of Linux x86_64, else macOS arm64, else Windows x86_64. When the
+oracle's reference is one value everywhere, the tail is instead `not
+the oracle's value on <platforms>`. `differences.tsv` has the full
+partition and the values.
 Its rows in `findings/known.tsv` use the platform `*`, `r-release` or
 `r-devel`. The job writes `summary.md` and `differences.tsv` to the
 `compare-platforms` artifact, and fails only on a new fingerprint.

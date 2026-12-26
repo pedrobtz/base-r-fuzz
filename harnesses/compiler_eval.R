@@ -75,7 +75,9 @@
 # Messages are compared with ASCII quotes: ?sQuote leaves the quotation
 # marks to the locale (Windows writes '+' where Unix writes \u2018+\u2019).
 # A program whose %% lost all accuracy (R's warning) is marked documented:
-# ?Arithmetic says %% results "may be platform-dependent".
+# ?Arithmetic says %% results "may be platform-dependent". So is one that
+# calls a <math.h> function (C11 5.2.4.2.2p6: their accuracy is
+# implementation-defined; Windows x64's asinh(1) is 1 ulp off).
 #
 # Every check runs on every input. Each failing check gives one line,
 # "<mode>: <run>: <aspect>: <kind>: <class>": the mode (cmpfun O2,
@@ -393,6 +395,14 @@ class_priority <- unique(c(
   c(outer(c("<-", "=", "<<-"), c("var", "index", "dollar", "names_index", "nested", "attr", "names", "length"), paste))
 ))
 
+# The constructs whose results come from the C library's <math.h>.
+libm_functions <- c(
+  "exp", "expm1", "log1p", "cos", "sin", "tan", "acos", "asin", "atan", "cosh",
+  "sinh", "tanh", "acosh", "asinh", "atanh", "lgamma", "gamma", "digamma",
+  "trigamma", "log", "log2", "log10", "atan2", "beta", "lbeta", "choose",
+  "lchoose", "^", "Mod", "Arg"
+)
+
 test_one_input <- function(data) {
   p <- decode_program(data)
   oracles <- list(
@@ -406,6 +416,14 @@ test_one_input <- function(data) {
   # "may be platform-dependent" (R's myfmod() works in long double).
   modulus <- if (grepl("complete loss of accuracy in modulus", paste(unlist(oracles), collapse = " "), fixed = TRUE)) {
     "?Arithmetic: %% with complete loss of accuracy is platform-dependent"
+  }
+  # R calls the C library for these, and C11 5.2.4.2.2p6 leaves "The
+  # accuracy of the floating-point operations ... and of the library
+  # functions in <math.h>" to the implementation: Windows x64's asinh(1)
+  # is 1 ulp from the correctly rounded value. Stage 11 checks them
+  # against MPFR.
+  if (is.null(modulus) && any(libm_functions %in% bc_constructs(p))) {
+    modulus <- "C11 5.2.4.2.2p6: the accuracy of <math.h> functions is implementation-defined"
   }
   # Messages quote with directional quotes on Unix-alikes and ASCII ones
   # on Windows (?sQuote: "The choice of the appropriate quotation marks

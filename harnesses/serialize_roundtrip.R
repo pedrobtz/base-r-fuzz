@@ -121,6 +121,19 @@ file_bytes <- function(path) {
   out
 }
 
+# A subnormal in an ascii = NA stream's own text, where has_subnormal()
+# cannot see it (inside an environment): glibc's 0x0.<digits>p-1022 or
+# another library's exponent below -1022.
+subnormal_text <- function(stream) {
+  if (!is.raw(stream)) {
+    return(NULL)
+  }
+  text <- rawToChar(stream[stream != as.raw(0L)])
+  if (grepl("0x0\\.[0-9a-f]*[1-9a-f]|p-10(2[3-9]|[3-7][0-9])\\b", text, useBytes = TRUE)) {
+    "?sprintf: %a of a subnormal is very platform-dependent"
+  }
+}
+
 # Whether a value holds a subnormal double anywhere: in a double or
 # complex vector, a list element, an attribute or a language object.
 has_subnormal <- function(x, depth = 0L) {
@@ -167,7 +180,7 @@ test_one_input <- function(data) {
   for (name in names(streams)) {
     platform_output(paste("serialize", name), streams[[name]],
       check = paste("serialize", name), class = class_x,
-      documented = if (grepl("ascii=NA", name, fixed = TRUE)) sub_doc
+      documented = if (grepl("ascii=NA", name, fixed = TRUE)) sub_doc %||% subnormal_text(streams[[name]])
     )
   }
   via_con <- lapply(serialize_framings, function(f) attempt(to_connection(x, f)))

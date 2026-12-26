@@ -21,11 +21,14 @@
 # comes out to the platform.
 #
 # Every other difference is unexplained. Its fingerprint is
-#   platforms: <harness>: <output>: <class>: <partition>
-# where the partition lists the platforms left in, grouped by the value
-# they agree on. When the oracle's reference is one value on all of
-# them and some platforms give it, the partition is instead
+#   platforms: <harness>: <output>: <class>: differs on <platforms>
+# where the platforms are those, among the ones left in, whose value is
+# not the reference group's: the group of Linux x86_64, else of macOS
+# arm64, else of Windows x86_64 (the first one left in). When the
+# oracle's reference is one value on all of them and some platforms
+# give it, the tail is instead
 #   not the oracle's value on <the platforms that do not>.
+# differences.tsv has the full partition and the values.
 # A fingerprint in findings/known.tsv (platform "*", "r-release" or
 # "r-devel") is counted; only a new one fails this job.
 #
@@ -111,6 +114,17 @@ partition <- function(platform, hash) {
   paste(sort(groups), collapse = " | ")
 }
 
+# The platforms outside the reference group: the group of the first of
+# reference_platforms present (glibc's and macOS's C libraries format and
+# parse correctly), else the largest group. The full partition is in
+# differences.tsv; the fingerprint names only these, so that one bug
+# keeps one fingerprint whichever other platforms a check flagged.
+reference_platforms <- c("linux-x86_64", "macos-aarch64", "windows-x86_64", "windows-aarch64")
+differs_on <- function(platform, hash) {
+  first <- reference_platforms[reference_platforms %in% platform][[1L]]
+  sort(platform[hash != hash[platform == first][[1L]]])
+}
+
 # The same groups with the value each shows (platform_show()).
 values_of <- function(platform, hash, shown, n = 160L) {
   if (is.null(shown)) {
@@ -193,7 +207,7 @@ for (idx in by_key) {
       tail <- if (length(ref) == 1L && nzchar(ref) && length(wrong) < sum(clean)) {
         paste("not the oracle's value on", paste(wrong, collapse = " "))
       } else {
-        partition(r$platform[clean], r$hash[clean])
+        paste("differs on", paste(differs_on(r$platform[clean], r$hash[clean]), collapse = " "))
       }
       why <- paste0(
         "platforms: ", harness, ": ", r$output[[1L]], ": ",
