@@ -7,8 +7,12 @@ is one pull request in
 trunk, with one commit per bug so R-core can take or drop each one.
 Each group gets a regression test per bug, `make check-devel`, green CI
 on the fork, and the text to paste here as
-`reports/group-<n>-<name>.md`, with the patch next to it. The
-maintainer files the reports. Groups are done one at a time, in this
+`reports/group-<n>-<name>.md`, with the patch next to it. Next to
+them, `reports/group-<n>-bugzilla.md` gives every Bugzilla field to
+fill in, in filing order, each in a block ready to copy: product,
+component, version, hardware, OS, severity, summary, description, and
+each attachment with its description. The maintainer files the
+reports. Groups are done one at a time, in this
 order.
 
 - **1. Number parsing** rbugs-4a, rbugs-6, rbugs-7, rbugs-20, rbugs-30. Where:
