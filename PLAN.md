@@ -19,8 +19,23 @@ and the zufuzz.libfuzzer companion. That is out of scope here.
   without compiled code.
 - `corpus/<name>/`: seeds, plus every input that ever found a bug. The
   inputs are replayed on every run.
-- `findings/`: the sidecars and minimised inputs, with a note per bug and
-  a link to its r-bugs draft.
+- `findings/`: the record of every bug found. `findings/README.md` is
+  the catalogue, one row per bug: id, stage, harness, platforms, R
+  versions, a one-line summary, its r-bugs draft, its Bugzilla status
+  (not checked, duplicate of PR#n, filed as PR#n, fixed in rNNNNN) and
+  its `known.tsv` fingerprints. `findings/<id>.md` holds the minimal
+  reproduction, the cause where known, and the evidence (run links).
+  `findings/known.tsv` is what the runner reads.
+
+### Recording findings
+
+Every stage records its findings in the repo in the same pull request
+that adds the harness: a catalogue row and a `findings/<id>.md` per
+bug, plus the `known.tsv` rows. Harness mistakes and documented
+behaviour are recorded too, in the harness header, so they are not
+rediscovered. A finding is never recorded only in a pull request, an
+issue or a chat. When a draft is filed upstream or fixed, the catalogue
+row is updated.
 
 ## CI
 
@@ -86,5 +101,47 @@ parallel once it is merged.
 6. **Dates and times.** `as.POSIXct()`/`format()` and `as.Date()`
    round trips, and `difftime()` against plain arithmetic.
 
-Later, and not planned yet: regular expressions against PCRE2 and TRE
-directly.
+### Second round
+
+Stages 0 and 7 to 14 run one at a time, in this order. Each records
+its findings as above before the next starts.
+
+- **Stage 0: Catalogue and triage.** Write `findings/README.md` and one note
+  per bug for everything found so far (r-bugs#4 to #30). Check each
+  against R's Bugzilla and R-devel's NEWS for duplicates and fixes,
+  and record the result in its row.
+- **Stage 7: Byte compiler.** Generated expressions run interpreted and through
+  `compiler::cmpfun()` must give `identical()` results, warnings and
+  errors. r-bugs#29 (`-0` folded to `0`) was found by accident.
+- **Stage 8: ALTREP.** Compact sequences (`1:n`, `seq_len()`), deferred string
+  conversions and wrapped vectors must give the same results as their
+  materialised copies through `sum`, `mean`, `range`, `sort`, `order`,
+  `rev`, `[`, `[<-`, `is.na`, `anyNA`, `match`, `unique` and
+  `duplicated`.
+- **Stage 9: Platforms agree.** Each harness also writes a hash of every
+  output. A comparison job after the matrix fails on an input whose
+  output differs between platforms and that no oracle explains. Adds
+  harnesses for `sum`, `mean`, `cumsum`, `prod`, `var` and
+  `round`/`signif`, where long double is the suspected cause.
+- **Stage 10: Sanitised R.** The existing harnesses run on R-devel built with
+  ASan and UBSan (`rocker/r-devel-san`), so memory errors and
+  undefined behaviour are findings too.
+- **Stage 11: Maths and distributions.** `gamma`, `lgamma`, `beta`, `lbeta`,
+  `log1p`, `expm1`, the Bessel functions, and `d`/`p`/`q` of the main
+  distributions, against MPFR in `oracle` (ulp error with a recorded
+  tolerance), plus `q(p(x))` round trips.
+- **Stage 12: Regular expressions.** `perl = TRUE` against PCRE2 called
+  directly, TRE against PCRE2 on the syntax both accept, `fixed =
+  TRUE` against a plain search, and `useBytes` consistency, through
+  `grepl`, `regexpr`, `gregexpr`, `regexec`, `sub`, `gsub`,
+  `strsplit` and `regmatches<-`.
+- **Stage 13: Input and output.** Round trips through `memCompress` and
+  `memDecompress` (against zlib, bzip2 and xz), `gzcon`,
+  `readBin`/`writeBin` (sizes and endianness), `writeLines`/
+  `readLines` with encodings, and `write.table`/`read.table`.
+- **Stage 14: Sorting and matching.** `order` and `sort` (radix against shell,
+  ties, `NA`, `decreasing`, `method`), `rank`, `unique`, `duplicated`
+  and `match`, against a reference model and each other.
+
+Later, and not planned yet: an R build instrumented for coverage, with
+the zufuzz.libfuzzer companion, so guidance reaches base R's C code.
