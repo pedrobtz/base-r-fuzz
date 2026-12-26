@@ -305,3 +305,100 @@ utf8_decode: nchar chars: wrong count: noncharacter	windows-aarch64	pedrobtz/r-b
 utf8_decode: nchar chars allowNA: invalid not NA: > U+10FFFF	linux-x86_64	pedrobtz/r-bugs#13	glibc mbstowcs() accepts UTF-8 past U+10FFFF
 utf8_decode: nchar chars: invalid no error: > U+10FFFF	linux-x86_64	pedrobtz/r-bugs#13	glibc mbstowcs() accepts UTF-8 past U+10FFFF
 utf8_iconv: iconv sub=Unicode/c99: not run: never returns in this R (PR#19207)	*	R PR#19207	iconv(sub = "Unicode") loops in R <= 4.6.2; fixed in R-devel r90659
+integer_parse: as.integer: rounding: decimal fraction	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+integer_parse: as.integer: rounding: decimal fraction near +-2^31	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+integer_parse: as.integer warning: missing: decimal fraction near +-2^31	macos-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+integer_parse: as.integer: rounding: decimal fraction	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+integer_parse: as.integer: rounding: decimal fraction near +-2^31	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+integer_parse: as.integer warning: missing: decimal fraction near +-2^31	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
+integer_parse: as.integer: convert: special	macos-aarch64	pedrobtz/r-bugs#19	IntegerFromString casts NaN to int, which gives 0 on arm64
+integer_parse: as.integer: convert: special	windows-aarch64	pedrobtz/r-bugs#19	IntegerFromString casts NaN to int, which gives 0 on arm64
+integer_parse: as.integer: syntax: invalid hex	*	pedrobtz/r-bugs#20	the hex branch of R_strtod accepts no digits and several points
+integer_parse: as.integer warning: missing: invalid hex	*	pedrobtz/r-bugs#20	the hex branch of R_strtod accepts no digits and several points
+integer_format: sprintf %d: text: NA	*	pedrobtz/r-bugs#21	the precision of an integer conversion truncates NA
+integer_format: sprintf %o: text: NA	*	pedrobtz/r-bugs#21	the precision of an integer conversion truncates NA
+integer_format: sprintf %x: text: NA	*	pedrobtz/r-bugs#21	the precision of an integer conversion truncates NA
+integer_format: formatC: padding: NA	*	pedrobtz/r-bugs#22	formatC() left-justifies NA only when flag is exactly "-"
+integer_format: formatC big.mark: padding: NA	*	pedrobtz/r-bugs#22	formatC() left-justifies NA only when flag is exactly "-"
+integer_format: format big.mark: padding: zero	*	pedrobtz/r-bugs#22	prettyNum() inserts big.mark after padding to the width
+integer_format: format big.mark pair: padding: zero	*	pedrobtz/r-bugs#22	prettyNum() inserts big.mark after padding to the width
+integer_format: format big.mark: padding: small positive	*	pedrobtz/r-bugs#22	prettyNum() inserts big.mark after padding to the width
+integer_format: format big.mark pair: padding: small positive	*	pedrobtz/r-bugs#22	prettyNum() inserts big.mark after padding to the width
+integer_format: format big.mark: padding: small negative	*	pedrobtz/r-bugs#22	prettyNum() inserts big.mark after padding to the width
+integer_format: format big.mark pair: padding: small negative	*	pedrobtz/r-bugs#22	prettyNum() inserts big.mark after padding to the width
+integer_format: format big.mark: padding: large positive	*	pedrobtz/r-bugs#22	prettyNum() inserts big.mark after padding to the width
+integer_format: format big.mark pair: padding: large positive	*	pedrobtz/r-bugs#22	prettyNum() inserts big.mark after padding to the width
+integer_format: format big.mark: padding: large negative	*	pedrobtz/r-bugs#22	prettyNum() inserts big.mark after padding to the width
+integer_format: format big.mark pair: padding: large negative	*	pedrobtz/r-bugs#22	prettyNum() inserts big.mark after padding to the width
+integer_format: format big.mark: padding: near INT_MAX	*	pedrobtz/r-bugs#22	prettyNum() inserts big.mark after padding to the width
+integer_format: format big.mark pair: padding: near INT_MAX	*	pedrobtz/r-bugs#22	prettyNum() inserts big.mark after padding to the width
+integer_format: format big.mark: padding: near -INT_MAX	*	pedrobtz/r-bugs#22	prettyNum() inserts big.mark after padding to the width
+integer_format: format big.mark pair: padding: near -INT_MAX	*	pedrobtz/r-bugs#22	prettyNum() inserts big.mark after padding to the width
+integer_format: format big.mark: padding: NA	*	pedrobtz/r-bugs#22	prettyNum() inserts big.mark after padding to the width
+integer_format: format big.mark pair: padding: NA	*	pedrobtz/r-bugs#22	prettyNum() inserts big.mark after padding to the width
+integer_format: formatC big.mark: padding: zero	*	pedrobtz/r-bugs#22	prettyNum() inserts big.mark after padding to the width
+integer_format: formatC big.mark: padding: small positive	*	pedrobtz/r-bugs#22	prettyNum() inserts big.mark after padding to the width
+integer_format: formatC big.mark: padding: small negative	*	pedrobtz/r-bugs#22	prettyNum() inserts big.mark after padding to the width
+integer_format: formatC big.mark: padding: large positive	*	pedrobtz/r-bugs#22	prettyNum() inserts big.mark after padding to the width
+integer_format: formatC big.mark: padding: large negative	*	pedrobtz/r-bugs#22	prettyNum() inserts big.mark after padding to the width
+integer_format: formatC big.mark: padding: near INT_MAX	*	pedrobtz/r-bugs#22	prettyNum() inserts big.mark after padding to the width
+integer_format: formatC big.mark: padding: near -INT_MAX	*	pedrobtz/r-bugs#22	prettyNum() inserts big.mark after padding to the width
+integer_arith: sum: value: near limit operands, running total out of range	*	pedrobtz/r-bugs#23	sum() of several integer arguments turns double when a running total overflows
+integer_arith: sum: value: large operands, running total out of range	*	pedrobtz/r-bugs#23	sum() of several integer arguments turns double when a running total overflows
+integer_arith: sum: value: NA operand, running total out of range	*	pedrobtz/r-bugs#23	sum() of several integer arguments turns double when a running total overflows
+integer_format: sprintf %o: text: zero	windows-x86_64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %o: text: zero	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %o: text: small positive	windows-x86_64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %o: text: small positive	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %o: text: small negative	windows-x86_64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %o: text: small negative	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %o: text: large positive	windows-x86_64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %o: text: large positive	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %o: text: large negative	windows-x86_64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %o: text: large negative	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %o: text: near INT_MAX	windows-x86_64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %o: text: near INT_MAX	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %o: text: near -INT_MAX	windows-x86_64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %o: text: near -INT_MAX	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %o: padding: zero	windows-x86_64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %o: padding: zero	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %o: padding: small positive	windows-x86_64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %o: padding: small positive	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %o: padding: small negative	windows-x86_64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %o: padding: small negative	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %o: padding: large positive	windows-x86_64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %o: padding: large positive	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %o: padding: large negative	windows-x86_64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %o: padding: large negative	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %o: padding: near INT_MAX	windows-x86_64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %o: padding: near INT_MAX	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %o: padding: near -INT_MAX	windows-x86_64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %o: padding: near -INT_MAX	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %x: text: zero	windows-x86_64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %x: text: zero	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %x: text: small positive	windows-x86_64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %x: text: small positive	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %x: text: small negative	windows-x86_64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %x: text: small negative	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %x: text: large positive	windows-x86_64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %x: text: large positive	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %x: text: large negative	windows-x86_64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %x: text: large negative	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %x: text: near INT_MAX	windows-x86_64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %x: text: near INT_MAX	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %x: text: near -INT_MAX	windows-x86_64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %x: text: near -INT_MAX	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %x: padding: zero	windows-x86_64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %x: padding: zero	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %x: padding: small positive	windows-x86_64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %x: padding: small positive	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %x: padding: small negative	windows-x86_64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %x: padding: small negative	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %x: padding: large positive	windows-x86_64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %x: padding: large positive	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %x: padding: large negative	windows-x86_64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %x: padding: large negative	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %x: padding: near INT_MAX	windows-x86_64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %x: padding: near INT_MAX	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %x: padding: near -INT_MAX	windows-x86_64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_format: sprintf %x: padding: near -INT_MAX	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
