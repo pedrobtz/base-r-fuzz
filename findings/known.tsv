@@ -402,3 +402,6 @@ integer_format: sprintf %x: padding: near INT_MAX	windows-x86_64	pedrobtz/r-bugs
 integer_format: sprintf %x: padding: near INT_MAX	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
 integer_format: sprintf %x: padding: near -INT_MAX	windows-x86_64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
 integer_format: sprintf %x: padding: near -INT_MAX	windows-aarch64	pedrobtz/r-bugs#24	trio writes the space flag's blank for unsigned conversions
+integer_strtoi: strtoi: strtol: base 2, invalid	linux-x86_64	pedrobtz/r-bugs#30	glibc strtol() takes C23 0b/0B in base 0 and 2 when R is built as C23 (GCC 15 default)
+integer_strtoi: strtoi: strtol: base 0, invalid	linux-x86_64	pedrobtz/r-bugs#30	glibc strtol() takes C23 0b/0B in base 0 and 2 when R is built as C23 (GCC 15 default)
+integer_strtoi: strtoi: strtol: default base, invalid	linux-x86_64	pedrobtz/r-bugs#30	glibc strtol() takes C23 0b/0B in base 0 and 2 when R is built as C23 (GCC 15 default)
