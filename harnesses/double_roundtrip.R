@@ -17,6 +17,14 @@
 # artifact's bytes.
 library(zufuzz)
 library(oracle)
+# Stage 9: platform_output() and platform_wrap() (harnesses/lib/platform.R).
+local({
+  file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+  lib <- file.path(dirname(sub("^--file=", "", file_arg[1L])), "lib", "platform.R")
+  if (!length(file_arg) || !file.exists(lib)) lib <- file.path("harnesses", "lib", "platform.R")
+  sys.source(lib, envir = globalenv())
+})
+
 
 same_double <- function(a, b) {
   identical(writeBin(a, raw()), writeBin(b, raw()))
@@ -52,9 +60,16 @@ input_class <- function(x) {
   paste("ordinary", band)
 }
 
-check_text <- function(name, text, x) {
+check_text <- function(name, text, x, conv = NULL) {
   reference <- c_strtod(text)
   ours <- suppressWarnings(as.numeric(text))
+  # The reference is C's text where R's should be the same (%.17g).
+  if (is.null(conv)) {
+    platform_output(name, text, check = name, class = input_class(x))
+  } else {
+    platform_output(name, text, check = name, reference = c_snprintf(conv, x), class = input_class(x))
+  }
+  platform_output(paste("as.numeric of", name), ours, check = name, reference = reference, class = input_class(x))
   side <- c(
     if (is.na(reference) || !same_double(reference, x)) "format",
     if (!is.na(reference) && (is.na(ours) || !same_double(ours, reference))) "parse"
@@ -71,7 +86,7 @@ test_one_input <- function(data) {
     return(invisible())
   }
   failed <- c(
-    check_text("sprintf %.17g", sprintf("%.17g", x), x),
+    check_text("sprintf %.17g", sprintf("%.17g", x), x, "%.17g"),
     check_text("format digits=17", format(x, digits = 17), x)
   )
   if (length(failed)) {
@@ -82,4 +97,4 @@ test_one_input <- function(data) {
   }
 }
 
-fuzz(test_one_input, engine = "none")
+fuzz(platform_wrap(test_one_input), engine = "none")

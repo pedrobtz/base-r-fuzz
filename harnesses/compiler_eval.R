@@ -75,6 +75,14 @@
 # that way (class_priority below), with "argument missing" or
 # "argument default" when the call needs one. Never the value.
 library(zufuzz)
+# Stage 9: platform_output() and platform_wrap() (harnesses/lib/platform.R).
+local({
+  file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+  lib <- file.path(dirname(sub("^--file=", "", file_arg[1L])), "lib", "platform.R")
+  if (!length(file_arg) || !file.exists(lib)) lib <- file.path("harnesses", "lib", "platform.R")
+  sys.source(lib, envir = globalenv())
+})
+
 
 local({
   file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
@@ -379,6 +387,10 @@ test_one_input <- function(data) {
     closure = run_mode(p, "interpreted"),
     toplevel = run_mode(p, "toplevel")
   )
+  # The interpreter is the oracle here, so nothing judges its own
+  # results: the platforms must agree on them.
+  platform_output("interpreted", oracles$closure)
+  platform_output("toplevel", oracles$toplevel)
   failures <- character()
   classes <- list()
   for (mode in c(closure_modes, toplevel_modes)) {
@@ -399,4 +411,4 @@ test_one_input <- function(data) {
   }
 }
 
-fuzz(test_one_input, engine = "none")
+fuzz(platform_wrap(test_one_input), engine = "none")

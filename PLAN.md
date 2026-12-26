@@ -16,7 +16,8 @@ and the zufuzz.libfuzzer companion. That is out of scope here.
 - `harnesses/<name>.R`: one target and its oracle per file.
 - `oracle/`: a small R package whose compiled code calls the C runtime
   (`snprintf`, `strtod`, a UTF-8 decoder). Base R has no access to these
-  without compiled code.
+  without compiled code. It also models R's accumulators with a long
+  double or a double sum.
 - `corpus/<name>/`: seeds, plus every input that ever found a bug. The
   inputs are replayed on every run.
 - `findings/`: the record of every bug found. `findings/README.md` is
@@ -47,6 +48,11 @@ row is updated.
   for a fixed budget, and uploads any finding as an artifact.
 - A run fails only on a new finding or a corpus regression.
 - The matrix does not fail fast: every platform runs to the end.
+- After the matrix, a comparison job puts the platforms side by side.
+  Every harness hashes each output over inputs that are the same on
+  every platform: the corpus and a fixed-seed batch. The job fails on
+  an output that differs between platforms when no check, oracle or
+  documented exclusion explains the difference.
 
 ## Findings
 

@@ -27,6 +27,14 @@
 # means strtod() itself is not correctly rounded.
 library(zufuzz)
 library(oracle)
+# Stage 9: platform_output() and platform_wrap() (harnesses/lib/platform.R).
+local({
+  file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+  lib <- file.path(dirname(sub("^--file=", "", file_arg[1L])), "lib", "platform.R")
+  if (!length(file_arg) || !file.exists(lib)) lib <- file.path("harnesses", "lib", "platform.R")
+  sys.source(lib, envir = globalenv())
+})
+
 
 # The shared helpers sit next to the harness, wherever it is run from.
 local({
@@ -114,6 +122,12 @@ test_one_input <- function(data) {
     "as.numeric" = suppressWarnings(as.numeric(s)),
     "parse" = r_parse(s)
   )
+  for (out in names(ours)) {
+    platform_output(out, ours[[out]],
+      check = c(out, "as.numeric and parse", "strtod"),
+      reference = reference, class = input_class(s, reference)
+    )
+  }
   wrong <- vapply(ours, function(v) is.na(v) || !same_double(v, reference), NA)
   if (!any(wrong)) {
     return(invisible())
@@ -165,4 +179,4 @@ test_one_input <- function(data) {
   stop(errorCondition(paste(failed, collapse = "\n"), class = "check_failure"))
 }
 
-fuzz(test_one_input, engine = "none")
+fuzz(platform_wrap(test_one_input), engine = "none")

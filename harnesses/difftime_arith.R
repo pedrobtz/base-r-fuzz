@@ -21,6 +21,14 @@
 # Every check runs on every input. The error has one line per failing
 # check, "<check>: <what>: <class>", never the value.
 library(zufuzz)
+# Stage 9: platform_output() and platform_wrap() (harnesses/lib/platform.R).
+local({
+  file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+  lib <- file.path(dirname(sub("^--file=", "", file_arg[1L])), "lib", "platform.R")
+  if (!length(file_arg) || !file.exists(lib)) lib <- file.path("harnesses", "lib", "platform.R")
+  sys.source(lib, envir = globalenv())
+})
+
 
 units_all <- c("secs", "mins", "hours", "days", "weeks")
 unit_secs <- c(secs = 1, mins = 60, hours = 3600, days = 86400, weeks = 604800)
@@ -82,6 +90,8 @@ test_one_input <- function(data) {
   c2 <- .POSIXct(t2, tz = "UTC")
 
   d <- difftime(c1, c2, units = u1)
+  platform_output("difftime", d, check = "difftime", reference = z / unit_secs[[u1]], class = cls)
+  platform_output("difftime auto", difftime(c1, c2), check = "difftime auto", class = cls)
   want <- z / unit_secs[[u1]]
   if (!identical(units(d), u1) || !identical(as.numeric(d), want)) fail(sprintf("difftime %s: wrong", u1))
 
@@ -138,4 +148,4 @@ test_one_input <- function(data) {
   }
 }
 
-fuzz(test_one_input, engine = "none")
+fuzz(platform_wrap(test_one_input), engine = "none")

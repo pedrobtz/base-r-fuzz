@@ -31,6 +31,14 @@
 # check, "<operation>: <value or warning>: <input class>", and never the
 # value.
 library(zufuzz)
+# Stage 9: platform_output() and platform_wrap() (harnesses/lib/platform.R).
+local({
+  file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+  lib <- file.path(dirname(sub("^--file=", "", file_arg[1L])), "lib", "platform.R")
+  if (!length(file_arg) || !file.exists(lib)) lib <- file.path("harnesses", "lib", "platform.R")
+  sys.source(lib, envir = globalenv())
+})
+
 
 local({
   file <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -128,6 +136,7 @@ test_one_input <- function(data) {
   for (op in names(cases)) {
     got <- cases[[op]][[1L]]
     want <- cases[[op]][[2L]]
+    platform_output(op, got, check = op, reference = list(value = want$value, warned = want$overflow), class = op_class(cases[[op]][[3L]], want))
     cls <- if (op %in% c("%/%", "%%") && !is.na(b) && b == 0L && !is.na(a)) "zero divisor" else op_class(cases[[op]][[3L]], want)
     if (op == "sum" && !is.na(a) && !is.na(b) && abs(da + db) > int_max) {
       cls <- paste0(cls, ", running total out of range")
@@ -145,4 +154,4 @@ test_one_input <- function(data) {
   }
 }
 
-fuzz(test_one_input, engine = "none")
+fuzz(platform_wrap(test_one_input), engine = "none")

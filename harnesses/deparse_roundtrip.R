@@ -62,6 +62,14 @@
 # by its syntax or a complex or subnormal constant in it, a double by its
 # kind, an attribute by its name's kind), never the value.
 library(zufuzz)
+# Stage 9: platform_output() and platform_wrap() (harnesses/lib/platform.R).
+local({
+  file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+  lib <- file.path(dirname(sub("^--file=", "", file_arg[1L])), "lib", "platform.R")
+  if (!length(file_arg) || !file.exists(lib)) lib <- file.path("harnesses", "lib", "platform.R")
+  sys.source(lib, envir = globalenv())
+})
+
 
 # The shared decoder and comparator, next to this file (Rscript runs the
 # harness by path, from the repository root or elsewhere).
@@ -168,6 +176,14 @@ test_one_input <- function(data) {
     return(invisible())
   }
   results <- lapply(framings, function(f) sides(x, f))
+  for (name in names(framings)) {
+    # ?file: text-mode connections on Windows write CRLF, which dput()'s
+    # file has; it is compared with LF.
+    platform_output(name, tryCatch(
+      gsub("\r\n", "\n", to_text(x, framings[[name]]), fixed = TRUE, useBytes = TRUE),
+      error = function(e) structure(conditionMessage(e), class = "failed")
+    ), check = c(name, paste(sub("^(dput|deparse) ", "dput ", name), "vs deparse")), class = typeof(x))
+  }
   failures <- character()
   for (name in names(framings)) {
     for (side in results[[name]]) {
@@ -203,4 +219,4 @@ test_one_input <- function(data) {
   }
 }
 
-fuzz(test_one_input, engine = "none")
+fuzz(platform_wrap(test_one_input), engine = "none")

@@ -27,6 +27,14 @@
 # check, "<check>: <side>: <input class>", and never the value.
 library(zufuzz)
 library(oracle)
+# Stage 9: platform_output() and platform_wrap() (harnesses/lib/platform.R).
+local({
+  file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+  lib <- file.path(dirname(sub("^--file=", "", file_arg[1L])), "lib", "platform.R")
+  if (!length(file_arg) || !file.exists(lib)) lib <- file.path("harnesses", "lib", "platform.R")
+  sys.source(lib, envir = globalenv())
+})
+
 
 local({
   file <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -113,6 +121,8 @@ test_one_input <- function(data) {
   ours <- if (default) strtoi(s) else strtoi(s, base)
   libc <- c_strtol(s, base)
   libc <- if (is.na(libc)) NA_integer_ else int_result(libc)
+  # The reference is the C library's strtol(), which strtoi() calls.
+  platform_output("strtoi", ours, check = "strtoi", reference = libc, class = paste(base_class(base, default), spec$shape, sep = ", "))
 
   failed <- c(
     if (!identical(ours, spec$value)) {
@@ -134,4 +144,4 @@ test_one_input <- function(data) {
   }
 }
 
-fuzz(test_one_input, engine = "none")
+fuzz(platform_wrap(test_one_input), engine = "none")

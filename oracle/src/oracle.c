@@ -57,6 +57,11 @@ SEXP oracle_utf8_scan(SEXP x);
 SEXP oracle_utf_encode(SEXP x, SEXP form);
 SEXP oracle_strtol(SEXP x, SEXP base);
 SEXP oracle_snprintf_int(SEXP fmt, SEXP x);
+SEXP oracle_model_sum(SEXP x, SEXP narm, SEXP wide);
+SEXP oracle_model_prod(SEXP x, SEXP narm, SEXP wide);
+SEXP oracle_model_cumsum(SEXP x, SEXP wide);
+SEXP oracle_model_mean(SEXP x, SEXP wide);
+SEXP oracle_model_var(SEXP x, SEXP wide, SEXP fused);
 
 static const R_CallMethodDef call_methods[] = {
   {"oracle_snprintf", (DL_FUNC) &oracle_snprintf, 2},
@@ -65,6 +70,11 @@ static const R_CallMethodDef call_methods[] = {
   {"oracle_utf_encode", (DL_FUNC) &oracle_utf_encode, 2},
   {"oracle_strtol", (DL_FUNC) &oracle_strtol, 2},
   {"oracle_snprintf_int", (DL_FUNC) &oracle_snprintf_int, 2},
+  {"oracle_model_sum", (DL_FUNC) &oracle_model_sum, 3},
+  {"oracle_model_prod", (DL_FUNC) &oracle_model_prod, 3},
+  {"oracle_model_cumsum", (DL_FUNC) &oracle_model_cumsum, 2},
+  {"oracle_model_mean", (DL_FUNC) &oracle_model_mean, 2},
+  {"oracle_model_var", (DL_FUNC) &oracle_model_var, 3},
   {NULL, NULL, 0}
 };
 

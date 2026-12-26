@@ -26,6 +26,14 @@
 # "<check>: <what went wrong>: <input class>", never the value.
 library(zufuzz)
 library(oracle)
+# Stage 9: platform_output() and platform_wrap() (harnesses/lib/platform.R).
+local({
+  file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+  lib <- file.path(dirname(sub("^--file=", "", file_arg[1L])), "lib", "platform.R")
+  if (!length(file_arg) || !file.exists(lib)) lib <- file.path("harnesses", "lib", "platform.R")
+  sys.source(lib, envir = globalenv())
+})
+
 
 if (!isTRUE(l10n_info()[["UTF-8"]])) {
   stop("utf8_decode needs a UTF-8 locale, not ", Sys.getlocale("LC_CTYPE"))
@@ -43,8 +51,10 @@ check_string <- function(x, s, valid, tag) {
   n_chars <- length(cps)
   fail <- character()
   add <- function(check, what) fail <<- c(fail, paste0(check, tag, ": ", what))
+  out <- function(check, value) platform_output(paste0(check, tag), value, check = paste0(check, tag))
 
   v <- attempt(function() validUTF8(x))
+  out("validUTF8", v)
   if (failed(v)) {
     add("validUTF8", "error")
   } else if (!identical(v, valid)) {
@@ -52,6 +62,7 @@ check_string <- function(x, s, valid, tag) {
   }
 
   u <- attempt(function() utf8ToInt(x))
+  out("utf8ToInt", u)
   if (failed(u)) {
     add("utf8ToInt", "error")
   } else if (valid && !identical(u, cps)) {
@@ -61,11 +72,13 @@ check_string <- function(x, s, valid, tag) {
   }
 
   b <- attempt(function() nchar(x, type = "bytes"))
+  out("nchar bytes", b)
   if (failed(b) || !identical(b, length(charToRaw(x)))) {
     add("nchar bytes", if (failed(b)) "error" else "wrong count")
   }
 
   ca <- attempt(function() nchar(x, type = "chars", allowNA = TRUE))
+  out("nchar chars allowNA", ca)
   if (failed(ca)) {
     add("nchar chars allowNA", "error")
   } else if (valid && !identical(ca, n_chars)) {
@@ -75,6 +88,7 @@ check_string <- function(x, s, valid, tag) {
   }
 
   c0 <- attempt(function() nchar(x, type = "chars"))
+  out("nchar chars", c0)
   if (valid && failed(c0)) {
     add("nchar chars", "error on valid")
   } else if (valid && !identical(c0, n_chars)) {
@@ -98,6 +112,7 @@ check_string <- function(x, s, valid, tag) {
         suffix = substr(rep(x, n_chars), i, n_chars + 2L)
       )
     })
+    out("substr", got)
     if (failed(got)) {
       add("substr", "error on valid")
     } else {
@@ -145,4 +160,4 @@ test_one_input <- function(data) {
   }
 }
 
-fuzz(test_one_input, engine = "none")
+fuzz(platform_wrap(test_one_input), engine = "none")

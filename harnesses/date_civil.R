@@ -32,6 +32,14 @@
 # Every check runs on every input. The error has one line per failing
 # check, "<check>: <what>: <class>", never the value.
 library(zufuzz)
+# Stage 9: platform_output() and platform_wrap() (harnesses/lib/platform.R).
+local({
+  file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+  lib <- file.path(dirname(sub("^--file=", "", file_arg[1L])), "lib", "platform.R")
+  if (!length(file_arg) || !file.exists(lib)) lib <- file.path("harnesses", "lib", "platform.R")
+  sys.source(lib, envir = globalenv())
+})
+
 
 local({
   file <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -132,6 +140,7 @@ test_one_input <- function(data) {
   # analogously to type double" (as for POSIXlt, which a Date becomes).
   if (!is.finite(x)) {
     want <- if (is.na(x) && !is.nan(x)) NA_character_ else format(x)
+    platform_output("format", format(d), check = "format", reference = want)
     if (!identical(format(d), want)) fail("format: not as double")
     if (!identical(is.na(d), is.na(x))) fail("is.na")
     cls <- if (is.nan(x)) "NaN" else if (is.na(x)) "NA" else "Inf"
@@ -153,6 +162,15 @@ test_one_input <- function(data) {
     if (identical(text, "error")) fail("format: error")
   } else {
     text <- format(d)
+    platform_output("format", text, check = "format", class = cls)
+    platform_output("as.character", as.character(d), check = "as.character", class = cls)
+    platform_output("strftime", format(d, paste(strftime_fields, collapse = "|")), check = "strftime", class = cls)
+    platform_output("as.POSIXlt", unclass(as.POSIXlt(d)), check = "as.POSIXlt", class = cls)
+    platform_output("as.POSIXct", as.numeric(as.POSIXct(d)), check = "as.POSIXct", class = cls)
+    platform_output("weekdays, months, quarters, julian",
+      list(weekdays(d), months(d), quarters(d), as.numeric(julian(d))),
+      check = c("weekdays", "months", "quarters", "julian"), class = cls
+    )
     why <- check_format(text, z)
     if (length(why)) fail("format:", why)
     # as.character() builds its own text (?strptime: format() and
@@ -198,6 +216,7 @@ test_one_input <- function(data) {
   k <- k %% 2000001L - 1000000L
   if (printable(cal$y)) {
     e <- d + k
+    platform_output("+ days", list(as.numeric(e), format(e)), check = "+ days", class = cls)
     if (!identical(as.numeric(e), x + k)) fail("+ days: wrong value")
     if (printable(civil_from_days(floor(x + k))$y)) {
       why <- check_format(format(e), floor(x + k))
@@ -241,4 +260,4 @@ test_one_input <- function(data) {
   }
 }
 
-fuzz(test_one_input, engine = "none")
+fuzz(platform_wrap(test_one_input), engine = "none")

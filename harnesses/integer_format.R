@@ -39,6 +39,14 @@
 # check, "<check>: <side>: <input class>", and never the value.
 library(zufuzz)
 library(oracle)
+# Stage 9: platform_output() and platform_wrap() (harnesses/lib/platform.R).
+local({
+  file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+  lib <- file.path(dirname(sub("^--file=", "", file_arg[1L])), "lib", "platform.R")
+  if (!length(file_arg) || !file.exists(lib)) lib <- file.path("harnesses", "lib", "platform.R")
+  sys.source(lib, envir = globalenv())
+})
+
 
 local({
   file <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -108,6 +116,7 @@ check_sprintf <- function(x, spec) {
   family <- switch(spec$conv, d = , i = "%d", o = "%o", x = , X = "%x")
   name <- paste("sprintf", family)
   ours <- sprintf(fmt, x)
+  platform_output(name, ours, check = name, reference = if (!is.na(x)) c_snprintf_int(fmt, x), class = int_class(x))
   if (is.na(x)) {
     # "NA" whole; blanks (or zeros under "0") on the left, or blanks on
     # the right under "-"; one more blank allowed under " ".
@@ -142,6 +151,7 @@ check_formatC <- function(x, spec) {
     pad(marked(x, mark, spec$big.interval, sign_flag), width, left)
   }
   name <- if (nzchar(mark)) "formatC big.mark" else "formatC"
+  platform_output(name, ours, check = name, reference = want, class = int_class(x))
   if (!identical(ours, want)) paste(name, side_of(ours, want), sep = ": ")
 }
 
@@ -157,6 +167,8 @@ check_format <- function(x, y, spec) {
   pair <- format(c(x, y), width = width, big.mark = mark, big.interval = interval)
   texts <- c(shown(x, mark, interval), shown(y, mark, interval))
   want_pair <- vapply(texts, pad, "", width = max(spec$width, nchar(texts)), USE.NAMES = FALSE)
+  platform_output(name, one, check = name, reference = want_one, class = int_class(x))
+  platform_output(paste(name, "pair"), pair, check = name, reference = want_pair, class = int_class(x))
   c(
     if (!identical(one, want_one)) paste(name, side_of(one, want_one), sep = ": "),
     if (!identical(pair, want_pair)) {
@@ -184,4 +196,4 @@ test_one_input <- function(data) {
   }
 }
 
-fuzz(test_one_input, engine = "none")
+fuzz(platform_wrap(test_one_input), engine = "none")

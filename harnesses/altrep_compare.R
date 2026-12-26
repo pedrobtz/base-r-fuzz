@@ -98,6 +98,14 @@
 # step was given; the checks are then skipped, since every one of them
 # would see the same difference.
 library(zufuzz)
+# Stage 9: platform_output() and platform_wrap() (harnesses/lib/platform.R).
+local({
+  file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+  lib <- file.path(dirname(sub("^--file=", "", file_arg[1L])), "lib", "platform.R")
+  if (!length(file_arg) || !file.exists(lib)) lib <- file.path("harnesses", "lib", "platform.R")
+  sys.source(lib, envir = globalenv())
+})
+
 
 local({
   file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
@@ -560,7 +568,13 @@ test_one_input <- function(data) {
     x <- make()
     got <- capture(function() f(x, case$p, ref, make))
     d <- compare_results(want, got)
-    if (length(d) && name == "sum" && documented_sum(x, ref, want, got, cls)) d <- character()
+    documented <- length(d) && name == "sum" && documented_sum(x, ref, want, got, cls)
+    if (documented) d <- character()
+    # The ordinary copy's result is the reference; the ALTREP one is R's.
+    platform_output(name, got[c("value", "error", "warnings")],
+      check = paste0(name, check_args(name, case$p)), reference = want[c("value", "error", "warnings")],
+      documented = if (documented) "?sum: extended-precision accumulators", class = cls
+    )
     # Reading the vector again can fail on its own (PR#19354).
     after <- tryCatch(value_kinds(ref, x), error = function(e) "unreadable")
     if (length(after)) d <- c(d, paste("original", after, sep = ": "))
@@ -576,4 +590,4 @@ report <- function(failures) {
   invisible(NULL)
 }
 
-fuzz(test_one_input, engine = "none")
+fuzz(platform_wrap(test_one_input), engine = "none")

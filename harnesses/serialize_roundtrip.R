@@ -41,6 +41,14 @@
 # class names the kind of node that differs (or, for an error, the type
 # of the value), never the value.
 library(zufuzz)
+# Stage 9: platform_output() and platform_wrap() (harnesses/lib/platform.R).
+local({
+  file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+  lib <- file.path(dirname(sub("^--file=", "", file_arg[1L])), "lib", "platform.R")
+  if (!length(file_arg) || !file.exists(lib)) lib <- file.path("harnesses", "lib", "platform.R")
+  sys.source(lib, envir = globalenv())
+})
+
 
 # The shared decoder and comparator, next to this file (Rscript runs the
 # harness by path, from the repository root or elsewhere).
@@ -130,6 +138,9 @@ test_one_input <- function(data) {
   # Write every stream before comparing anything: comparing reads x, and
   # reading a deferred string expands it, which changes how x serializes.
   streams <- lapply(serialize_framings, function(f) attempt(to_raw(x, f)))
+  for (name in names(streams)) {
+    platform_output(paste("serialize", name), streams[[name]], check = paste("serialize", name), class = class_x)
+  }
   via_con <- lapply(serialize_framings, function(f) attempt(to_connection(x, f)))
   rds <- list()
   for (v in 2:3) {
@@ -205,4 +216,4 @@ test_one_input <- function(data) {
   }
 }
 
-fuzz(test_one_input, engine = "none")
+fuzz(platform_wrap(test_one_input), engine = "none")
