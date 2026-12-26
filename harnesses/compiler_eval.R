@@ -65,6 +65,16 @@
 # merging -0 with 0 (pedrobtz/r-bugs#29). Its class is "constant pool",
 # whatever it led to: 1 %/% -0 is -Inf.
 #
+# Stage 9 (platforms compared, scripts/compare.R): the interpreter's
+# results are compared between platforms. The constant pool
+# (harnesses/lib/bc_program.R) builds its non-dyadic decimal constants
+# from their bits: R's parser rounds 1e308, 1e-300 and DBL_MIN wrongly
+# where long double is double (rbugs-4a), so the source text gave each
+# platform other constants and every program using them differed.
+#
+# A program whose %% lost all accuracy (R's warning) is marked documented:
+# ?Arithmetic says %% results "may be platform-dependent".
+#
 # Every check runs on every input. Each failing check gives one line,
 # "<mode>: <run>: <aspect>: <kind>: <class>": the mode (cmpfun O2,
 # compile O0, jit, ...), the run (first or second), the aspect (value,
@@ -389,8 +399,14 @@ test_one_input <- function(data) {
   )
   # The interpreter is the oracle here, so nothing judges its own
   # results: the platforms must agree on them.
-  platform_output("interpreted", oracles$closure)
-  platform_output("toplevel", oracles$toplevel)
+  # ?Arithmetic: %% "can be subject to catastrophic loss of accuracy if
+  # x is much larger than y, and a warning is given", and its results
+  # "may be platform-dependent" (R's myfmod() works in long double).
+  modulus <- if (grepl("complete loss of accuracy in modulus", paste(unlist(oracles), collapse = " "), fixed = TRUE)) {
+    "?Arithmetic: %% with complete loss of accuracy is platform-dependent"
+  }
+  platform_output("interpreted", oracles$closure, documented = modulus)
+  platform_output("toplevel", oracles$toplevel, documented = modulus)
   failures <- character()
   classes <- list()
   for (mode in c(closure_modes, toplevel_modes)) {

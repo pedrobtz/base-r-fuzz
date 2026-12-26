@@ -150,12 +150,26 @@ gen_value <- function(state, depth) {
 # c(NaN, NaN), so the same input would decode differently in one process
 # (pedrobtz/r-bugs#29). corpus/deparse_roundtrip/seed-minus-zero decodes
 # to -0 through here.
+from_bits8 <- function(hex) {
+  readBin(as.raw(strtoi(substring(hex, seq(1L, 15L, 2L), seq(2L, 16L, 2L)), 16L)), "double", size = 8L, endian = "big")
+}
+
+# 10^k by repeated multiplication or division: IEEE operations, the same
+# on every platform, where `^` calls the C library's pow().
+exact_scale <- function(i, k) {
+  p <- 1
+  for (j in seq_len(abs(k))) p <- p * 10
+  if (k >= 0) i * p else i / p
+}
+
 special_doubles <- function() {
   from_bits <- function(hi) readBin(as.raw(c(0, 0, 0, 0, 0, 0, hi)), "double", size = 8L, endian = "little")
   c(
     NA_real_, NaN, from_bits(c(0xf8, 0xff)), Inf, -Inf, 0, from_bits(c(0x00, 0x80)), .Machine$double.xmin,
-    4.9406564584124654e-324, .Machine$double.xmax, -.Machine$double.xmax,
-    0.1, 1 / 3, 2^53, 2^53 + 2
+    2^-1074, .Machine$double.xmax, -.Machine$double.xmax,
+    # 0.1 from its bits: R's parser rounds decimal text differently by
+    # platform (rbugs-4a, rbugs-7), and Stage 9 compares platforms.
+    from_bits8("3fb999999999999a"), 1 / 3, 2^53, 2^53 + 2
   )
 }
 
@@ -166,7 +180,7 @@ gen_double <- function(state) {
       b <- state$fdp$consume_bytes(8L)
       readBin(c(b, raw(8L - length(b))), "double", size = 8L, endian = "little")
     },
-    decimal = int_in(state, -99999L, 99999L) * 10^int_in(state, -30L, 30L)
+    decimal = exact_scale(int_in(state, -99999L, 99999L), int_in(state, -30L, 30L))
   )
 }
 
@@ -217,7 +231,20 @@ gen_identifier <- function(state) {
     plain = state$fdp$pick_value(c("a", "b", "x", "y", "f", "g", "T", "F", "NULL1", ".x", "if1")),
     nonsyntactic = {
       s <- gen_string(state)
-      if (is.na(s) || !nzchar(s) || Encoding(s) == "bytes") "a b" else enc2utf8(s)
+      if (is.na(s) || !nzchar(s) || Encoding(s) == "bytes") {
+        "a b"
+      } else {
+        # enc2utf8() translates a latin1 string, and ?Encoding leaves bytes
+        # 0x80 to 0x9F to the system (CP1252 where it can; macOS and Linux
+        # write the five bytes CP1252 leaves undefined as "<81>", Windows
+        # does not), so they are left out, as in gen_string().
+        if (Encoding(s) == "latin1") {
+          b <- charToRaw(s)
+          s <- rawToChar(b[!b %in% as.raw(c(0x81, 0x8d, 0x8f, 0x90, 0x9d))])
+          Encoding(s) <- "latin1"
+        }
+        enc2utf8(s)
+      }
     },
     dots = state$fdp$pick_value(c("...", "..1", "..2", "_x", "1x", "if", "function", "TRUE"))
   )

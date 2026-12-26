@@ -35,6 +35,12 @@
 # 11 the width (0 for none, to 31); 12 the precision (0 to 15, or none);
 # 13 big.mark and big.interval.
 #
+# Stage 9 (platforms compared, scripts/compare.R): sprintf() of NA under
+# the "0" or " " flag is marked documented: R prints NA as a string, and
+# ?sprintf says the "0" flag "For characters ... zero-pads on some
+# platforms and is ignored on others" (macOS pads "00NA", Linux and
+# Windows "  NA").
+#
 # Every check runs on every input. The error has one line per failing
 # check, "<check>: <side>: <input class>", and never the value.
 library(zufuzz)
@@ -116,7 +122,13 @@ check_sprintf <- function(x, spec) {
   family <- switch(spec$conv, d = , i = "%d", o = "%o", x = , X = "%x")
   name <- paste("sprintf", family)
   ours <- sprintf(fmt, x)
-  platform_output(name, ours, check = name, reference = if (!is.na(x)) c_snprintf_int(fmt, x), class = int_class(x))
+  # Stage 9: NA is printed as a string, and ?sprintf says the "0" flag
+  # "For characters ... zero-pads on some platforms and is ignored on
+  # others" (macOS pads with zeros); the " " flag's space likewise.
+  na_doc <- if (is.na(x) && (("0" %in% flags && !"-" %in% flags) || " " %in% flags)) {
+    "?sprintf: the 0 flag on a string zero-pads on some platforms"
+  }
+  platform_output(name, ours, check = name, reference = if (!is.na(x)) c_snprintf_int(fmt, x), class = int_class(x), documented = na_doc)
   if (is.na(x)) {
     # "NA" whole; blanks (or zeros under "0") on the left, or blanks on
     # the right under "-"; one more blank allowed under " ".

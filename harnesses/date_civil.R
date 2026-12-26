@@ -29,9 +29,17 @@
 #     changing the day: if this results in an invalid day of the month,
 #     it is counted forward into the next month"; "year" likewise.
 #
+# Stage 9 (platforms compared, scripts/compare.R): format(), strftime()
+# and "+ days" of a date whose year is outside 1000..9999 are marked
+# documented: ?strptime, "Printing years": "For years 0 to 999 most OSes
+# pad with zeros or spaces to 4 characters, but Linux/glibc outputs just
+# the number", and years before 1 CE are probably not printed by OS
+# facilities.
+#
 # Every check runs on every input. The error has one line per failing
 # check, "<check>: <what>: <class>", never the value.
 library(zufuzz)
+years_documented <- "?strptime, Printing years: years 0 to 999 unpadded on Linux/glibc, before 1 CE not printed by OS facilities"
 # Stage 9: platform_output() and platform_wrap() (harnesses/lib/platform.R).
 local({
   file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
@@ -162,9 +170,11 @@ test_one_input <- function(data) {
     if (identical(text, "error")) fail("format: error")
   } else {
     text <- format(d)
-    platform_output("format", text, check = "format", class = cls)
+    # Stage 9: years outside 1000..9999 print differently by platform.
+    years_doc <- if (cal$y < 1000 || cal$y > 9999) years_documented
+    platform_output("format", text, check = "format", class = cls, documented = years_doc)
     platform_output("as.character", as.character(d), check = "as.character", class = cls)
-    platform_output("strftime", format(d, paste(strftime_fields, collapse = "|")), check = "strftime", class = cls)
+    platform_output("strftime", format(d, paste(strftime_fields, collapse = "|")), check = "strftime", class = cls, documented = years_doc)
     platform_output("as.POSIXlt", unclass(as.POSIXlt(d)), check = "as.POSIXlt", class = cls)
     platform_output("as.POSIXct", as.numeric(as.POSIXct(d)), check = "as.POSIXct", class = cls)
     platform_output("weekdays, months, quarters, julian",
@@ -216,7 +226,11 @@ test_one_input <- function(data) {
   k <- k %% 2000001L - 1000000L
   if (printable(cal$y)) {
     e <- d + k
-    platform_output("+ days", list(as.numeric(e), format(e)), check = "+ days", class = cls)
+    ey <- civil_from_days(floor(x + k))$y
+    platform_output("+ days", list(as.numeric(e), format(e)),
+      check = "+ days", class = cls,
+      documented = if (ey < 1000 || ey > 9999) years_documented
+    )
     if (!identical(as.numeric(e), x + k)) fail("+ days: wrong value")
     if (printable(civil_from_days(floor(x + k))$y)) {
       why <- check_format(format(e), floor(x + k))

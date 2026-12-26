@@ -169,7 +169,14 @@ check_format <- function(x) {
 check_round_trip <- function(name, text, x) {
   reference <- c_strtod(text)
   ours <- tryCatch(eval(str2lang(text), baseenv()), error = function(e) NA_real_)
-  platform_output(name, text, check = name, class = input_class(x))
+  # Stage 9: hexNumeric writes %a, whose form ?sprintf leaves open ("The
+  # format is not uniquely defined"; "The treatment of denormalized (aka
+  # 'subnormal') numbers is very platform-dependent").
+  hex_doc <- if (grepl("hexNumeric", name, fixed = TRUE) &&
+    (abs(x) < .Machine$double.xmin || grepl("0x[2-9a-f]", text))) {
+    "?sprintf: the form of %a is not uniquely defined, subnormals very platform-dependent"
+  }
+  platform_output(name, text, check = name, class = input_class(x), documented = hex_doc)
   platform_output(paste("parse of", name), ours, check = name, reference = reference, class = input_class(x))
   side <- c(
     if (is.na(reference) || !same_double(reference, x)) "format",

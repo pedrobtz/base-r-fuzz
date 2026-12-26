@@ -121,6 +121,27 @@ file_bytes <- function(path) {
   out
 }
 
+# Whether a value holds a subnormal double anywhere: in a double or
+# complex vector, a list element, an attribute or a language object.
+has_subnormal <- function(x, depth = 0L) {
+  if (depth > 20L) {
+    return(FALSE)
+  }
+  sub <- function(v) any(is.finite(v) & v != 0 & abs(v) < .Machine$double.xmin)
+  found <- switch(typeof(x),
+    double = sub(x),
+    complex = sub(Re(x)) || sub(Im(x)),
+    list = ,
+    expression = any(vapply(x, has_subnormal, NA, depth = depth + 1L)),
+    language = ,
+    pairlist = any(vapply(as.list(x), has_subnormal, NA, depth = depth + 1L)),
+    closure = has_subnormal(formals(x), depth + 1L) || has_subnormal(body(x), depth + 1L),
+    FALSE
+  )
+  found || (!is.null(attributes(x)) && typeof(x) != "environment" &&
+    any(vapply(attributes(x), has_subnormal, NA, depth = depth + 1L)))
+}
+
 test_one_input <- function(data) {
   x <- decode_value(data, "serialize")
   class_x <- typeof(x)
@@ -138,8 +159,16 @@ test_one_input <- function(data) {
   # Write every stream before comparing anything: comparing reads x, and
   # reading a deferred string expands it, which changes how x serializes.
   streams <- lapply(serialize_framings, function(f) attempt(to_raw(x, f)))
+  # Stage 9: ascii = NA writes doubles with %a, and ?sprintf says "The
+  # treatment of denormalized (aka 'subnormal') numbers is very
+  # platform-dependent" (glibc writes 0x0.8p-1022 where others write
+  # 0x1p-1023).
+  sub_doc <- if (isTRUE(tryCatch(has_subnormal(x), error = function(e) FALSE))) "?sprintf: %a of a subnormal is very platform-dependent"
   for (name in names(streams)) {
-    platform_output(paste("serialize", name), streams[[name]], check = paste("serialize", name), class = class_x)
+    platform_output(paste("serialize", name), streams[[name]],
+      check = paste("serialize", name), class = class_x,
+      documented = if (grepl("ascii=NA", name, fixed = TRUE)) sub_doc
+    )
   }
   via_con <- lapply(serialize_framings, function(f) attempt(to_connection(x, f)))
   rds <- list()
