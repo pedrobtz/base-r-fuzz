@@ -15,12 +15,12 @@ filed yet. A duplicate has the same function and the same behaviour;
 related means an earlier report on the same code or input that does
 not cover this behaviour.
 
-There are 59 bugs. 6 duplicate an open or closed report,
+There are 62 bugs. 6 duplicate an open or closed report,
 5 are already fixed in R-devel (one of them, rbugs-40, duplicates a
-closed report too), 15 are related to an earlier report, and
-33 have no prior report. Stage 7's four (rbugs-31 to rbugs-34) and
-Stage 8's seven (rbugs-35 to rbugs-40) were checked on 2026-12-26 as
-well.
+closed report too), 17 are related to an earlier report, and
+34 have no prior report. Stage 7's four (rbugs-31 to rbugs-34),
+Stage 8's seven (rbugs-35 to rbugs-40) and Stage 9's three (rbugs-41
+to rbugs-43) were checked on 2026-12-26 as well.
 
 ## Catalogue
 
@@ -85,6 +85,9 @@ well.
 | [rbugs-38b](rbugs-38b.md) | 8 | altrep_compare | all | 4.6.2, R-devel | From 2^52 the `sum()` of a `compact_realseq` is not its correctly rounded sum | [#38](https://github.com/pedrobtz/r-findings/issues/38) | no prior report | `pedrobtz/r-findings#38` rows whose note starts "compact_realseq_Sum" |
 | [rbugs-39](rbugs-39.md) | 8 | altrep_compare | all | 4.6.2 only | `seq.int()` with `length.out` gives NA where a sequence reaches -2^31 | [#39](https://github.com/pedrobtz/r-findings/issues/39) | fixed in R-devel [r90933](https://github.com/r-devel/r-svn/commit/1670ac67470218ed78ded17547c839bd5ac6b2c5) | `pedrobtz/r-findings#39` |
 | [rbugs-40](rbugs-40.md) | 8 | altrep_compare | all | 4.6.2 only | A wrapper of a wrapper is unusable after `serialize()`: "REFCNT on locked WRAPPER data" | [#40](https://github.com/pedrobtz/r-findings/issues/40) | duplicate of [PR#19354](https://bugs.r-project.org/show_bug.cgi?id=19354) item 1 (CLOSED FIXED; the maintainer's own report), fixed in R-devel [r90948](https://github.com/r-devel/r-svn/commit/654a9ec742a7e1b2293c4fe8dbbf441a16dde6bd) | `pedrobtz/r-findings#40` |
+| [rbugs-41](rbugs-41.md) | 9 | round_signif | all | 4.6.2, R-devel | `round(x, digits)` with digits -5, -9, -11 or -15 gives a neighbour of the multiple of 10^-digits: `round(123456, -5)` is 99999.999999999985 | [#41](https://github.com/pedrobtz/r-findings/issues/41) | no prior report; related to [PR#17668](https://bugs.r-project.org/show_bug.cgi?id=17668) | `pedrobtz/r-findings#41` |
+| [rbugs-42](rbugs-42.md) | 9 | round_signif | all | 4.6.2, R-devel | `signif(x, digits)` for digits 17 to 22 changes about 10% of doubles, though 17 digits name every double | [#42](https://github.com/pedrobtz/r-findings/issues/42) | no prior report; related to [PR#18889](https://bugs.r-project.org/show_bug.cgi?id=18889) | `pedrobtz/r-findings#42` |
+| [rbugs-43](rbugs-43.md) | 9 | accumulators | Linux x86_64, Windows x64 | 4.6.2, R-devel | x86_64: `sum()` and `prod()` give Inf where the correctly rounded result is DBL_MAX: the long double is tested against DBL_MAX before it is rounded | [#43](https://github.com/pedrobtz/r-findings/issues/43) | no prior report | `pedrobtz/r-findings#43` |
 
 R-devel means the CI jobs' R-devel, r91149 or later.
 
