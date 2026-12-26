@@ -23,8 +23,11 @@
 # Every other difference is unexplained. Its fingerprint is
 #   platforms: <harness>: <output>: <class>: <partition>
 # where the partition lists the platforms left in, grouped by the value
-# they agree on. A fingerprint in findings/known.tsv (platform "*",
-# "r-release" or "r-devel") is counted; only a new one fails this job.
+# they agree on. When the oracle's reference is one value on all of
+# them and some platforms give it, the partition is instead
+#   not the oracle's value on <the platforms that do not>.
+# A fingerprint in findings/known.tsv (platform "*", "r-release" or
+# "r-devel") is counted; only a new one fails this job.
 #
 # The tables go to $GITHUB_STEP_SUMMARY and compare-output/summary.md,
 # every difference to compare-output/differences.tsv.
@@ -108,6 +111,19 @@ partition <- function(platform, hash) {
   paste(sort(groups), collapse = " | ")
 }
 
+# The same groups with the value each shows (platform_show()).
+values_of <- function(platform, hash, shown, n = 160L) {
+  if (is.null(shown)) {
+    return("")
+  }
+  groups <- split(seq_along(platform), hash)
+  text <- vapply(groups, function(i) {
+    v <- shown[i[[1L]]]
+    paste0(paste(sort(platform[i]), collapse = " "), ": ", if (nchar(v) > n) paste0(substr(v, 1L, n), "...") else v)
+  }, "")
+  paste(sort(text), collapse = " | ")
+}
+
 # --- Compare ------------------------------------------------------------
 
 rows <- rows[!duplicated(paste(rows$group, rows$platform, rows$harness, rows$input, rows$output, sep = "\r")), , drop = FALSE]
@@ -170,10 +186,19 @@ for (idx in by_key) {
     } else {
       kind <- "unexplained"
       first <- which(clean)[order(r$platform[clean])][[1L]]
+      # Where the oracle gives one value on every platform, it says which
+      # platforms are wrong; otherwise the partition is all there is.
+      ref <- unique(r$reference[clean])
+      wrong <- sort(r$platform[clean & r$hash != r$reference])
+      tail <- if (length(ref) == 1L && nzchar(ref) && length(wrong) < sum(clean)) {
+        paste("not the oracle's value on", paste(wrong, collapse = " "))
+      } else {
+        partition(r$platform[clean], r$hash[clean])
+      }
       why <- paste0(
         "platforms: ", harness, ": ", r$output[[1L]], ": ",
         if (nzchar(r$class[[first]])) paste0(r$class[[first]], ": "),
-        partition(r$platform[clean], r$hash[clean])
+        tail
       )
     }
   }
@@ -183,6 +208,7 @@ for (idx in by_key) {
   results[[n]] <- data.frame(
     group = group, harness = harness, output = r$output[[1L]], input = r$input[[1L]],
     kind = kind, why = why, partition = partition(r$platform, r$hash),
+    values = values_of(r$platform, r$hash, r$shown),
     describe = d[[1L]], hex = d[[2L]]
   )
 }
@@ -229,7 +255,7 @@ for (group in sort(unique(rows$group))) {
       row_md(rep("---", 5)),
       vapply(seq_along(fps), function(k) {
         first <- un[un$why == fps[[k]], , drop = FALSE][1L, ]
-        row_md(paste0("`", fps[[k]], "`"), counts[[fps[[k]]]], paste0("`", short(first$describe), "`"), first$partition, status[[k]])
+        row_md(paste0("`", fps[[k]], "`"), counts[[fps[[k]]]], paste0("`", short(first$describe), "`"), paste0("`", short(first$values, 200L), "`"), status[[k]])
       }, ""), ""
     )
   }

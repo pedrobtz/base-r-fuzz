@@ -263,7 +263,7 @@ platform_rows <- if (file.exists(platform_file) && file.size(platform_file) > 0)
   utils::read.delim(platform_file,
     header = FALSE, colClasses = "character", quote = "", comment.char = "",
     na.strings = character(),
-    col.names = c("input", "output", "hash", "hash_na", "reference", "check", "documented", "class")
+    col.names = c("input", "output", "hash", "hash_na", "reference", "check", "documented", "class", "shown")
   )
 } else {
   NULL
