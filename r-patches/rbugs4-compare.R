@@ -1,11 +1,17 @@
 # Compares the outputs of rbugs4-probe.R across the Windows builds and
 # with glibc R (the reference), writes Markdown tables, and fails if a
-# patched build did not pass everything or does not match glibc.
-#   Rscript rbugs4-compare.R <dir> <summary-file>
+# patched build (Windows or Linux) did not pass everything, or does not
+# match glibc on the gated probes, or if an unpatched build passed the
+# patch's new tests.
+#   Rscript rbugs4-compare.R <dir> <summary-file> [all|parse]
+# "all" gates every probe and the %.17g strings (r-bugs#4's trio patch);
+# "parse" only the parsed values, as.numeric(...).
 
 args <- commandArgs(trailingOnly = TRUE)
 dir <- args[[1]]
 summary_file <- if (length(args) >= 2 && nzchar(args[[2]])) args[[2]] else ""
+gate <- if (length(args) >= 3 && nzchar(args[[3]])) args[[3]] else "all"
+stopifnot(gate %in% c("all", "parse"))
 
 builds <- c("x86_64-unpatched", "x86_64-patched",
             "aarch64-unpatched", "aarch64-patched")
@@ -24,9 +30,11 @@ read_kv <- function(path) {
 probes <- lapply(labels, function(l)
   read_kv(file.path(dir, sprintf("probes-%s.tsv", l))))
 names(probes) <- labels
-status <- lapply(builds, function(l)
+## the Linux leg has steps but no probes
+checked <- c(builds, "linux-unpatched", "linux-patched")
+status <- lapply(checked, function(l)
   read_kv(file.path(dir, sprintf("status-%s.tsv", l))))
-names(status) <- builds
+names(status) <- checked
 g17 <- lapply(labels, function(l) {
   f <- file.path(dir, sprintf("g17-%s.txt", l))
   if (file.exists(f)) readLines(f) else NULL
@@ -62,10 +70,11 @@ out <- c(out, md_row("%.17g strings that differ from glibc (of 100000)",
 
 steps <- c("build", "probe", "newtest", "check-all")
 out <- c(out, "", "## Build and check steps", "",
-         md_row("Step", paste(builds, collapse = " | ")),
-         md_row(paste(rep("---", length(builds) + 1), collapse = " | ")))
+         "On Linux, check-all is `make check`.", "",
+         md_row("Step", paste(checked, collapse = " | ")),
+         md_row(paste(rep("---", length(checked) + 1), collapse = " | ")))
 for (s in steps) {
-  vals <- vapply(builds, function(b) {
+  vals <- vapply(checked, function(b) {
     v <- status[[b]][s]
     if (is.null(v) || is.na(v) || !nzchar(v)) "(not run)" else v
   }, "")
@@ -73,25 +82,33 @@ for (s in steps) {
 }
 
 ## The gate: each patched build passes every step and agrees with glibc.
+gated <- setdiff(rows, c(own, grep("^\\[info\\]", rows, value = TRUE)))
+if (gate == "parse") gated <- grep("^as[.]numeric[(]", gated, value = TRUE)
 problems <- character()
-for (b in grep("-patched$", builds, value = TRUE)) {
+for (b in grep("-patched$", checked, value = TRUE)) {
   for (s in steps) {
     v <- status[[b]][s]
     if (is.null(v) || is.na(v) || v != "success")
       problems <- c(problems, sprintf("%s: %s is %s", b, s,
                                       if (is.null(v) || is.na(v)) "missing" else v))
   }
-  for (r in setdiff(rows, c(own, grep("^\\[info\\]", rows, value = TRUE)))) {
+  if (!b %in% builds) next # no probes
+  for (r in gated) {
     if (!identical(unname(cell(b, r)), unname(cell(ref, r))))
       problems <- c(problems, sprintf("%s: %s is %s, glibc gives %s",
                                       b, r, cell(b, r), cell(ref, r)))
   }
-  if (is.na(g17_diff[[b]]) || g17_diff[[b]] != 0)
+  if (gate == "all" && (is.na(g17_diff[[b]]) || g17_diff[[b]] != 0))
     problems <- c(problems, sprintf("%s: %s %%.17g strings differ from glibc",
                                     b, g17_diff[[b]]))
 }
+## The new tests must fail unpatched, or they may not test the bug.
+for (b in grep("-unpatched$", checked, value = TRUE)) {
+  if (isTRUE(status[[b]]["newtest"] == "success"))
+    problems <- c(problems, sprintf("%s: the new tests pass unpatched", b))
+}
 ## A check that fails patched but passes unpatched is a regression.
-for (a in c("x86_64", "aarch64")) {
+for (a in c("x86_64", "aarch64", "linux")) {
   u <- status[[paste0(a, "-unpatched")]]["check-all"]
   p <- status[[paste0(a, "-patched")]]["check-all"]
   if (isTRUE(u == "success") && !isTRUE(p == "success"))
@@ -100,7 +117,7 @@ for (a in c("x86_64", "aarch64")) {
 
 out <- c(out, "", "## Verdict", "",
          if (length(problems)) paste("-", problems)
-         else "Both patched builds pass every step and match glibc.")
+         else "Every patched build passes every step and matches glibc on the gated probes.")
 writeLines(out)
 if (nzchar(summary_file)) write(out, summary_file, append = TRUE)
 if (length(problems)) quit(status = 1)

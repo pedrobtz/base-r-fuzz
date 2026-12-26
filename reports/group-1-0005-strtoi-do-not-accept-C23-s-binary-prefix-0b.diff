@@ -1,0 +1,97 @@
+From 1eab0ee56324c7d8c2cc782da159d5614f2dd291 Mon Sep 17 00:00:00 2001
+From: pedrobtz <pedrobtz@gmail.com>
+Date: Sat, 26 Dec 2026 08:37:47 +0100
+Subject: [PATCH 5/5] strtoi(): do not accept C23's binary prefix 0b
+
+strtoi() passes strtol() through.  With glibc 2.38 or later and R built
+as C23 (the default of GCC 15), strtol() accepts the prefix 0b or 0B in
+bases 0 and 2, so strtoi("0b101") and strtoi("0b101", 2L) gave 5 there
+and NA elsewhere: ?strtoi gives only the octal and hexadecimal prefixes.
+
+Give NA for that prefix in bases 0 and 2, as before C23, on all
+platforms, and say so in ?strtoi.  Other bases, and strings without
+the prefix, are passed to strtol() as before.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ doc/NEWS.Rd                    |  6 ++++++
+ src/library/base/man/strtoi.Rd |  3 +++
+ src/main/character.c           |  9 +++++++++
+ tests/reg-tests-1e.R           | 13 +++++++++++++
+ 4 files changed, 31 insertions(+)
+
+diff --git a/doc/NEWS.Rd b/doc/NEWS.Rd
+index f3e1bd4725..a4434b9951 100644
+--- a/doc/NEWS.Rd
++++ b/doc/NEWS.Rd
+@@ -762,6 +762,12 @@
+       \code{"0x."} or \code{"0xp3"} which gave \code{0}, nor with a
+       second point, as in \code{"0x1.8.8"}; nor does the parser accept
+       \code{0x.} as a constant.
++
++      \item \code{strtoi(x, base)} for \code{base} \code{0L} or
++      \code{2L} gives \code{NA} on all platforms for strings with the
++      prefix \code{0b} of C23, as documented now.  With \I{glibc} 2.38
++      or later and \R built as C23, \code{strtoi("0b101")} gave
++      \code{5}.
+     }
+   }
+ }
+diff --git a/src/library/base/man/strtoi.Rd b/src/library/base/man/strtoi.Rd
+index 45eda7aa2f..9ffac82c07 100644
+--- a/src/library/base/man/strtoi.Rd
++++ b/src/library/base/man/strtoi.Rd
+@@ -27,6 +27,9 @@
+   followed by \samp{x} or \samp{X}) and hexadecimal constants (prefix
+   \samp{0x} or \samp{0X}) are interpreted as base \code{8} and
+   \code{16}; all other strings are interpreted as base \code{10}.
++  The prefix \samp{0b} or \samp{0B} of binary constants, which C23
++  allows for bases \code{0} and \code{2}, is not accepted: such strings
++  give \code{NA} on all platforms.
+ 
+   For a base greater than \code{10}, letters \samp{a} to \samp{z} (or
+   \samp{A} to \samp{Z}) are used to represent \code{10} to \code{35}.
+diff --git a/src/main/character.c b/src/main/character.c
+index e0bfcc1b64..d3450057f5 100644
+--- a/src/main/character.c
++++ b/src/main/character.c
+@@ -1787,6 +1787,15 @@ static int strtoi(SEXP s, int base)
+ {
+     if(s == NA_STRING || CHAR(s)[0] == '\0') return(NA_INTEGER);
+ 
++    /* C23's strtol() accepts a prefix 0b or 0B in bases 0 and 2.  The
++       'b' used to end the number, giving NA: keep that everywhere. */
++    if(base == 0 || base == 2) {
++	const char *p = CHAR(s);
++	while (isspace((unsigned char) *p)) p++;
++	if (*p == '+' || *p == '-') p++;
++	if (p[0] == '0' && (p[1] == 'b' || p[1] == 'B')) return(NA_INTEGER);
++    }
++
+     /* strtol might return extreme values on error */
+     errno = 0;
+     char *endp;
+diff --git a/tests/reg-tests-1e.R b/tests/reg-tests-1e.R
+index 908c9f82af..2fad5f9c6a 100644
+--- a/tests/reg-tests-1e.R
++++ b/tests/reg-tests-1e.R
+@@ -5087,6 +5087,19 @@ for(s in c("0x.", "0x.p1", "0x.L", "0x.i"))
+ ## accepted 0x. as 0, in R <= 4.6.2
+ 
+ 
++## strtoi() accepted the binary prefix 0b of C23 where strtol() does
++x <- c("0b101", "0B101", " -0b1", "+0b1", "0b")
++stopifnot(exprs = {
++    is.na(strtoi(x))
++    is.na(strtoi(x, 2L))
++    identical(strtoi(c("101", " -101", "0101"), 2L), c(5L, -5L, 5L))
++    identical(strtoi(c("0x1f", "017", "0", "-0"), 0L), c(31L, 15L, 0L, 0L))
++    identical(strtoi("0b101", 16L), 45313L)
++    identical(strtoi("0b", 36L), 11L)
++})
++## gave 5 5 -1 1 NA with glibc >= 2.38 for R built as C23, in R <= 4.6.2
++
++
+ 
+ 
+ ## keep at end
