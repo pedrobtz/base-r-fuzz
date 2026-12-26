@@ -147,7 +147,9 @@ gen_value <- function(state, depth) {
 # -0 and -NaN are made from their bits. Written as constants next to 0
 # and NaN, R's byte compiler (which the JIT applies to this function after
 # its first calls) folds c(0, -0) to c(0, 0) and c(NaN, -NaN) to
-# c(NaN, NaN), so the same input would decode differently in one process.
+# c(NaN, NaN), so the same input would decode differently in one process
+# (pedrobtz/r-bugs#29). corpus/deparse_roundtrip/seed-minus-zero decodes
+# to -0 through here.
 special_doubles <- function() {
   from_bits <- function(hi) readBin(as.raw(c(0, 0, 0, 0, 0, 0, hi)), "double", size = 8L, endian = "little")
   c(
