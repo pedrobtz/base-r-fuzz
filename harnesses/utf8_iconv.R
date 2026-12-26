@@ -85,14 +85,18 @@ documented <- list(
   )
 )
 
-# win_iconv converts some characters latin1 cannot hold to a "best fit"
-# (U+01D3 to "U") instead of failing. ?iconv, Value: "If conversion fails
-# for an element that element of the result is set to NA_character_. (NB:
-# whether conversion fails is implementation-specific.)" So on Windows a
-# character that iconv() converts to latin1 on its own counts as
-# representable, as what it converts to; everything else is checked as
-# elsewhere.
-best_fit <- platform %in% c("windows-x86_64", "windows-aarch64")
+# Some characters latin1 cannot hold are converted rather than failing:
+# win_iconv gives a "best fit" (U+01D3 to "U"), and glibc and macOS's
+# iconv drop the tag characters U+E0000..U+E007F (they convert to
+# nothing). ?iconv, Value: "If conversion fails for an element that
+# element of the result is set to NA_character_. (NB: whether conversion
+# fails is implementation-specific.)" So on these platforms a character
+# that iconv() converts to latin1 on its own counts as representable, as
+# what it converts to; everything else is checked as elsewhere.
+best_fit <- platform %in% c(
+  "windows-x86_64", "windows-aarch64", # best fit
+  "linux-x86_64", "macos-aarch64" # tag characters dropped
+)
 best_fit_cache <- new.env()
 best_fit_of <- function(cp) {
   key <- as.character(cp)
