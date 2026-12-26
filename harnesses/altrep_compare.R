@@ -79,17 +79,18 @@
 #
 # Every check runs on every input. Each failing check gives one line,
 # "<check>[ (<arguments>)]: <aspect>: <kind>: <class>": the check, the
-# arguments that select a different code path (decreasing and na.last for
-# sort and order, the kind of index for [, [<- and [[), the aspect (value,
-# warnings, error, original), the kind of difference (zero sign, NA vs
-# NaN, length, type, ...) and the class of the vector: its ALTREP class
-# and a wrapper's metadata (sorted increasing or decreasing, or unknown,
-# and the no-NA flag; not where srt puts NA) and what it wraps, from
-# .Internal(inspect()), then empty, length 1, NA, the attributes it has
-# (names, dim; not the "a" that structure() sets), for compact sequences
-# integer limits (an element within 600 of +-.Machine$integer.max or
-# past it) or past 2^53, and "options changed" for strings converted
-# under other options.
+# arguments that select a different code path (na.last NA for sort and
+# order, which removes NAs; the kind of index for [, [<- and [[), the
+# aspect (value, warnings, error, original), the kind of difference
+# (zero sign, NA vs NaN, length, type, ...) and the class of the vector:
+# its ALTREP class, "(sorted)" for a wrapper whose sortedness is known,
+# and what a wrapper wraps, from .Internal(inspect()), then one edge,
+# the first of: with dim, past 2^53 or integer limits (an element within
+# 600 of +-.Machine$integer.max or past it) for compact sequences, NA,
+# "options changed" for strings converted under other options, empty,
+# length 1, with attributes (other than the "a" that structure() sets).
+# The direction of a sort, the no-NA flag and the other edges are left
+# out: each split one bug into many fingerprints.
 # Never the value. Two checks come before the others: "construct <base>:
 # <kind>: <start class>" compares a sequence with arithmetic, and "step
 # <step>: <aspect>: <kind>: <class>" reports the first step whose ALTREP
@@ -266,8 +267,7 @@ altrep_class_of <- function(x) {
     } else {
       "ordinary"
     }
-    no_na <- length(meta) && meta[[3L]] == "1"
-    out <- sprintf("%s (%s%s) of %s", out, if (srt == "unknown") "sortedness unknown" else paste("sorted", srt), if (no_na) ", no NA" else "", what)
+    out <- sprintf("%s%s of %s", out, if (srt == "unknown") "" else " (sorted)", what)
   } else if (out == "deferred_string") {
     src <- if (length(lines) >= 2L) lines[[2L]] else ""
     out <- paste(out, "of", if (grepl("(compact)", src, fixed = TRUE)) {
@@ -279,27 +279,42 @@ altrep_class_of <- function(x) {
   out
 }
 
+# One edge per vector, the first that applies, so that a bug is not split
+# by every combination of them.
 edge_class <- function(ref, case, cls = "") {
-  out <- character()
   n <- length(ref)
-  if (n == 0L) out <- "empty"
-  if (n == 1L) out <- "length 1"
-  if (is.atomic(ref) && anyNA(ref)) out <- c(out, "NA")
   a <- setdiff(names(attributes(ref)), "a")
-  if (length(a)) out <- c(out, paste("with", paste(a, collapse = " and ")))
+  if ("dim" %in% a) {
+    return("with dim")
+  }
   # The limits of the integer type and 2^53 belong to compact sequences;
   # for other vectors they would only split one bug's fingerprints.
   if (is.numeric(ref) && grepl("compact", cls, fixed = TRUE)) {
     v <- abs(unclass(ref)[is.finite(unclass(ref))])
     if (any(v > 2^53)) {
-      out <- c(out, "past 2^53")
-    } else if (any(v >= ar_M - 600 & v <= ar_M + 601)) {
-      out <- c(out, "integer limits")
+      return("past 2^53")
+    }
+    if (any(v >= ar_M - 600 & v <= ar_M + 601)) {
+      return("integer limits")
     }
   }
+  if (is.atomic(ref) && anyNA(ref)) {
+    return("NA")
+  }
   o <- case$opts
-  if (is.character(ref) && (o$scipen_after != o$scipen || o$OutDec_after != o$OutDec)) out <- c(out, "options changed")
-  out
+  if (is.character(ref) && (o$scipen_after != o$scipen || o$OutDec_after != o$OutDec)) {
+    return("options changed")
+  }
+  if (n == 0L) {
+    return("empty")
+  }
+  if (n == 1L) {
+    return("length 1")
+  }
+  if (length(a)) {
+    return("with attributes")
+  }
+  character()
 }
 
 # The class of the vector after the base and k steps.
@@ -457,7 +472,7 @@ checks <- list(
 check_args <- function(name, p) {
   switch(name,
     sort = ,
-    order = sprintf(" (decreasing %s, na.last %s)", p$decreasing, p$na.last),
+    order = if (is.na(p$na.last)) " (na.last NA)" else "",
     "[" = sprintf(" (%s)", p$index$kind),
     "[<-" = sprintf(" (%s, %s)", p$write$kind, if (is.null(p$value)) "NULL" else typeof(p$value)),
     ""

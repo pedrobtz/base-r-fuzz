@@ -360,7 +360,7 @@ step_label <- function(s) {
   f <- if (is.call(s)) as.character(s[[1L]])[[1L]] else "?"
   if (f == "sort") {
     a <- as.list(s)
-    sprintf("sort (decreasing %s, na.last %s)", isTRUE(a$decreasing), a$na.last)
+    if (identical(a$na.last, NA)) "sort (na.last NA)" else "sort"
   } else if (f == "[") {
     sprintf("[ (%s)", paste(deparse(s[[3L]]), collapse = ""))
   } else if (f == "{") {
