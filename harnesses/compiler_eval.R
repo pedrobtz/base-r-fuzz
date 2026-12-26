@@ -70,9 +70,10 @@
 # compile O0, jit, ...), the run (first or second), the aspect (value,
 # visible, warnings, error, locals, enclosing, or compile when the
 # compiler itself failed), the kind of difference (zero sign, length,
-# type, ...) and the class: the functions and special forms of the
-# program after shrinking it to the smallest one bc_shrink() finds that
-# still fails that way. Never the value.
+# type, ...) and the class: the main construct of the program after
+# shrinking it to the smallest one bc_shrink() finds that still fails
+# that way (class_priority below), with "argument missing" or
+# "argument default" when the call needs one. Never the value.
 library(zufuzz)
 
 local({
@@ -270,9 +271,13 @@ same_missing_arg <- function(a, b) {
 # "<aspect>: <kind>".
 compare_runs <- function(want, got) {
   out <- character()
-  vk <- value_kinds(want$value, got$value)
-  if (length(vk)) out <- c(out, paste("value", vk, sep = ": "))
-  if (!identical(want$visible, got$visible)) out <- c(out, "visible: differs")
+  # The value and visibility count only when neither side failed: when
+  # one did, the error check below says so.
+  if (is.null(want$error) && is.null(got$error)) {
+    vk <- value_kinds(want$value, got$value)
+    if (length(vk)) out <- c(out, paste("value", vk, sep = ": "))
+    if (!identical(want$visible, got$visible)) out <- c(out, "visible: differs")
+  }
   if (!identical(want$warnings, got$warnings)) {
     out <- c(out, paste("warnings:", if (length(want$warnings) != length(got$warnings)) {
       if (length(got$warnings) > length(want$warnings)) "extra" else "missing"
@@ -334,10 +339,39 @@ classify <- function(p, mode, diff) {
     return("constant pool")
   }
   small <- bc_shrink(p, function(q) diff %in% tryCatch(mode_diffs(q, mode), error = function(e) character()))
+  # A smaller program can show only the constant pool where the whole
+  # one also showed something else.
+  if (!diff %in% mode_diffs(bc_unconstify(small), mode)) {
+    return("constant pool")
+  }
   cons <- bc_constructs(small)
-  if (length(cons) > 6L) cons <- c(cons[1:6], "...")
-  if (!length(cons)) "constants only" else paste(cons, collapse = " ")
+  key <- intersect(class_priority, cons)
+  shape <- grep("^argument ", cons, value = TRUE)
+  if (length(key)) {
+    paste(c(key[[1L]], shape), collapse = ", ")
+  } else if (!length(cons)) {
+    "constants only"
+  } else {
+    paste(c("other", cons[seq_len(min(6L, length(cons)))]), collapse = " ")
+  }
 }
+
+# The class is the first of these the shrunk program still uses, and
+# whether it needs a missing or default argument: the shrinker cannot
+# always remove the scaffolding around a construct (an assignment that
+# holds the value, a loop the JIT needs), so the whole list of
+# constructs would give one bug a new fingerprint on most inputs. The
+# special forms and functions come first, the most specific first.
+class_priority <- unique(c(
+  "switch", "log", "log2", "log10", "log1p", "expm1",
+  "floor", "ceiling", "sign", "sqrt", "exp", "cos", "sin", "tan", "acos", "asin", "atan",
+  "cosh", "sinh", "tanh", "acosh", "asinh", "atanh", "lgamma", "gamma", "digamma",
+  "trigamma", "cospi", "sinpi", "tanpi", "abs", "trunc", "round", "signif",
+  "return", bc_math1, bc_math2, bc_summary, "rep", "rep_len", "rep.int", "seq_len", ":", "vector", "attr",
+  "[[", "[", "$", bc_arith, bc_compare, "&", "|", "&&", "||", "!",
+  "if", "for", "while", "repeat", "break", "next", "{",
+  c(outer(c("<-", "=", "<<-"), c("var", "index", "dollar", "names_index", "nested", "attr", "names", "length"), paste))
+))
 
 test_one_input <- function(data) {
   p <- decode_program(data)

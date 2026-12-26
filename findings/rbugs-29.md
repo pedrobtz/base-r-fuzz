@@ -32,13 +32,13 @@ the same mechanism and behaviour (`-(0 * 0)` compiled), with the
 
 ## Fingerprints
 
-In `findings/known.tsv`: `pedrobtz/r-bugs#29` (56 rows, `*`), the
+In `findings/known.tsv`: `pedrobtz/r-bugs#29` (189 rows, `*`), the
 `compiler_eval` fingerprints of class `constant pool`: a difference
 that goes away when the constants holding a zero are moved into
 variables. It shows at optimize levels 1 to 3, not 0, and through the
 JIT. `deparse_roundtrip` has none: its decoder builds -0 and -NaN from
-their bits, and a `-0` seed replays it. `corpus/compiler_eval/r-bugs-29-minus-zero`
-replays it in `compiler_eval`.
+their bits, and a `-0` seed replays it. In `compiler_eval`,
+`corpus/compiler_eval/r-bugs-29-minus-zero` replays it.
 
 ## Evidence
 
