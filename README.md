@@ -30,6 +30,8 @@ pedrobtz/r-bugs. [PLAN.md](PLAN.md) has the design and the stages.
   `oracle/tests/` checks the oracle itself, the UTF-8 code against
   published test vectors.
 - `corpus/<name>/`: seeds, plus every input that ever found a bug.
+- `findings/README.md`: the catalogue of every bug found, one row per
+  bug with its Bugzilla status, and `findings/<id>.md`, a note per bug.
 - `findings/known.tsv`: the fingerprints of bugs already reported.
 - `scripts/run.R`: the runner.
 

@@ -1,0 +1,115 @@
+# Findings
+
+Every bug base-r-fuzz has found, one row per distinct bug. Each id
+links to a note with the minimal reproduction, the cause where known,
+the Bugzilla check and the evidence. `known.tsv` is what the runner
+reads; the last column says which of its rows belong to the bug.
+
+An id is `rbugs-<n>` for the pedrobtz/r-bugs draft it belongs to, with
+a letter when one draft holds several bugs. Ids are stable: a bug keeps
+its id when it is filed or fixed, and the row is updated.
+
+The Bugzilla column is the result of Stage 0's check of R's Bugzilla
+and R-devel's NEWS and svn log, on 2026-12-26. None of the drafts is
+filed yet. A duplicate has the same function and the same behaviour;
+related means an earlier report on the same code or input that does
+not cover this behaviour.
+
+There are 48 bugs. 6 duplicate an open or closed report,
+3 are already fixed in R-devel, 12 are related to an
+earlier report, and 27 have no prior report.
+
+## Catalogue
+
+| id | stage | harness | platforms | R versions | summary | r-bugs | Bugzilla | known.tsv |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [rbugs-4a](rbugs-4a.md) | 2 | decimal_parse, double_roundtrip, deparse_roundtrip, integer_parse | macOS arm64, Windows arm64 | 4.6.2, R-devel | `R_strtod` is not correctly rounded where long double is double; DBL_MAX parses to Inf | [#4](https://github.com/pedrobtz/r-bugs/issues/4) | duplicate of [PR#19091](https://bugs.r-project.org/show_bug.cgi?id=19091) (CONFIRMED, open) | `pedrobtz/r-bugs#4` rows whose note starts "R_strtod accumulates" |
+| [rbugs-4b](rbugs-4b.md) | 2 | double_format, double_roundtrip, deparse_roundtrip | Windows arm64, Windows x64 | 4.6.2, R-devel | Windows: `sprintf()`/`format()` digits are wrong beyond about 15 significant digits (trio) | [#4](https://github.com/pedrobtz/r-bugs/issues/4) | no prior report | `pedrobtz/r-bugs#4` rows whose note starts "trio" |
+| [rbugs-4c](rbugs-4c.md) | 2 | none (found while checking the patch in PR #3) | Windows arm64 | R-devel r91158 | Windows arm64: `sprintf("%a", DBL_MAX)` writes `0x0.fffffffffffff8p+1024` | [#4](https://github.com/pedrobtz/r-bugs/issues/4) | no prior report | none: no harness checks the form of `%a` output, only its value |
+| [rbugs-5](rbugs-5.md) | 2 | decimal_parse, double_format, deparse_roundtrip | all | 4.6.2 only | Hex constants with a binary exponent of -1024 or less parse to 0 | [#5](https://github.com/pedrobtz/r-bugs/issues/5) | fixed in R-devel [r90993](https://github.com/r-devel/r-svn/commit/da97fedef7f2e3e99da26c4d6fd67595afde0cfb) ([PR#19342](https://bugs.r-project.org/show_bug.cgi?id=19342), CLOSED FIXED) | `pedrobtz/r-bugs#5` |
+| [rbugs-6](rbugs-6.md) | 2 | decimal_parse | all | 4.6.2, R-devel | Decimal strings with very many digits give NaN for representable values | [#6](https://github.com/pedrobtz/r-bugs/issues/6) | duplicate of [PR#19353](https://bugs.r-project.org/show_bug.cgi?id=19353) item 1 (UNCONFIRMED, open; the maintainer's own report) | `pedrobtz/r-bugs#6` |
+| [rbugs-7](rbugs-7.md) | 2 | decimal_parse | Linux x86_64, Windows x64 | 4.6.2, R-devel | x86_64: `R_strtod` is 1 ulp off on halfway, long and some short inputs | [#7](https://github.com/pedrobtz/r-bugs/issues/7) | duplicate of [PR#19091](https://bugs.r-project.org/show_bug.cgi?id=19091) comment 8 (open) | `pedrobtz/r-bugs#7` |
+| [rbugs-8](rbugs-8.md) | 4 | utf8_iconv | all | 4.6.2, R-devel | `iconv(toRaw = TRUE)` returns a failed raw element unchanged instead of NULL | [#8](https://github.com/pedrobtz/r-bugs/issues/8) | no prior report | `pedrobtz/r-bugs#8` |
+| [rbugs-9](rbugs-9.md) | 4 | utf8_iconv | all | 4.6.2, R-devel | `iconv(sub =)` writes the substitute into UTF-16/32 output as raw ASCII bytes | [#9](https://github.com/pedrobtz/r-bugs/issues/9) | no prior report | `pedrobtz/r-bugs#9` |
+| [rbugs-10a](rbugs-10a.md) | 4 | utf8_iconv | all | R-devel | `iconv(sub = "Unicode"/"c99")` treats U+FFFE and U+FFFF as invalid bytes | [#10](https://github.com/pedrobtz/r-bugs/issues/10) | no prior report; related to [PR#19207](https://bugs.r-project.org/show_bug.cgi?id=19207) | `pedrobtz/r-bugs#10` |
+| [rbugs-10b](rbugs-10b.md) | 4 | utf8_iconv | all | 4.6.2 only | `iconv(sub = "Unicode"/"c99")` never returns on bytes `utf8toucs()` cannot decode | [#10](https://github.com/pedrobtz/r-bugs/issues/10) | fixed in R-devel [r90659](https://github.com/r-devel/r-svn/commit/cf22bdfad2161aa9b2f8e79b786b68588936d722) ([PR#19207](https://bugs.r-project.org/show_bug.cgi?id=19207), CLOSED FIXED) | `R PR#19207` |
+| [rbugs-11](rbugs-11.md) | 4 | utf8_iconv | all (output differs on Windows) | R-devel | `iconv(sub = "Unicode"/"c99")` names ill-formed bytes past U+10FFFF as code points | [#11](https://github.com/pedrobtz/r-bugs/issues/11) | no prior report; related to [PR#19206](https://bugs.r-project.org/show_bug.cgi?id=19206) and [PR#19207](https://bugs.r-project.org/show_bug.cgi?id=19207) | `pedrobtz/r-bugs#11` |
+| [rbugs-12](rbugs-12.md) | 4 | utf8_decode | Windows x64, Windows arm64 | 4.6.2, R-devel | Windows: `nchar()` counts a character outside the BMP as 2 in native strings | [#12](https://github.com/pedrobtz/r-bugs/issues/12) | no prior report; related to [PR#19119](https://bugs.r-project.org/show_bug.cgi?id=19119) | `pedrobtz/r-bugs#12` |
+| [rbugs-13](rbugs-13.md) | 4 | utf8_decode | Linux (glibc) | 4.6.2, R-devel | Linux: `nchar(allowNA = TRUE)` counts invalid UTF-8 past U+10FFFF as a character | [#13](https://github.com/pedrobtz/r-bugs/issues/13) | no prior report | `pedrobtz/r-bugs#13` |
+| [rbugs-14a](rbugs-14a.md) | 3 | deparse_roundtrip | all | 4.6.2, R-devel | `deparse()` of a complex number with an NA part loses the other part's digits | [#14](https://github.com/pedrobtz/r-bugs/issues/14) | no prior report | `pedrobtz/r-bugs#14` rows with classes `NA and *` |
+| [rbugs-14b](rbugs-14b.md) | 3 | deparse_roundtrip | all | 4.6.2, R-devel | `deparse()` writes a complex constant in a call as `0+1i`, which parses as a call to `+` | [#14](https://github.com/pedrobtz/r-bugs/issues/14) | no prior report | `pedrobtz/r-bugs#14` rows with classes `call with a complex constant*` |
+| [rbugs-14c](rbugs-14c.md) | 3 | deparse_roundtrip | all | 4.6.2, R-devel | `deparse(c(NA_complex_, 1i))` writes `NA`, which reads back with imaginary part 0 | [#14](https://github.com/pedrobtz/r-bugs/issues/14) | no prior report | `pedrobtz/r-bugs#14` rows with classes `list`, `expression`, `complex`, `closure` |
+| [rbugs-14d](rbugs-14d.md) | 3 | deparse_roundtrip | all | 4.6.2, R-devel | `deparse()` of a complex number loses a `-0` part | [#14](https://github.com/pedrobtz/r-bugs/issues/14) | no prior report | `pedrobtz/r-bugs#14` rows whose note ends "(a -0 part)" |
+| [rbugs-15a](rbugs-15a.md) | 3 | deparse_roundtrip | all | 4.6.2, R-devel | A backslash in a name is not escaped by `deparse()` | [#15](https://github.com/pedrobtz/r-bugs/issues/15) | duplicate of [PR#18769](https://bugs.r-project.org/show_bug.cgi?id=18769) (CONFIRMED, open) | `pedrobtz/r-bugs#15` rows with classes `* with a backslash` |
+| [rbugs-15b](rbugs-15b.md) | 3 | deparse_roundtrip | all | 4.6.2, R-devel | A backtick in a vector name is not escaped, so the output does not parse | [#15](https://github.com/pedrobtz/r-bugs/issues/15) | no prior report; related to [PR#18769](https://bugs.r-project.org/show_bug.cgi?id=18769) and [PR#15621](https://bugs.r-project.org/show_bug.cgi?id=15621) | `pedrobtz/r-bugs#15` rows with classes `names non-syntactic`, `attribute named non-syntactic` |
+| [rbugs-15c](rbugs-15c.md) | 3 | deparse_roundtrip | all | 4.6.2, R-devel | A carriage return in a name comes back from `dput()`/`dget()` as a line feed | [#15](https://github.com/pedrobtz/r-bugs/issues/15) | no prior report | `pedrobtz/r-bugs#15` rows with classes `* non-printable` |
+| [rbugs-15d](rbugs-15d.md) | 3 | deparse_roundtrip | all | 4.6.2, R-devel | A non-syntactic attribute name is backticked inside quotes: `structure(1, "`a b`" = 2)` | [#15](https://github.com/pedrobtz/r-bugs/issues/15) | no prior report | `pedrobtz/r-bugs#15` rows with classes `attribute named *` |
+| [rbugs-15e](rbugs-15e.md) | 3 | deparse_roundtrip | all | 4.6.2, R-devel | `deparse()` mixes `\u` and octal escapes in one string, which the parser refuses | [#15](https://github.com/pedrobtz/r-bugs/issues/15) | no prior report | `pedrobtz/r-bugs#15` rows with classes `native*` and string classes |
+| [rbugs-15f](rbugs-15f.md) | 3 | deparse_roundtrip | all | 4.6.2, R-devel | `deparse()` writes `\u` escapes inside backticks, which the parser refuses | [#15](https://github.com/pedrobtz/r-bugs/issues/15) | no prior report | `pedrobtz/r-bugs#15` rows with classes `symbol *` and `call function *` |
+| [rbugs-15g](rbugs-15g.md) | 3 | deparse_roundtrip | all | 4.6.2, R-devel | `deparse()` of a name with invalid bytes errors with "invalid multibyte string" | [#15](https://github.com/pedrobtz/r-bugs/issues/15) | no prior report | `pedrobtz/r-bugs#15` rows with classes `* invalid` |
+| [rbugs-16a](rbugs-16a.md) | 3 | deparse_roundtrip | all | 4.6.2 (fixed in R-devel) | A call to `=` deparses without parentheses: `quote(x = 1)` and `expression(x = 1)` | [#16](https://github.com/pedrobtz/r-bugs/issues/16) | fixed in R-devel [r90982](https://github.com/r-devel/r-svn/commit/6fa92ec00c562ce60e297c6319d94ce66573544a) ([PR#19352](https://bugs.r-project.org/show_bug.cgi?id=19352), REOPENED for a `source()` side effect) | `pedrobtz/r-bugs#16` rows with class `` call `=` `` |
+| [rbugs-16b](rbugs-16b.md) | 3 | deparse_roundtrip | all | 4.6.2, R-devel | A named raw vector deparses as `as.raw(c(a = 0x01))`, which loses the names | [#16](https://github.com/pedrobtz/r-bugs/issues/16) | no prior report | `pedrobtz/r-bugs#16` rows with classes `names *` |
+| [rbugs-16c](rbugs-16c.md) | 3 | deparse_roundtrip | all | 4.6.2, R-devel | A pairlist with an empty element deparses so that `quote()` ends up in the value | [#16](https://github.com/pedrobtz/r-bugs/issues/16) | no prior report; related to [PR#16686](https://bugs.r-project.org/show_bug.cgi?id=16686) | `pedrobtz/r-bugs#16` rows with classes `pairlist`, `pairlist, attributes` |
+| [rbugs-16d](rbugs-16d.md) | 3 | deparse_roundtrip | all | 4.6.2, R-devel | `a -> function() b` deparses as `function() b <- a`, a different expression | [#16](https://github.com/pedrobtz/r-bugs/issues/16) | no prior report | `pedrobtz/r-bugs#16` rows with classes `` call `function` ``, `` call `<-` `` |
+| [rbugs-16e](rbugs-16e.md) | 3 | deparse_roundtrip | all | 4.6.2, R-devel | `deparse()` puts parentheses around a compound assignment target | [#16](https://github.com/pedrobtz/r-bugs/issues/16) | no prior report | `pedrobtz/r-bugs#16` rows with classes `` call `<<-` ``, `` call `while` `` and other special forms |
+| [rbugs-16f](rbugs-16f.md) | 3 | none (seen while triaging Stage 3) | all | 4.6.2 | Malformed special forms deparse as valid ones: `` `if`(1) `` becomes `if (1) NULL` | [#16](https://github.com/pedrobtz/r-bugs/issues/16) | no prior report | none: the generator does not build malformed special forms |
+| [rbugs-17](rbugs-17.md) | 3 | serialize_roundtrip, deparse_roundtrip (the comparator) | all | 4.6.2, R-devel | `identical()` errors with protect stack overflow on two self-attributed environments | [#17](https://github.com/pedrobtz/r-bugs/issues/17) | no prior report; related to [PR#16441](https://bugs.r-project.org/show_bug.cgi?id=16441) | none: the generator now avoids these environments |
+| [rbugs-18](rbugs-18.md) | 3 | serialize_roundtrip, deparse_roundtrip (the generator) | all | 4.6.2, R-devel | Assigning a self-attributed environment into a list overflows the C stack and kills R | [#18](https://github.com/pedrobtz/r-bugs/issues/18) | no prior report; related to [PR#16441](https://bugs.r-project.org/show_bug.cgi?id=16441) | none: the generator now avoids these environments |
+| [rbugs-19](rbugs-19.md) | 5 | integer_parse | macOS arm64, Windows arm64 | 4.6.2, R-devel | arm64: `as.integer("NaN")` is 0 instead of NA | [#19](https://github.com/pedrobtz/r-bugs/issues/19) | no prior report | `pedrobtz/r-bugs#19` |
+| [rbugs-20](rbugs-20.md) | 5 | integer_parse | all | 4.6.2, R-devel | `R_strtod`'s hex branch accepts strings with no hex digits or two points | [#20](https://github.com/pedrobtz/r-bugs/issues/20) | no prior report; related to [PR#18805](https://bugs.r-project.org/show_bug.cgi?id=18805) and [PR#18819](https://bugs.r-project.org/show_bug.cgi?id=18819) | `pedrobtz/r-bugs#20` |
+| [rbugs-21](rbugs-21.md) | 5 | integer_format | all | 4.6.2, R-devel | `sprintf()` truncates `NA_integer_` to the precision: `"%.1d"` gives `"N"` | [#21](https://github.com/pedrobtz/r-bugs/issues/21) | no prior report | `pedrobtz/r-bugs#21` |
+| [rbugs-22a](rbugs-22a.md) | 5 | integer_format | all | 4.6.2, R-devel | `formatC()` right-justifies NA unless `flag` is exactly `"-"` | [#22](https://github.com/pedrobtz/r-bugs/issues/22) | no prior report | `pedrobtz/r-bugs#22` rows with note "formatC() left-justifies NA ..." |
+| [rbugs-22b](rbugs-22b.md) | 5 | integer_format | all | 4.6.2, R-devel | With `big.mark`, `format()` and `formatC()` exceed the requested width | [#22](https://github.com/pedrobtz/r-bugs/issues/22) | no prior report; related to [PR#9114](https://bugs.r-project.org/show_bug.cgi?id=9114) | `pedrobtz/r-bugs#22` rows with note "prettyNum() inserts big.mark after padding ..." |
+| [rbugs-22c](rbugs-22c.md) | 5 | integer_format | all | 4.6.2, R-devel | With `big.mark`, `formatC()` drops the blank of the `" "` flag | [#22](https://github.com/pedrobtz/r-bugs/issues/22) | no prior report | `pedrobtz/r-bugs#22` rows with note "prettyNum() ..." and the space flag |
+| [rbugs-23](rbugs-23.md) | 5 | integer_arith | all | 4.6.2, R-devel | `sum()` of several integer arguments returns double when a partial sum overflows | [#23](https://github.com/pedrobtz/r-bugs/issues/23) | no prior report; related to [PR#17372](https://bugs.r-project.org/show_bug.cgi?id=17372) | `pedrobtz/r-bugs#23` |
+| [rbugs-24](rbugs-24.md) | 5 | integer_format | Windows x64, Windows arm64 | 4.6.2, R-devel | Windows: `sprintf()` applies the space flag to `%o`/`%x`/`%X` | [#24](https://github.com/pedrobtz/r-bugs/issues/24) | no prior report | `pedrobtz/r-bugs#24` |
+| [rbugs-25](rbugs-25.md) | 6 | posixct_zones | macOS, Windows | 4.6.2, R-devel | `as.POSIXct(<character>)`: one time in a DST gap drops the time of day from every element | [#25](https://github.com/pedrobtz/r-bugs/issues/25) | duplicate of [PR#14845](https://bugs.r-project.org/show_bug.cgi?id=14845) (CLOSED FIXED, but the one reply calls it documented behaviour) | `pedrobtz/r-bugs#25` |
+| [rbugs-26](rbugs-26.md) | 6 | posixct_zones | all | 4.6.2, R-devel | `format(<POSIXct>, "%s")` counts from the session time zone, not the object's | [#26](https://github.com/pedrobtz/r-bugs/issues/26) | no prior report | `pedrobtz/r-bugs#26` |
+| [rbugs-27a](rbugs-27a.md) | 6 | posixct_utc | all | 4.6.2, R-devel | `as.character(<POSIXct>)` rounds to second 60 without carrying | [#27](https://github.com/pedrobtz/r-bugs/issues/27) | no prior report | `pedrobtz/r-bugs#27` rows with note "as.character() rounds sec to 60 ..." |
+| [rbugs-27b](rbugs-27b.md) | 6 | posixct_utc | all | 4.6.2, R-devel | `as.POSIXlt()` of a time in (-5.6e-17, 0) gives `sec = 60` | [#27](https://github.com/pedrobtz/r-bugs/issues/27) | no prior report; related to [PR#17667](https://bugs.r-project.org/show_bug.cgi?id=17667) | `pedrobtz/r-bugs#27` rows with note "d - floor(d) rounds to 1 ..." |
+| [rbugs-27c](rbugs-27c.md) | 6 | posixct_utc | all | 4.6.2, R-devel | `format(<POSIXct>, digits = n)` prints trailing zeros | [#27](https://github.com/pedrobtz/r-bugs/issues/27) | no prior report; related to [PR#17221](https://bugs.r-project.org/show_bug.cgi?id=17221) | `pedrobtz/r-bugs#27` rows with note "format(digits =) prints trailing zeros" |
+| [rbugs-28](rbugs-28.md) | 6 | date_civil | all | 4.6.2, R-devel | Fractional `Date`: `as.POSIXct()` keeps the fraction, `as.POSIXlt()` drops it | [#28](https://github.com/pedrobtz/r-bugs/issues/28) | no prior report | `pedrobtz/r-bugs#28` |
+| [rbugs-29](rbugs-29.md) | 3 | deparse_roundtrip (by accident) | all | 4.6.2, R-devel | The byte compiler folds `-0` to `0` in constants | [#29](https://github.com/pedrobtz/r-bugs/issues/29) | duplicate of [PR#19353](https://bugs.r-project.org/show_bug.cgi?id=19353) item 2 (UNCONFIRMED, open; the maintainer's own report) | none: the harness builds -0 and -NaN from their bits; a `-0` seed replays it |
+| [rbugs-30](rbugs-30.md) | 5 | integer_strtoi | Linux x86_64 (glibc 2.38 or later, R built as C23) | 4.6.2, R-devel | `strtoi()` accepts C23's `0b`/`0B` prefix on Linux | [#30](https://github.com/pedrobtz/r-bugs/issues/30) | no prior report | `pedrobtz/r-bugs#30` |
+
+R-devel means the CI jobs' R-devel, r91149 or later.
+
+## Not R bugs
+
+- **The Windows UCRT's `strtod()`** is not correctly rounded on strings
+  of more than about 768 significant digits, on x64 and arm64: a string
+  just above a tie rounds as the tie, and some 5000-digit strings are
+  several ulps off. Found by `decimal_parse`'s exact arithmetic as
+  `strtod: oracle` in Stage 2 (PR #5). The harness corrects the oracle
+  (see its header); nothing goes to r-bugs.
+- **Harness and oracle mistakes** found so far are listed in the pull
+  requests that fixed them: PR #6 (a `vapply()` names attribute in the
+  `substr()` check; a Table 3-7 predicate in the oracle test), PR #7
+  (the byte compiler's `-0` folding, now rbugs-29, made a decoder
+  nondeterministic) and PR #9 (date arithmetic compared as exact, an
+  off-by-one in the oracle's floor, an integer/double `identical()`).
+
+## Documented behaviour left out
+
+Differences that R's help documents are dropped where they are
+documented, with the citation in the harness:
+
+- `harnesses/utf8_iconv.R`, the `documented` table: macOS iconv passes
+  surrogates and sequences past U+10FFFF through, glibc passes forms
+  past U+10FFFF from UTF-8 to UTF-8 (`?iconv`), and on Windows CP1252's
+  undefined bytes and win_iconv's best fit to latin1 (`?Encoding`,
+  `?iconv`).
+- `harnesses/deparse_roundtrip.R` and `harnesses/lib/r_value.R`:
+  closures' environments, NaN payloads, complex numbers with a
+  non-finite part, latin1 marks, attribute order, formulas, names on
+  1-d arrays, all-`NULL` dimnames, and on Windows `dput()`'s CRLF and
+  CP1252's undefined bytes.
+- `harnesses/serialize_roundtrip.R`: decimal ASCII saves (`?save`) and
+  NaN payloads in both ASCII forms.
+- `harnesses/decimal_parse.R`: only the syntax both C99 and
+  `?NumericConstants` document; the UCRT correction above.
+- `harnesses/double_format.R`: past 17 significant digits C
+  (7.21.6.1) only requires a value between the 17-digit neighbours.
+- `harnesses/posixct_zones.R` (Stage 6): ambiguous local times whose
+  two instants share `isdst` are accepted either way
+  (`?DateTimeClasses`).
