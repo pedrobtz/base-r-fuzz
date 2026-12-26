@@ -1,4 +1,4 @@
-From 2ea88460a1b4f5c129a92e76f1cd8333279965d6 Mon Sep 17 00:00:00 2001
+From 52c8b80af40742ef6b37c09376e6344fbed6de18 Mon Sep 17 00:00:00 2001
 From: pedrobtz <pedrobtz@gmail.com>
 Date: Sat, 26 Dec 2026 08:36:11 +0100
 Subject: [PATCH 4/5] R_strtod(): hexadecimal numbers need a digit, and end at
@@ -26,13 +26,13 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  6 files changed, 39 insertions(+), 8 deletions(-)
 
 diff --git a/doc/NEWS.Rd b/doc/NEWS.Rd
-index b0dfb04340..bf0878bd19 100644
+index 71c5880dcf..f3e1bd4725 100644
 --- a/doc/NEWS.Rd
 +++ b/doc/NEWS.Rd
 @@ -756,6 +756,12 @@
        \code{NaN} or \code{Inf}, and hexadecimal numbers with more than
        53 significant bits are now rounded correctly, where they could be
-       rounded twice: item 1 of \PR{19353}.
+       rounded twice (item 1 of \PR{19353}).
 +
 +      \item \code{as.numeric()}, \code{scan()} and \code{type.convert()}
 +      no longer accept hexadecimal numbers without digits, such as

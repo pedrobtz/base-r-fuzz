@@ -1,5 +1,5 @@
 diff --git a/doc/NEWS.Rd b/doc/NEWS.Rd
-index de08dd3593..7f390ca45f 100644
+index de08dd3593..a4434b9951 100644
 --- a/doc/NEWS.Rd
 +++ b/doc/NEWS.Rd
 @@ -731,6 +731,43 @@
@@ -12,8 +12,8 @@ index de08dd3593..7f390ca45f 100644
 +      and the parser now convert decimal numbers to the nearest double,
 +      using the C library's \code{strtod()} for those the previous code
 +      could round wrongly.  Previously, \code{0.9999999999999999} gave
-+      \code{1} and \code{1.7976931348623157e308} gave \code{Inf},
-+      fixing \PR{19091}.
++      \code{1} and \code{1.7976931348623157e308} gave \code{Inf}
++      (\PR{19091}).
 +
 +      \item On all platforms, decimal numbers are now converted to the
 +      nearest double, the C library's \code{strtod()} converting all
@@ -30,7 +30,7 @@ index de08dd3593..7f390ca45f 100644
 +      \code{paste0("0x1.", strrep("0", 5000))}, no longer convert to
 +      \code{NaN} or \code{Inf}, and hexadecimal numbers with more than
 +      53 significant bits are now rounded correctly, where they could be
-+      rounded twice: item 1 of \PR{19353}.
++      rounded twice (item 1 of \PR{19353}).
 +
 +      \item \code{as.numeric()}, \code{scan()} and \code{type.convert()}
 +      no longer accept hexadecimal numbers without digits, such as

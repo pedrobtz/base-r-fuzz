@@ -1,4 +1,4 @@
-From 36ef43439d0032dc47cdbb8cd3c36282ccdf5374 Mon Sep 17 00:00:00 2001
+From 1eab0ee56324c7d8c2cc782da159d5614f2dd291 Mon Sep 17 00:00:00 2001
 From: pedrobtz <pedrobtz@gmail.com>
 Date: Sat, 26 Dec 2026 08:37:47 +0100
 Subject: [PATCH 5/5] strtoi(): do not accept C23's binary prefix 0b
@@ -21,7 +21,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  4 files changed, 31 insertions(+)
 
 diff --git a/doc/NEWS.Rd b/doc/NEWS.Rd
-index bf0878bd19..7f390ca45f 100644
+index f3e1bd4725..a4434b9951 100644
 --- a/doc/NEWS.Rd
 +++ b/doc/NEWS.Rd
 @@ -762,6 +762,12 @@

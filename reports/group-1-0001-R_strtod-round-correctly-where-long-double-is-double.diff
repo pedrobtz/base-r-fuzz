@@ -1,4 +1,4 @@
-From 5da0de407e4c87a9501c3b863ca8ab6a67b66886 Mon Sep 17 00:00:00 2001
+From 1b753342588ed9971042947fbcba52cd45bcc4cd Mon Sep 17 00:00:00 2001
 From: pedrobtz <pedrobtz@gmail.com>
 Date: Sat, 26 Dec 2026 08:03:31 +0100
 Subject: [PATCH 1/5] R_strtod(): round correctly where long double is double
@@ -31,7 +31,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  3 files changed, 202 insertions(+)
 
 diff --git a/doc/NEWS.Rd b/doc/NEWS.Rd
-index de08dd3593..87ebb49641 100644
+index de08dd3593..c9c6418637 100644
 --- a/doc/NEWS.Rd
 +++ b/doc/NEWS.Rd
 @@ -731,6 +731,14 @@
@@ -44,8 +44,8 @@ index de08dd3593..87ebb49641 100644
 +      and the parser now convert decimal numbers to the nearest double,
 +      using the C library's \code{strtod()} for those the previous code
 +      could round wrongly.  Previously, \code{0.9999999999999999} gave
-+      \code{1} and \code{1.7976931348623157e308} gave \code{Inf},
-+      fixing \PR{19091}.
++      \code{1} and \code{1.7976931348623157e308} gave \code{Inf}
++      (\PR{19091}).
      }
    }
  }

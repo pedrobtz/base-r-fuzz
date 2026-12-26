@@ -1,4 +1,4 @@
-From 43c16187cdccf967b6b2a3eb62f828534ee17f68 Mon Sep 17 00:00:00 2001
+From b21fae3ed03c1e501a94467781208eeb93e437da Mon Sep 17 00:00:00 2001
 From: pedrobtz <pedrobtz@gmail.com>
 Date: Sat, 26 Dec 2026 08:25:30 +0100
 Subject: [PATCH 2/5] R_strtod(): round correctly on every platform (PR#19091
@@ -30,13 +30,13 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  4 files changed, 63 insertions(+), 45 deletions(-)
 
 diff --git a/doc/NEWS.Rd b/doc/NEWS.Rd
-index 87ebb49641..67b9f9068e 100644
+index c9c6418637..11a1006e42 100644
 --- a/doc/NEWS.Rd
 +++ b/doc/NEWS.Rd
 @@ -739,6 +739,16 @@
        could round wrongly.  Previously, \code{0.9999999999999999} gave
-       \code{1} and \code{1.7976931348623157e308} gave \code{Inf},
-       fixing \PR{19091}.
+       \code{1} and \code{1.7976931348623157e308} gave \code{Inf}
+       (\PR{19091}).
 +
 +      \item On all platforms, decimal numbers are now converted to the
 +      nearest double, the C library's \code{strtod()} converting all

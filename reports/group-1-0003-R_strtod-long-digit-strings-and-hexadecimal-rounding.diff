@@ -1,4 +1,4 @@
-From 49c73ce74b309bf7edc5f1094b4bdc23e26ceb96 Mon Sep 17 00:00:00 2001
+From 9a89789d0f84250a7e418602a3ec5883977134ba Mon Sep 17 00:00:00 2001
 From: pedrobtz <pedrobtz@gmail.com>
 Date: Sat, 26 Dec 2026 08:33:08 +0100
 Subject: [PATCH 3/5] R_strtod(): long digit strings and hexadecimal rounding
@@ -30,7 +30,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  3 files changed, 86 insertions(+), 12 deletions(-)
 
 diff --git a/doc/NEWS.Rd b/doc/NEWS.Rd
-index 67b9f9068e..b0dfb04340 100644
+index 11a1006e42..71c5880dcf 100644
 --- a/doc/NEWS.Rd
 +++ b/doc/NEWS.Rd
 @@ -749,6 +749,13 @@
@@ -43,7 +43,7 @@ index 67b9f9068e..b0dfb04340 100644
 +      \code{paste0("0x1.", strrep("0", 5000))}, no longer convert to
 +      \code{NaN} or \code{Inf}, and hexadecimal numbers with more than
 +      53 significant bits are now rounded correctly, where they could be
-+      rounded twice: item 1 of \PR{19353}.
++      rounded twice (item 1 of \PR{19353}).
      }
    }
  }
