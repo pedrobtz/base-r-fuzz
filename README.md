@@ -26,7 +26,11 @@ pedrobtz/r-bugs. [PLAN.md](PLAN.md) has the design and the stages.
   harness.
 - `oracle/`: an R package whose C code calls the C runtime's `snprintf()`
   and `strtod()` (`oracle::c_snprintf()`, `oracle::c_strtod()`), so that
-  a harness can check R against an independent implementation. It also
+  a harness can check R against an independent implementation.
+  `c_strtod()` gives `strtod()` at most 26 significant digits of a
+  decimal and brackets longer ones exactly, as R patch group 1 does,
+  because the `strtod()` of macOS aborts on some long strings
+  (base-r-fuzz#20). It also
   has a strict UTF-8 decoder (`oracle::utf8_scan()`) and a UTF-8, UTF-16LE
   and UTF-32LE encoder (`oracle::utf_encode()`), written from the Unicode
   Standard. For the integer harnesses it calls `strtol()`

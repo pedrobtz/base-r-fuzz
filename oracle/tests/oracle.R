@@ -21,6 +21,24 @@ check(identical(c_snprintf("%.60e", 0.1), "1.00000000000000005551115123125782702
 check(identical(c_strtod("1.00000000000000011102230246251565404236316680908203125"), 1), "strtod of the tie above 1 rounds to even")
 check(identical(c_strtod("1.000000000000000111022302462515654042363166809082031250000001"), 1 + 2^-52), "strtod just above the tie above 1")
 check(identical(c_strtod("0x1.000000000000081p0"), 1 + 2^-52), "strtod of hex digits past 53 bits")
+# base-r-fuzz#20: macOS's strtod() aborts on this string (Apple Libc's
+# strtofp.c, divideMPByMP), so c_strtod() never gives strtod() more than
+# 26 significant digits. Just above a halfway point; padded zeros and a
+# partial parse must not reach strtod() either.
+abort_241 <- paste0(
+  "8.742502065409320310132526336969440795710003427145462965015937",
+  "06423657579722735873694689936307499846460891715336915016375574",
+  "62923297114559979738989714163846474040290200237152056271923046",
+  "00660971436454360627976711839437484741210937500000000001e-77"
+)
+check(identical(c_strtod(abort_241), 0x1.43f0a580dc5acp-253), "strtod of the 241-digit string macOS aborts on")
+check(identical(c_strtod(sub("1e-77$", "0e-77", abort_241)), 0x1.43f0a580dc5acp-253), "strtod of the halfway point below it, to even")
+check(identical(c_strtod(paste0("-", abort_241)), -0x1.43f0a580dc5acp-253), "strtod of it negated")
+check(is.na(c_strtod(paste0(abort_241, "x"))), "a partial parse of it is NA")
+check(identical(c_strtod(paste0("9007199254740993.", strrep("0", 3000))), 2^53), "strtod of a short tie padded with zeros")
+check(identical(c_strtod(paste0("0.", strrep("0", 400), "1e400")), 0.1), "strtod past leading zeros")
+check(identical(c_strtod(paste0("1797693134862315807937289714053034150799", strrep("9", 269))), Inf), "strtod above the tie at DBL_MAX")
+check(identical(c_strtod("1e-99999999999"), 0) && identical(c_strtod("-1e99999999999"), -Inf), "strtod of huge exponents")
 check(inherits(try(c_snprintf("%s", 1), silent = TRUE), "try-error"), "a non-float format is refused")
 
 cat("oracle self-test passed:", R.version.string, R.version$platform, "\n")
