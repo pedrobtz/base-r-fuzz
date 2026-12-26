@@ -1,4 +1,4 @@
-From 0e4eba1a69129e0c02ba9b207618dc8d4fd5ce3a Mon Sep 17 00:00:00 2001
+From 36ef43439d0032dc47cdbb8cd3c36282ccdf5374 Mon Sep 17 00:00:00 2001
 From: pedrobtz <pedrobtz@gmail.com>
 Date: Sat, 26 Dec 2026 08:37:47 +0100
 Subject: [PATCH 5/5] strtoi(): do not accept C23's binary prefix 0b

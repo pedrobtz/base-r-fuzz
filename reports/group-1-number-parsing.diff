@@ -146,10 +146,10 @@ index 87979c533e..4cbaecfe01 100644
  	    if (nd == 0) return ERROR;
  	    if (c == 'p' || c == 'P') {
 diff --git a/src/main/util.c b/src/main/util.c
-index 07500d74bb..e7014212ae 100644
+index 07500d74bb..4d244608e1 100644
 --- a/src/main/util.c
 +++ b/src/main/util.c
-@@ -2185,6 +2185,177 @@ attribute_hidden int Rf_AdobeSymbol2ucs2(int n)
+@@ -2185,6 +2185,184 @@ attribute_hidden int Rf_AdobeSymbol2ucs2(int n)
     documented in R-exts only since R 4.4.1 )
  */
  
@@ -178,9 +178,16 @@ index 07500d74bb..e7014212ae 100644
 +/* d[0..n) * 10^e, for digits d without leading zeros, n <= STRTOD_DIGITS + 1 */
 +static double short_strtod(const char *d, int n, int e)
 +{
-+    char buf[STRTOD_DIGITS + 16];
++    char buf[STRTOD_DIGITS + 16], *q = buf + n, rev[12];
++    unsigned int u = (e < 0) ? 0U - (unsigned int) e : (unsigned int) e;
++    int k = 0;
++
 +    memcpy(buf, d, n);
-+    snprintf(buf + n, sizeof(buf) - n, "e%d", e);
++    *q++ = 'e'; /* the exponent, without snprintf(), which takes longer */
++    if (e < 0) *q++ = '-';
++    do rev[k++] = (char) ('0' + u % 10); while (u /= 10);
++    while (k > 0) *q++ = rev[--k];
++    *q = '\0';
 +    return strtod(buf, NULL);
 +}
 +
@@ -327,7 +334,7 @@ index 07500d74bb..e7014212ae 100644
  double R_strtod5(const char *str, char **endptr, char dec,
  		 Rboolean NA, int exact)
  {
-@@ -2231,16 +2402,36 @@ double R_strtod5(const char *str, char **endptr, char dec,
+@@ -2231,16 +2409,36 @@ double R_strtod5(const char *str, char **endptr, char dec,
  
  	   Changed following PR#18805
  	 */
@@ -370,7 +377,7 @@ index 07500d74bb..e7014212ae 100644
  	}
  #define strtod_EXACT_CLAUSE						\
  	if(exact && ans > 0x1.fffffffffffffp52) {			\
-@@ -2280,18 +2471,16 @@ double R_strtod5(const char *str, char **endptr, char dec,
+@@ -2280,18 +2478,16 @@ double R_strtod5(const char *str, char **endptr, char dec,
  	if (ans != 0.0) { /* PR#15976:  allow big exponents on 0 */
  	    if(exph > 0)
  		expn -= exph;
@@ -394,7 +401,7 @@ index 07500d74bb..e7014212ae 100644
      for ( ; *p >= '0' && *p <= '9'; p++, ndigits++) ans = 10*ans + (*p - '0');
      if (*p == dec)
  	for (p++; *p >= '0' && *p <= '9'; p++, ndigits++, expn--)
-@@ -2302,6 +2491,7 @@ double R_strtod5(const char *str, char **endptr, char dec,
+@@ -2302,6 +2498,7 @@ double R_strtod5(const char *str, char **endptr, char dec,
  	goto done;
      }
      strtod_EXACT_CLAUSE;
@@ -402,7 +409,7 @@ index 07500d74bb..e7014212ae 100644
  
      if (*p == 'e' || *p == 'E') {
  	int ndigits = 0;
-@@ -2330,31 +2520,15 @@ double R_strtod5(const char *str, char **endptr, char dec,
+@@ -2330,31 +2527,15 @@ double R_strtod5(const char *str, char **endptr, char dec,
  	expn += expsign * n;
      }
  

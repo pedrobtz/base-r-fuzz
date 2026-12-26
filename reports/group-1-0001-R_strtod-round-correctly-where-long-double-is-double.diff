@@ -1,4 +1,4 @@
-From cd0f10e18521c683e4301afff4e671c500ac5a56 Mon Sep 17 00:00:00 2001
+From 5da0de407e4c87a9501c3b863ca8ab6a67b66886 Mon Sep 17 00:00:00 2001
 From: pedrobtz <pedrobtz@gmail.com>
 Date: Sat, 26 Dec 2026 08:03:31 +0100
 Subject: [PATCH 1/5] R_strtod(): round correctly where long double is double
@@ -26,9 +26,9 @@ Other platforms are unchanged.
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
  doc/NEWS.Rd          |   8 +++
- src/main/util.c      | 158 +++++++++++++++++++++++++++++++++++++++++++
+ src/main/util.c      | 165 +++++++++++++++++++++++++++++++++++++++++++
  tests/reg-tests-1e.R |  29 ++++++++
- 3 files changed, 195 insertions(+)
+ 3 files changed, 202 insertions(+)
 
 diff --git a/doc/NEWS.Rd b/doc/NEWS.Rd
 index de08dd3593..87ebb49641 100644
@@ -50,10 +50,10 @@ index de08dd3593..87ebb49641 100644
    }
  }
 diff --git a/src/main/util.c b/src/main/util.c
-index 07500d74bb..4c89269a4f 100644
+index 07500d74bb..c08952e9a4 100644
 --- a/src/main/util.c
 +++ b/src/main/util.c
-@@ -2185,6 +2185,152 @@ attribute_hidden int Rf_AdobeSymbol2ucs2(int n)
+@@ -2185,6 +2185,159 @@ attribute_hidden int Rf_AdobeSymbol2ucs2(int n)
     documented in R-exts only since R 4.4.1 )
  */
  
@@ -80,9 +80,16 @@ index 07500d74bb..4c89269a4f 100644
 +/* d[0..n) * 10^e, for digits d without leading zeros, n <= STRTOD_DIGITS + 1 */
 +static double short_strtod(const char *d, int n, int e)
 +{
-+    char buf[STRTOD_DIGITS + 16];
++    char buf[STRTOD_DIGITS + 16], *q = buf + n, rev[12];
++    unsigned int u = (e < 0) ? 0U - (unsigned int) e : (unsigned int) e;
++    int k = 0;
++
 +    memcpy(buf, d, n);
-+    snprintf(buf + n, sizeof(buf) - n, "e%d", e);
++    *q++ = 'e'; /* the exponent, without snprintf(), which takes longer */
++    if (e < 0) *q++ = '-';
++    do rev[k++] = (char) ('0' + u % 10); while (u /= 10);
++    while (k > 0) *q++ = rev[--k];
++    *q = '\0';
 +    return strtod(buf, NULL);
 +}
 +
@@ -206,7 +213,7 @@ index 07500d74bb..4c89269a4f 100644
  double R_strtod5(const char *str, char **endptr, char dec,
  		 Rboolean NA, int exact)
  {
-@@ -2292,6 +2438,7 @@ double R_strtod5(const char *str, char **endptr, char dec,
+@@ -2292,6 +2445,7 @@ double R_strtod5(const char *str, char **endptr, char dec,
      } // end {hexadecimal case}
  
      int ndigits = 0;
@@ -214,7 +221,7 @@ index 07500d74bb..4c89269a4f 100644
      for ( ; *p >= '0' && *p <= '9'; p++, ndigits++) ans = 10*ans + (*p - '0');
      if (*p == dec)
  	for (p++; *p >= '0' && *p <= '9'; p++, ndigits++, expn--)
-@@ -2302,6 +2449,7 @@ double R_strtod5(const char *str, char **endptr, char dec,
+@@ -2302,6 +2456,7 @@ double R_strtod5(const char *str, char **endptr, char dec,
  	goto done;
      }
      strtod_EXACT_CLAUSE;
@@ -222,7 +229,7 @@ index 07500d74bb..4c89269a4f 100644
  
      if (*p == 'e' || *p == 'E') {
  	int ndigits = 0;
-@@ -2330,6 +2478,16 @@ double R_strtod5(const char *str, char **endptr, char dec,
+@@ -2330,6 +2485,16 @@ double R_strtod5(const char *str, char **endptr, char dec,
  	expn += expsign * n;
      }
  

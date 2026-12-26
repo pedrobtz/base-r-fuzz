@@ -1,4 +1,4 @@
-From 7873301cd8edecac4b487c2ce92623ce1044fb19 Mon Sep 17 00:00:00 2001
+From 43c16187cdccf967b6b2a3eb62f828534ee17f68 Mon Sep 17 00:00:00 2001
 From: pedrobtz <pedrobtz@gmail.com>
 Date: Sat, 26 Dec 2026 08:25:30 +0100
 Subject: [PATCH 2/5] R_strtod(): round correctly on every platform (PR#19091
@@ -72,7 +72,7 @@ index 71fd35d6b9..6dda4111a7 100644
    the handling of numbers less than \code{\link{.Machine}$double.xmin}).
    The same code is used by \code{\link{scan}}.
 diff --git a/src/main/util.c b/src/main/util.c
-index 4c89269a4f..cc5882fd79 100644
+index c08952e9a4..c6eb94d158 100644
 --- a/src/main/util.c
 +++ b/src/main/util.c
 @@ -2185,11 +2185,14 @@ attribute_hidden int Rf_AdobeSymbol2ucs2(int n)
@@ -109,7 +109,7 @@ index 4c89269a4f..cc5882fd79 100644
  
  /* d[0..n) * 10^e, for digits d without leading zeros, n <= STRTOD_DIGITS + 1 */
  static double short_strtod(const char *d, int n, int e)
-@@ -2329,7 +2331,12 @@ static double C_strtod(const char *s, const char *end, char dec, int expn)
+@@ -2336,7 +2338,12 @@ static double C_strtod(const char *s, const char *end, char dec, int expn)
      }
      return (a == b) ? a : halfway_strtod(sig, nsig, expn, more, a, b);
  }
@@ -123,7 +123,7 @@ index 4c89269a4f..cc5882fd79 100644
  
  double R_strtod5(const char *str, char **endptr, char dec,
  		 Rboolean NA, int exact)
-@@ -2478,41 +2485,15 @@ double R_strtod5(const char *str, char **endptr, char dec,
+@@ -2485,41 +2492,15 @@ double R_strtod5(const char *str, char **endptr, char dec,
  	expn += expsign * n;
      }
  

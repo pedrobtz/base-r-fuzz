@@ -1,4 +1,4 @@
-From 68b4cadf7be92acee9120f553656c732376233ab Mon Sep 17 00:00:00 2001
+From 2ea88460a1b4f5c129a92e76f1cd8333279965d6 Mon Sep 17 00:00:00 2001
 From: pedrobtz <pedrobtz@gmail.com>
 Date: Sat, 26 Dec 2026 08:36:11 +0100
 Subject: [PATCH 4/5] R_strtod(): hexadecimal numbers need a digit, and end at
@@ -91,10 +91,10 @@ index 87979c533e..4cbaecfe01 100644
  	    if (nd == 0) return ERROR;
  	    if (c == 'p' || c == 'P') {
 diff --git a/src/main/util.c b/src/main/util.c
-index 6b7f938684..e7014212ae 100644
+index b36f8c4c4c..4d244608e1 100644
 --- a/src/main/util.c
 +++ b/src/main/util.c
-@@ -2402,20 +2402,23 @@ double R_strtod5(const char *str, char **endptr, char dec,
+@@ -2409,20 +2409,23 @@ double R_strtod5(const char *str, char **endptr, char dec,
  
  	   Changed following PR#18805
  	 */
@@ -120,7 +120,7 @@ index 6b7f938684..e7014212ae 100644
  	    ans = 16*ans + d;
  	    if (exph >= 0) exph += 4;
  	    if (nsig < 16) {
-@@ -2426,6 +2429,10 @@ double R_strtod5(const char *str, char **endptr, char dec,
+@@ -2433,6 +2436,10 @@ double R_strtod5(const char *str, char **endptr, char dec,
  		if (d) sticky = true;
  	    }
  	}
