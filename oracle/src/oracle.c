@@ -255,6 +255,13 @@ SEXP oracle_model_prod(SEXP x, SEXP narm, SEXP wide);
 SEXP oracle_model_cumsum(SEXP x, SEXP wide);
 SEXP oracle_model_mean(SEXP x, SEXP wide);
 SEXP oracle_model_var(SEXP x, SEXP wide, SEXP fused);
+SEXP oracle_mp_special(SEXP fn, SEXP x, SEXP y, SEXP r, SEXP mixed_from);
+SEXP oracle_mp_bessel(SEXP kind, SEXP x, SEXP nu, SEXP scaled, SEXP r, SEXP mixed_from);
+SEXP oracle_mp_dist(SEXP dist, SEXP what, SEXP x, SEXP pars, SEXP lower, SEXP logp, SEXP r, SEXP mixed_from, SEXP perturb);
+SEXP oracle_mp_qcheck(SEXP dist, SEXP pars, SEXP lower, SEXP logp, SEXP p, SEXP xr, SEXP lo, SEXP hi, SEXP perturb);
+SEXP oracle_mp_qdiscrete(SEXP dist, SEXP pars, SEXP lower, SEXP logp, SEXP p, SEXP k);
+SEXP oracle_mpfr_version(void);
+SEXP oracle_mp_gamma_inc(SEXP a, SEXP y);
 
 static const R_CallMethodDef call_methods[] = {
   {"oracle_snprintf", (DL_FUNC) &oracle_snprintf, 2},
@@ -268,6 +275,13 @@ static const R_CallMethodDef call_methods[] = {
   {"oracle_model_cumsum", (DL_FUNC) &oracle_model_cumsum, 2},
   {"oracle_model_mean", (DL_FUNC) &oracle_model_mean, 2},
   {"oracle_model_var", (DL_FUNC) &oracle_model_var, 3},
+  {"oracle_mp_special", (DL_FUNC) &oracle_mp_special, 5},
+  {"oracle_mp_bessel", (DL_FUNC) &oracle_mp_bessel, 6},
+  {"oracle_mp_dist", (DL_FUNC) &oracle_mp_dist, 9},
+  {"oracle_mp_qcheck", (DL_FUNC) &oracle_mp_qcheck, 9},
+  {"oracle_mp_qdiscrete", (DL_FUNC) &oracle_mp_qdiscrete, 6},
+  {"oracle_mpfr_version", (DL_FUNC) &oracle_mpfr_version, 0},
+  {"oracle_mp_gamma_inc", (DL_FUNC) &oracle_mp_gamma_inc, 2},
   {NULL, NULL, 0}
 };
 

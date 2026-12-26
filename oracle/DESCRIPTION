@@ -8,8 +8,10 @@ Description: Exposes the C runtime's snprintf() and strtod() to R, so the
     with an independent implementation. Base R cannot reach these without
     compiled code. It also has a strict UTF-8 decoder and a UTF-8, UTF-16
     and UTF-32 encoder, written from the Unicode Standard, for the
-    text-encoding harnesses, and strtol() and integer snprintf() for the
-    integer harnesses.
+    text-encoding harnesses, strtol() and integer snprintf() for the
+    integer harnesses, and correctly rounded references from MPFR for the
+    special functions, the Bessel functions and the distributions.
 License: GPL (>= 2)
 Encoding: UTF-8
 NeedsCompilation: yes
+SystemRequirements: MPFR (>= 4.0), GMP

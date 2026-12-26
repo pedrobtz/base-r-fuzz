@@ -48,6 +48,11 @@ jobs:
       - name: Install the compilers and R's build libraries
         run: bash scripts/sanitised-r.sh deps
 
+      # Stage 11: for the oracle, not R, so outside sanitised-r.sh, whose
+      # hash keys the cached build.
+      - name: Install MPFR
+        run: sudo apt-get install -y --no-install-recommends libmpfr-dev libgmp-dev
+
       - name: Check out R trunk
         id: rev
         run: echo "rev=$(bash scripts/sanitised-r.sh checkout)" >> "$GITHUB_OUTPUT"
@@ -89,6 +94,7 @@ jobs:
           /opt/R-san/bin/Rscript oracle/tests/oracle.R
           /opt/R-san/bin/Rscript oracle/tests/utf8.R
           /opt/R-san/bin/Rscript oracle/tests/integer.R
+          /opt/R-san/bin/Rscript oracle/tests/mpfr.R
 
       - name: Say what was built
         run: |
@@ -133,6 +139,9 @@ jobs:
 
       - name: Install the compilers and R's libraries
         run: bash scripts/sanitised-r.sh deps
+
+      - name: Install MPFR
+        run: sudo apt-get install -y --no-install-recommends libmpfr-dev libgmp-dev
 
       - uses: actions/download-artifact@v5
         with:

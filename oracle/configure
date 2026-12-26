@@ -1,0 +1,21 @@
+#!/bin/sh
+# Stage 11: find MPFR (and GMP, which it needs). pkg-config first, then
+# the Homebrew and /usr/local prefixes, then the compiler's own paths.
+# Writes src/Makevars from src/Makevars.in.
+cflags=""
+libs=""
+if pkg-config --exists mpfr 2>/dev/null; then
+  cflags=$(pkg-config --cflags mpfr gmp 2>/dev/null || pkg-config --cflags mpfr)
+  libs=$(pkg-config --libs mpfr gmp 2>/dev/null || pkg-config --libs mpfr)
+else
+  for prefix in /opt/homebrew /usr/local /opt/local; do
+    if [ -f "$prefix/include/mpfr.h" ]; then
+      cflags="-I$prefix/include"
+      libs="-L$prefix/lib"
+      break
+    fi
+  done
+  libs="$libs -lmpfr -lgmp"
+fi
+echo "oracle: MPFR_CFLAGS=$cflags MPFR_LIBS=$libs"
+sed -e "s|@MPFR_CFLAGS@|$cflags|" -e "s|@MPFR_LIBS@|$libs|" src/Makevars.in > src/Makevars
