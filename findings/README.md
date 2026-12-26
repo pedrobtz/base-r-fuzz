@@ -106,7 +106,7 @@ R-devel means the CI jobs' R-devel, r91149 or later.
   denominator.lsw) || (denominator.msw < numerator.lsw)), function
   divideMPByMP, file strtofp.c, line 1390`. Seen on macOS 27.2.1, arm64
   and x86_64 (Rosetta), while preparing group 1's patch (see
-  [reports/group-1-number-parsing.md](../reports/group-1-number-parsing.md)).
+  pedrobtz/r-findings `2026-12/group-1-number-parsing.md` (private)).
   The patch keeps R from passing it more than 26 digits. It is for
   Apple, not R. The oracle's `strtod()` met it too: in run
   [51931258278](https://github.com/pedrobtz/base-r-fuzz/actions/runs/51931258278)

@@ -44,7 +44,7 @@ SEXP oracle_snprintf(SEXP fmt, SEXP x) {
  * two numbers of SHORT_DIGITS - 1 digits; when they convert to different
  * doubles, it is compared exactly with the halfway point between them,
  * from their exact decimal expansions (snprintf "%.766e"), ties to even.
- * This is the method of R patch group 1 (reports/group-1-0001-...diff).
+ * This is the method of R patch group 1 (r-patches/group-1-0001-...diff).
  * Hexadecimal, "inf" and "nan" still go to strtod() as they are. */
 #define SHORT_DIGITS 26
 /* A double has at most 767 significant digits, and a halfway point
