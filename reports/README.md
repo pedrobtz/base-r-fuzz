@@ -29,6 +29,11 @@ order.
   16f. Where: `deparse.c`. On Bugzilla: new; rbugs-15a as a patch on PR#18769.
 - **6. Date-times** rbugs-26, rbugs-27a to 27c, rbugs-28. Where: `datetime.c`,
   `dates.R`, `datetime.R`. On Bugzilla: new.
+- **7. Byte compiler** rbugs-31, rbugs-32, rbugs-33, rbugs-34. Where:
+  `cmp.R` (compiler package), `eval.c`, `arithmetic.c`. On Bugzilla:
+  new for 31 to 33; 34 as a comment on PR#19286 (same R 4.6.0 change)
+  or new, decided with the patch. Found by Stage 7, after the six
+  groups were planned.
 
 Group 1's patch goes on PR#19091, with a note on PR#19353. rbugs-20
 and rbugs-30 are extra commits in it.
