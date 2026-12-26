@@ -1,0 +1,30 @@
+# Reports to R
+
+The bugs in [findings/README.md](../findings/README.md) go to R's
+Bugzilla in six groups, so there are fewer reports to file. Each group
+is one pull request in
+[pedrobtz/r-svn](https://github.com/pedrobtz/r-svn), branched from
+trunk, with one commit per bug so R-core can take or drop each one.
+Each group gets a regression test per bug, `make check-devel`, green CI
+on the fork, and the text to paste here as
+`reports/group-<n>-<name>.md`, with the patch next to it. The
+maintainer files the reports. Groups are done one at a time, in this
+order.
+
+| Group | Bugs | Where | On Bugzilla |
+| --- | --- | --- | --- |
+| 1. Number parsing | rbugs-4a, rbugs-6, rbugs-7, rbugs-20, rbugs-30 | `R_strtod`, `strtoi` | patch on PR#19091, note on PR#19353, 20 and 30 as extra commits |
+| 2. Windows formatting | rbugs-4b, rbugs-4c, rbugs-24 | trio | new |
+| 3. Integer coercion and formatting | rbugs-19, rbugs-21, rbugs-22a to 22c, rbugs-23 | `coerce.c`, `sprintf.c`, `prettyNum`, `summary.c` | new |
+| 4. Encoding | rbugs-8, rbugs-9, rbugs-10a, rbugs-11, rbugs-12, rbugs-13 | `iconv`, `nchar` | new, citing PR#19207 and PR#19119 |
+| 5. Deparse round trips | rbugs-14a to 14d, rbugs-15b to 15g, rbugs-16b to 16f | `deparse.c` | new; rbugs-15a as a patch on PR#18769 |
+| 6. Date-times | rbugs-26, rbugs-27a to 27c, rbugs-28 | `datetime.c`, `dates.R`, `datetime.R` | new |
+
+Not reported:
+
+- rbugs-5, rbugs-10b and rbugs-16a are fixed in R-devel.
+- rbugs-25 duplicates PR#14845, which R-core closed as documented.
+- rbugs-29 is item 2 of PR#19353, the maintainer's own report, which
+  already has a patch.
+- rbugs-17 and rbugs-18 (self-attributed environments) are held: R-core
+  has called attributes on environments a bad idea (PR#16441).
