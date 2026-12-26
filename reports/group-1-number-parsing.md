@@ -163,9 +163,8 @@ https://github.com/pedrobtz/r-svn/pull/14
 ## Before filing
 
 - Fill in "comment NN" in section 2 once section 1 is posted.
-- Decide whether to credit the reporter of PR#19091, Akitada Kasahara,
-  in commit 1's NEWS entry. Suharto Anggono is credited for comment 8
-  in commit 2's.
+- Decided 2026-12-26: commit 1's NEWS entry cites PR#19091 and names
+  no one. Commit 2's still credits Suharto Anggono for comment 8.
 - r-devel/r-svn#518 holds item 1's digit cap as well as item 2's fix.
   Once this is filed, it can drop item 1 or be closed in favour of these
   patches and a separate one for item 2.
