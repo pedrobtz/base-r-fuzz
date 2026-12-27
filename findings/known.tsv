@@ -1614,6 +1614,7 @@ compiler_eval: cmpfun O1: first: locals: names: log, argument missing	*	pedrobtz
 compiler_eval: cmpfun O1: first: locals: names: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
 compiler_eval: cmpfun O1: first: locals: type: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
 compiler_eval: cmpfun O1: first: locals: type: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O1: first: locals: length: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
 compiler_eval: cmpfun O1: first: locals: value: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
 compiler_eval: cmpfun O1: first: locals: value: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
 compiler_eval: cmpfun O1: first: locals: value: log1p	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
@@ -1675,6 +1676,7 @@ compiler_eval: cmpfun O2: first: locals: names: log, argument missing	*	pedrobtz
 compiler_eval: cmpfun O2: first: locals: names: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
 compiler_eval: cmpfun O2: first: locals: type: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
 compiler_eval: cmpfun O2: first: locals: type: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O2: first: locals: length: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
 compiler_eval: cmpfun O2: first: locals: value: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
 compiler_eval: cmpfun O2: first: locals: value: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
 compiler_eval: cmpfun O2: first: locals: value: log1p	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
@@ -1736,6 +1738,7 @@ compiler_eval: cmpfun O3: first: locals: names: log, argument missing	*	pedrobtz
 compiler_eval: cmpfun O3: first: locals: names: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
 compiler_eval: cmpfun O3: first: locals: type: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
 compiler_eval: cmpfun O3: first: locals: type: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: cmpfun O3: first: locals: length: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
 compiler_eval: cmpfun O3: first: locals: value: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
 compiler_eval: cmpfun O3: first: locals: value: log, argument missing	*	pedrobtz/r-bugs#33	compiled log(x, base) evaluates a missing base formal that do_log() treats as missing
 compiler_eval: cmpfun O3: first: locals: value: log1p	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
@@ -1792,6 +1795,7 @@ compiler_eval: compile O1: first: error: message: switch	*	pedrobtz/r-bugs#31	co
 compiler_eval: compile O1: first: error: missing: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
 compiler_eval: compile O1: first: locals: names: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
 compiler_eval: compile O1: first: locals: type: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: compile O1: first: locals: length: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
 compiler_eval: compile O1: first: locals: value: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
 compiler_eval: compile O1: first: locals: value: log1p	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
 compiler_eval: compile O1: first: locals: value: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
@@ -1842,6 +1846,7 @@ compiler_eval: compile O2: first: error: message: switch	*	pedrobtz/r-bugs#31	co
 compiler_eval: compile O2: first: error: missing: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
 compiler_eval: compile O2: first: locals: names: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
 compiler_eval: compile O2: first: locals: type: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: compile O2: first: locals: length: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
 compiler_eval: compile O2: first: locals: value: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
 compiler_eval: compile O2: first: locals: value: log1p	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
 compiler_eval: compile O2: first: locals: value: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
@@ -1892,6 +1897,7 @@ compiler_eval: compile O3: first: error: message: switch	*	pedrobtz/r-bugs#31	co
 compiler_eval: compile O3: first: error: missing: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
 compiler_eval: compile O3: first: locals: names: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
 compiler_eval: compile O3: first: locals: type: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
+compiler_eval: compile O3: first: locals: length: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
 compiler_eval: compile O3: first: locals: value: expm1	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
 compiler_eval: compile O3: first: locals: value: log1p	*	pedrobtz/r-bugs#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
 compiler_eval: compile O3: first: locals: value: switch	*	pedrobtz/r-bugs#31	compiled switch() differs from do_switch(): coercion warning, empty default, error messages
@@ -2789,6 +2795,9 @@ integer_arith: sanitizer: UBSan: signed-integer-overflow: src/main/arithmetic.c:
 integer_parse: sanitizer: UBSan: float-cast-overflow: src/main/coerce.c:Rf_IntegerFromString	linux-x86_64	pedrobtz/r-bugs#19	IntegerFromString casts NaN to int: undefined on x86_64 too, where it gives NA by luck (Stage 10)
 platforms: double_format: deparse hexNumeric: ordinary 1e-308..1e-23: differs on windows-x86_64	*	pedrobtz/r-findings#4	Windows x86_64 on some machines writes the %a exponents 999 and -999 with four digits (0x1p+0999): trio counted the exponent's digits with log10l(), which gives more than 3 for 1000 there (rbugs-4c); seen through the platform comparison
 platforms: double_format: deparse hexNumeric: ordinary 1e23..1e307: differs on windows-x86_64	*	pedrobtz/r-findings#4	Windows x86_64 on some machines writes the %a exponents 999 and -999 with four digits (0x1p+0999): trio counted the exponent's digits with log10l(), which gives more than 3 for 1000 there (rbugs-4c); seen through the platform comparison
+platforms: bessel: besselJ: order above 100: differs on macos-aarch64 windows-aarch64	*	pedrobtz/base-r-fuzz#39	last-bit difference between arm64 and x86_64 not yet classified; see the issue
+platforms: bessel: besselK scaled: order above 100: differs on macos-aarch64 windows-aarch64	*	pedrobtz/base-r-fuzz#39	last-bit difference between arm64 and x86_64 not yet classified; see the issue
+platforms: bessel: besselY: order above 100: differs on macos-aarch64 windows-aarch64	*	pedrobtz/base-r-fuzz#39	last-bit difference between arm64 and x86_64 not yet classified; see the issue
 bessel: besselI scaled: more than the tolerance: negative order	*	pedrobtz/r-findings#56	besselI for non-integer order loses accuracy as x grows; besselK near 0 (rbugs-56; Stage 11)
 bessel: besselI scaled: more than the tolerance: order above 100	*	pedrobtz/r-findings#56	besselI for non-integer order loses accuracy as x grows; besselK near 0 (rbugs-56; Stage 11)
 bessel: besselI scaled: more than the tolerance: ordinary	*	pedrobtz/r-findings#56	besselI for non-integer order loses accuracy as x grows; besselK near 0 (rbugs-56; Stage 11)
