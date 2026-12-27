@@ -285,6 +285,10 @@ SEXP oracle_mp_qcheck(SEXP dist, SEXP pars, SEXP lower, SEXP logp, SEXP p, SEXP 
 SEXP oracle_mp_qdiscrete(SEXP dist, SEXP pars, SEXP lower, SEXP logp, SEXP p, SEXP k);
 SEXP oracle_mpfr_version(void);
 SEXP oracle_mp_gamma_inc(SEXP a, SEXP y);
+SEXP oracle_pcre_match(SEXP pattern, SEXP subject, SEXP offset, SEXP flags);
+SEXP oracle_pcre_info(SEXP pattern, SEXP flags);
+SEXP oracle_pcre_version(void);
+SEXP oracle_wcase(SEXP cps, SEXP upper);
 
 static const R_CallMethodDef call_methods[] = {
   {"oracle_snprintf", (DL_FUNC) &oracle_snprintf, 2},
@@ -305,6 +309,10 @@ static const R_CallMethodDef call_methods[] = {
   {"oracle_mp_qdiscrete", (DL_FUNC) &oracle_mp_qdiscrete, 6},
   {"oracle_mpfr_version", (DL_FUNC) &oracle_mpfr_version, 0},
   {"oracle_mp_gamma_inc", (DL_FUNC) &oracle_mp_gamma_inc, 2},
+  {"oracle_pcre_match", (DL_FUNC) &oracle_pcre_match, 4},
+  {"oracle_pcre_info", (DL_FUNC) &oracle_pcre_info, 2},
+  {"oracle_pcre_version", (DL_FUNC) &oracle_pcre_version, 0},
+  {"oracle_wcase", (DL_FUNC) &oracle_wcase, 2},
   {NULL, NULL, 0}
 };
 

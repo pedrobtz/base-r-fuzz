@@ -1,2 +1,4 @@
 # Stage 11: Rtools ships MPFR and GMP in its toolchain.
-PKG_LIBS = -lmpfr -lgmp
+# Stage 12: and PCRE2, as static libraries only.
+PKG_CPPFLAGS = -DPCRE2_STATIC
+PKG_LIBS = -lmpfr -lgmp -lpcre2-8

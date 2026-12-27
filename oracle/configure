@@ -1,6 +1,7 @@
 #!/bin/sh
 # Stage 11: find MPFR (and GMP, which it needs). pkg-config first, then
 # the Homebrew and /usr/local prefixes, then the compiler's own paths.
+# Stage 12: PCRE2's 8-bit library the same way (libpcre2-8).
 # Writes src/Makevars from src/Makevars.in.
 cflags=""
 libs=""
@@ -17,5 +18,18 @@ else
   done
   libs="$libs -lmpfr -lgmp"
 fi
-echo "oracle: MPFR_CFLAGS=$cflags MPFR_LIBS=$libs"
+if pkg-config --exists libpcre2-8 2>/dev/null; then
+  cflags="$cflags $(pkg-config --cflags libpcre2-8)"
+  libs="$libs $(pkg-config --libs libpcre2-8)"
+else
+  for prefix in /opt/homebrew /usr/local /opt/local; do
+    if [ -f "$prefix/include/pcre2.h" ]; then
+      cflags="$cflags -I$prefix/include"
+      libs="$libs -L$prefix/lib"
+      break
+    fi
+  done
+  libs="$libs -lpcre2-8"
+fi
+echo "oracle: CFLAGS=$cflags LIBS=$libs"
 sed -e "s|@MPFR_CFLAGS@|$cflags|" -e "s|@MPFR_LIBS@|$libs|" src/Makevars.in > src/Makevars
