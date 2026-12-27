@@ -61,7 +61,7 @@ covers the others. R-devel's NEWS has no entry for it.
 
 ## Fingerprints
 
-In `findings/known.tsv`: `pedrobtz/r-findings#59`, 19 rows, platform `*`:
+In `findings/known.tsv`: `pedrobtz/r-findings#59`, 20 rows, platform `*`:
 
 - `distributions: dcauchy: infinite: far tail`
 - `distributions: dcauchy: infinite: parameter above 1e5`
@@ -73,6 +73,7 @@ In `findings/known.tsv`: `pedrobtz/r-findings#59`, 19 rows, platform `*`:
 - `distributions: dweibull: NaN: far tail`
 - `distributions: dweibull: NaN: ordinary`
 - `distributions: dweibull: NaN: parameter above 1e5`
+- `distributions: dweibull: NaN: parameter below 1e-3` (from base-r-fuzz#34's fuzz run 52064110311: `dweibull(4.2439915819305446e-314, 4.3884837452878855e-05, 1)` is NaN; `pow(x, shape - 1)` overflows and the density is Inf)
 - `distributions: dweibull: infinite: far tail`
 - `distributions: dweibull: infinite: parameter above 1e5`
 - `distributions: dweibull: infinite: parameter below 1e-3`

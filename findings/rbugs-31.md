@@ -48,7 +48,7 @@ not touch these cases, and trunk's `SWITCH` instruction is unchanged.
 
 ## Fingerprints
 
-In `findings/known.tsv`: `pedrobtz/r-bugs#31` (71 rows, `*`): the
+In `findings/known.tsv`: `pedrobtz/r-bugs#31` (77 rows, `*`): the
 `compiler_eval` fingerprints whose class names `switch` and whose
 aspect is warnings, error, value or variables.
 

@@ -1,0 +1,79 @@
+From ddf85331c13aab601823560874ddaa37f6a2a81a Mon Sep 17 00:00:00 2001
+From: pedrobtz <pedrobtz@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 01:30:35 +0100
+Subject: [PATCH 2/7] as.integer(<complex>): NA with a warning for a real part
+ of 2^31
+
+IntegerFromComplex() tested the real part with x.r > INT_MAX+1., where
+IntegerFromReal() has x >= INT_MAX+1., so a real part of exactly 2^31
+was cast to int, which C leaves undefined for a value out of range.
+arm64 saturates, so as.integer(complex(real = 2^31)) gave
+.Machine$integer.max, 2147483647.  x86_64 converts it to INT_MIN,
+which is NA_integer_, but without the warning "NAs introduced by
+coercion to integer range" that as.integer(2^31) gives.
+
+Test the bound as IntegerFromReal() does.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ doc/NEWS.Rd          |  6 ++++++
+ src/main/coerce.c    |  2 +-
+ tests/reg-tests-1e.R | 12 ++++++++++++
+ 3 files changed, 19 insertions(+), 1 deletion(-)
+
+diff --git a/doc/NEWS.Rd b/doc/NEWS.Rd
+index 8dc0ebb262..00e56a0433 100644
+--- a/doc/NEWS.Rd
++++ b/doc/NEWS.Rd
+@@ -743,6 +743,12 @@
+       \code{"-nan"} gives \code{NA}, as \code{as.integer(NaN)} does, on
+       all platforms.  It cast \code{NaN} to \code{int}, which is
+       undefined in C, and gave \code{0} on \samp{arm64}.
++
++      \item \code{as.integer(z)} for a complex \code{z} with real part
++      \code{2^31} gives \code{NA} with a warning, as
++      \code{as.integer(2^31)} does.  It gave
++      \code{.Machine$integer.max} on \samp{arm64}, and \code{NA} without
++      the warning on \samp{x86_64}.
+     }
+   }
+ }
+diff --git a/src/main/coerce.c b/src/main/coerce.c
+index 71d31d1079..c400b9d563 100644
+--- a/src/main/coerce.c
++++ b/src/main/coerce.c
+@@ -136,7 +136,7 @@ attribute_hidden int IntegerFromComplex(Rcomplex x, int *warn)
+ {
+     if (ISNAN(x.r) || ISNAN(x.i))
+ 	return NA_INTEGER;
+-    else if (x.r > INT_MAX+1. || x.r <= INT_MIN ) {
++    else if (x.r >= INT_MAX+1. || x.r <= INT_MIN ) {
+ 	*warn |= WARN_INT_NA;
+ 	return NA_INTEGER;;
+     }
+diff --git a/tests/reg-tests-1e.R b/tests/reg-tests-1e.R
+index fb145e85df..116e58a2e6 100644
+--- a/tests/reg-tests-1e.R
++++ b/tests/reg-tests-1e.R
+@@ -4990,6 +4990,18 @@ stopifnot(exprs = {
+ options(op)
+ 
+ 
++## as.integer(<complex>) cast a real part of exactly 2^31 to int, which is
++## undefined in C: arm64 gave .Machine$integer.max, and x86_64 NA without
++## the warning that as.integer(2^31) gives
++stopifnot(exprs = {
++    identical(suppressWarnings(as.integer(complex(real = c(2^31, -2^31)))),
++              c(NA_integer_, NA))
++    identical(as.integer(complex(real = c(2^31 - 0.5, -2^31 + 0.5))),
++              c(.Machine$integer.max, -.Machine$integer.max))
++})
++tools::assertWarning(as.integer(complex(real = 2^31)), verbose = TRUE)
++
++
+ 
+ 
+ ## keep at end
+-- 
+2.55.0
+

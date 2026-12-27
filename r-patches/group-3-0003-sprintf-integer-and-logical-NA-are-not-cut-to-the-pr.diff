@@ -1,0 +1,122 @@
+From dee3a01aa4cb615daddbd281b5c7b2df5ccf36e4 Mon Sep 17 00:00:00 2001
+From: pedrobtz <pedrobtz@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 01:30:56 +0100
+Subject: [PATCH 3/7] sprintf(): integer and logical NA are not cut to the
+ precision
+
+do_sprintf() writes an integer or logical NA as the string "NA" by
+turning the conversion into %s, but it kept the precision, which for
+%s is the maximum number of characters.  So sprintf("%.1d",
+NA_integer_) gave "N", sprintf("%.0d", NA) "" and sprintf("%5.1x",
+NA_integer_) "    N".  The double branch already drops the precision
+for NA, NaN and the infinities.
+
+Drop it for integers and logicals too, with the double branch's code,
+now a function used by all three.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ doc/NEWS.Rd          |  5 +++++
+ src/main/sprintf.c   | 21 ++++++++++++++-------
+ tests/reg-tests-1e.R | 16 ++++++++++++++++
+ 3 files changed, 35 insertions(+), 7 deletions(-)
+
+diff --git a/doc/NEWS.Rd b/doc/NEWS.Rd
+index 00e56a0433..f9d98f8228 100644
+--- a/doc/NEWS.Rd
++++ b/doc/NEWS.Rd
+@@ -749,6 +749,11 @@
+       \code{as.integer(2^31)} does.  It gave
+       \code{.Machine$integer.max} on \samp{arm64}, and \code{NA} without
+       the warning on \samp{x86_64}.
++
++      \item \code{sprintf()} no longer cuts \code{"NA"} short when an
++      integer or logical \code{NA} is formatted with a precision, as in
++      \code{sprintf("\%.1d", NA_integer_)}, which gave \code{"N"}.  As
++      for doubles, the precision is dropped.
+     }
+   }
+ }
+diff --git a/src/main/sprintf.c b/src/main/sprintf.c
+index 7bfb7be8a7..4603661332 100644
+--- a/src/main/sprintf.c
++++ b/src/main/sprintf.c
+@@ -60,6 +60,17 @@ static const char *findspec(const char *str)
+ }
+ 
+ 
++/* Turn the conversion fmtp into %s without its precision, so that "NA",
++   "NaN", "Inf" and "-Inf" are padded to the width but not cut short. */
++static void NA_conversion(char *fmtp)
++{
++    char *p = Rf_strchr(fmtp, '.');
++    if (p) {
++	*p++ = 's'; *p ='\0';
++    } else
++	fmtp[strlen(fmtp)-1] = 's';
++}
++
+ /*   false is success, true is an error: pattern *not* found . */
+ static bool checkfmt(const char *fmt, const char *pattern)
+ {
+@@ -411,7 +422,7 @@ attribute_hidden SEXP do_sprintf(SEXP call, SEXP op, SEXP args, SEXP env)
+ 				    error(_("invalid format '%s'; %s"), fmtp,
+ 					  _("use format %d or %i for logical objects"));
+ 				if (x == NA_LOGICAL) {
+-				    fmtp[strlen(fmtp)-1] = 's';
++				    NA_conversion(fmtp);
+ 				    _my_sprintf("NA")
+ 				} else {
+ 				    _my_sprintf(x)
+@@ -425,7 +436,7 @@ attribute_hidden SEXP do_sprintf(SEXP call, SEXP op, SEXP args, SEXP env)
+ 				    error(_("invalid format '%s'; %s"), fmtp,
+ 					  _("use format %d, %i, %o, %x or %X for integer objects"));
+ 				if (x == NA_INTEGER) {
+-				    fmtp[strlen(fmtp)-1] = 's';
++				    NA_conversion(fmtp);
+ 				    _my_sprintf("NA")
+ 				} else {
+ 				    _my_sprintf(x)
+@@ -441,11 +452,7 @@ attribute_hidden SEXP do_sprintf(SEXP call, SEXP op, SEXP args, SEXP env)
+ 				if (R_FINITE(x)) {
+ 				    _my_sprintf(x)
+ 				} else {
+-				    char *p = Rf_strchr(fmtp, '.');
+-				    if (p) {
+-					*p++ = 's'; *p ='\0';
+-				    } else
+-					fmtp[strlen(fmtp)-1] = 's';
++				    NA_conversion(fmtp);
+ 				    if (ISNA(x)) {
+ 					if (strcspn(fmtp, " ") < strlen(fmtp))
+ 					    _my_sprintf(" NA")
+diff --git a/tests/reg-tests-1e.R b/tests/reg-tests-1e.R
+index 116e58a2e6..8b9a05c4dd 100644
+--- a/tests/reg-tests-1e.R
++++ b/tests/reg-tests-1e.R
+@@ -5002,6 +5002,22 @@ stopifnot(exprs = {
+ tools::assertWarning(as.integer(complex(real = 2^31)), verbose = TRUE)
+ 
+ 
++## sprintf() wrote an integer or logical NA with "%s" but kept the
++## precision, which cut "NA" short: sprintf("%.1d", NA_integer_) gave "N"
++stopifnot(exprs = {
++    identical(sprintf(c("%.1d", "%.0d", "%5.1x", "%-5.3i", "%.1o", "%5d"),
++                      NA_integer_),
++              c("NA", "NA", "   NA", "NA   ", "NA", "   NA"))
++    identical(sprintf(c("%.1d", "%4.0d", "%-4.1i"), NA),
++              c("NA", "  NA", "NA  "))
++    identical(sprintf("%5.*d", 1L, NA_integer_), "   NA")
++    identical(sprintf("%2$.1d|%1$.1d", 1L, NA_integer_), "NA|1")
++    ## as for doubles
++    identical(sprintf(c("%.1f", "%6.1f", "%-6.0e"), c(NA, NaN, -Inf)),
++              c("NA", "   NaN", "-Inf  "))
++})
++
++
+ 
+ 
+ ## keep at end
+-- 
+2.55.0
+
