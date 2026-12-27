@@ -647,14 +647,17 @@ dist_checks <- function(dist, x, pars, tol) {
         class = dist_class(spec, pars, pr, v$log), warnings = rr$warnings)
     }
   }
-  # documented: within tolerance but not the reference, or past it
+  # documented: judged within tolerance but not bit for bit the
+  # reference (a quantile outside its doubles has none), or past it
   # with R's own warning; compare.R then accepts platform differences
+  # there, as libms differ in the last bits
   lapply(out, function(o) {
     o$documented <- FALSE
     if (!is.null(o$how) && length(o$warnings) && accuracy_warning(o$warnings)) {
       o$how <- NULL
       o$documented <- TRUE
-    } else if (is.null(o$how) && !is.na(o$err) && o$err > 0.5) {
+    } else if (is.null(o$how) && !is.na(o$err) &&
+      !(length(o$reference) == 1L && identical(o$value, o$reference))) {
       o$documented <- TRUE
     }
     o
