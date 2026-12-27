@@ -1,0 +1,8 @@
+f <- function(p, s, ic = FALSE) cat(sprintf("%-18s %-4s icase=%d tre %s  perl %s\n", p, s, ic, grepl(p, s, ignore.case = ic), grepl(p, s, ignore.case = ic, perl = TRUE)))
+f("[^x[:lower:]]", "z"); f("[^x[:lower:]]", "w"); f("[^xm[:lower:]]", "n"); f("[^xm[:lower:]]", "z"); f("[^xm[:lower:]]", "c")
+f("[^5[:digit:]]", "7"); f("[^5[:digit:]]", "3"); f("[^[:digit:]5]", "7"); f("[^5[:digit:][:lower:]]", "z")
+f("[^5[:digit:]]", "7", TRUE)
+f("[^x[:lower:]]", "z", TRUE)
+f("x[^5[:digit:]]", "x7"); f("[^5[:digit:]]y", "7y")
+f("[^5[:digit:]]", "7", FALSE)
+cat(grepl("[^5[:digit:]]", "7", useBytes = TRUE), grepl("[^5[:digit:]]", "7\u00e9"), "\n")
