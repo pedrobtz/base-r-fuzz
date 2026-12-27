@@ -1,0 +1,2 @@
+# Stage 11: Rtools ships MPFR and GMP in its toolchain.
+PKG_LIBS = -lmpfr -lgmp

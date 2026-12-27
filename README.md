@@ -38,7 +38,13 @@ pedrobtz/r-bugs. [PLAN.md](PLAN.md) has the design and the stages.
   `%x` or `%X` conversion (`oracle::c_snprintf_int()`). For the
   `accumulators` harness it models R's `sum`, `prod`, `cumsum`, `mean`
   and `var` in C, with a long double or a double accumulator
-  (`oracle::model_sum()` and its siblings).
+  (`oracle::model_sum()` and its siblings). For Stage 11 it links
+  MPFR and computes correctly rounded references for the special
+  functions, the Bessel functions and the distributions
+  (`oracle::mp_special()`, `mp_bessel()`, `mp_dist()`, `mp_qcheck()`,
+  `mp_qdiscrete()`); `oracle/configure` finds MPFR with pkg-config or
+  under the Homebrew and MacPorts prefixes, and Rtools has it on
+  Windows.
   `oracle/tests/` checks the oracle itself, the UTF-8 code against
   published test vectors.
 - `corpus/<name>/`: seeds, plus every input that ever found a bug.
@@ -58,6 +64,7 @@ R CMD INSTALL oracle
 Rscript oracle/tests/oracle.R
 Rscript oracle/tests/utf8.R
 Rscript oracle/tests/integer.R
+Rscript oracle/tests/mpfr.R
 Rscript scripts/run.R double_roundtrip 60
 ```
 
@@ -200,6 +207,37 @@ bugs, each with its reason and citation, by the fingerprint without the
 harness name. They are counted and never fail a run. Known sanitizer
 findings are rows of `findings/known.tsv` for `linux-x86_64`, as for any
 other finding. Ordinary runs ignore those rows.
+
+## Maths and distributions
+
+`special_functions`, `bessel` and `distributions` (Stage 11) check
+`gamma`, `lgamma`, `beta`, `lbeta`, `log1p`, `expm1`, the six Bessel
+functions and `d`, `p` and `q` of 18 distributions, in both tails and
+on both scales, against MPFR, with `q(p(x))` round trips. The shared
+code is `harnesses/lib/maths.R`. The error is mixed forward-backward
+(Higham 2002, section 1.5): a value is right when it is within the
+tolerance, in ulps, of the exact value at some inputs within an ulp of
+the given ones. Each harness's header gives its tolerances and the
+documentation or measurement that justifies each, and the exclusions
+R documents. A quantile is judged by the backward error of its tail.
+Every R call has 10 seconds (`setTimeLimit()`) and every oracle call 2
+seconds of CPU, so a hang is the finding `slow` rather than a stuck
+job.
+
+A fingerprint names the function without its tail or scale, how it
+failed, and a class of the inputs, never a value:
+
+```text
+distributions: qhyper: below the quantile: far tail
+```
+
+For the platform comparison, a value within its tolerance that is not
+bit for bit the oracle's is marked documented, since C libraries
+differ in the last bits.
+
+MPFR comes from `apt-get install libmpfr-dev` on Linux, `brew install
+mpfr` on macOS and Rtools on Windows; `fuzz.yml` and `sanitised.yml`
+install it.
 
 ## Stage 3 R bugs
 
