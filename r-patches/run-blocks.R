@@ -5,6 +5,10 @@
 # Prints PASS or FAIL and the first line of the block for each, writes
 # them to <tsv> (block, first line, PASS or FAIL) if given, and exits
 # with status 1 if any block fails.
+# With RUN_BLOCKS_APART=1 each block runs in a process of its own (this
+# R's Rscript), and fails if that exits with an error or writes a
+# sanitizer's "runtime error:" (UBSan) to stderr: so undefined behaviour
+# that gives the right value by chance fails too.
 
 args <- commandArgs(trailingOnly = TRUE)
 lines <- readLines(args[[1]], warn = FALSE)
@@ -17,9 +21,23 @@ starts <- nb[after2 | seq_along(nb) == 1L]
 ends <- c(starts[-1L] - 1L, length(lines))
 failed <- 0L
 result <- character(length(starts))
+apart <- identical(Sys.getenv("RUN_BLOCKS_APART"), "1")
+run_apart <- function(code) {
+  f <- tempfile(fileext = ".R")
+  e <- tempfile(fileext = ".err")
+  writeLines(code, f)
+  status <- system2(file.path(R.home("bin"), "Rscript"), shQuote(f),
+                    stdout = "", stderr = e)
+  err <- readLines(e, warn = FALSE)
+  writeLines(err, stderr())
+  ub <- grep("runtime error:", err, value = TRUE, fixed = TRUE)
+  if (length(ub)) paste("FAIL:", ub[[1L]])
+  else if (status != 0L) paste("FAIL: exit status", status, tail(c("", err), 1L))
+  else "PASS"
+}
 for (i in seq_along(starts)) {
   code <- lines[starts[i]:ends[i]]
-  res <- tryCatch({
+  res <- if (apart) run_apart(code) else tryCatch({
     eval(parse(text = code), envir = new.env())
     "PASS"
   }, error = function(e) paste("FAIL:", conditionMessage(e)))

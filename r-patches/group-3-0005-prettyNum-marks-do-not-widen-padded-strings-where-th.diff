@@ -1,0 +1,122 @@
+From 8a05cbaac0ba49593e3f8418ed47350bfb459b9b Mon Sep 17 00:00:00 2001
+From: pedrobtz <pedrobtz@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 01:41:17 +0100
+Subject: [PATCH 5/7] prettyNum(): marks do not widen padded strings where they
+ need not
+
+format() and formatC() pad to 'width' first and then let prettyNum()
+insert big.mark (and small.mark), which makes the string longer.
+prettyNum()'s preserve.width = "individual", formatC()'s default, then
+dropped as many leading blanks as the marks added, but not trailing
+ones, so a left-justified number grew: formatC(1234567L, width = 12,
+flag = "-", big.mark = ",") gave "1,234,567     ", 14 characters.  And
+"common", format()'s, dropped none, and only padded the others to the
+new common width: format(1234567L, width = 12, big.mark = ",") gave
+"     1,234,567", also 14.  ?formatC says the widths are preserved
+where possible.
+
+Drop the padding the marks need, leading blanks first and then
+trailing ones, for "common" as for "individual", before "common" pads
+to a common width.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ doc/NEWS.Rd                 |  8 ++++++++
+ src/library/base/R/format.R | 20 +++++++++-----------
+ tests/reg-tests-1e.R        | 30 ++++++++++++++++++++++++++++++
+ 3 files changed, 47 insertions(+), 11 deletions(-)
+
+diff --git a/doc/NEWS.Rd b/doc/NEWS.Rd
+index f5876e2999..075e34deec 100644
+--- a/doc/NEWS.Rd
++++ b/doc/NEWS.Rd
+@@ -759,6 +759,14 @@
+       \code{Inf} and character strings whenever \code{flag} contains
+       \code{"-"}, not only when it is exactly \code{"-"}: with
+       \code{flag = "-+"}, \code{NA} came out right-justified.
++
++      \item With \code{big.mark}, \code{format()} and \code{formatC()}
++      keep to \code{width} where they can: the marks no longer come on
++      top of the padding.  \code{format(1234567L, width = 12, big.mark =
++      ",")} and \code{formatC(1234567L, width = 12, flag = "-", big.mark
++      = ",")} gave 14 characters.  So \code{prettyNum()} with
++      \code{preserve.width = "common"} now drops padding as
++      \code{"individual"} does, and either drops it on the right too.
+     }
+   }
+ }
+diff --git a/src/library/base/R/format.R b/src/library/base/R/format.R
+index 66c3005a5a..b576fa40d7 100644
+--- a/src/library/base/R/format.R
++++ b/src/library/base/R/format.R
+@@ -438,17 +438,15 @@ prettyNum <-
+ 	nnc <- nchar(A., "c")
+ 	d.len <- nnc - nchar(x, "c") # extra space added by 'marks' above
+ 	if(any(ii <- d.len > 0L)) {
+-	    switch(preserve.width,
+-		   "individual" = {
+-		       ## drop initial blanks preserving original width
+-		       ## where possible:
+-		       A.[ii] <- vapply(which(ii), function(i)
+-					sub(sprintf("^ {1,%d}", d.len[i]), "",
+-					    A.[i]), "")
+-		   },
+-		   "common" = {
+-		       A. <- format(A., justify = "right")
+-		   })
++	    ## drop as many blanks of padding as the marks added, where
++	    ## possible, leading ones first, then trailing ones (as from
++	    ## formatC(*, flag = "-")), preserving the original width:
++	    a <- A.[ii]; d <- d.len[ii]
++	    nL <- pmin(d, attr(regexpr("^ *", a), "match.length"))
++	    nT <- pmin(d - nL, attr(regexpr(" *$", a), "match.length"))
++	    A.[ii] <- substr(a, nL + 1L, nnc[ii] - nT)
++	    if(preserve.width == "common")
++		A. <- format(A., justify = "right")
+ 	}
+     }
+     attributes(A.) <- attributes(x)
+diff --git a/tests/reg-tests-1e.R b/tests/reg-tests-1e.R
+index 2d883d7284..1d74562f87 100644
+--- a/tests/reg-tests-1e.R
++++ b/tests/reg-tests-1e.R
+@@ -5033,6 +5033,36 @@ stopifnot(exprs = {
+ })
+ 
+ 
++## With big.mark, format() and formatC() went past the width: the marks
++## went into the padded string, and preserve.width = "common" dropped no
++## padding for them, nor "individual" the padding on the right
++stopifnot(exprs = {
++    identical(format(1234567L, width = 12, big.mark = ","), "   1,234,567")
++    identical(format(c(1234567L, NA, 1L), width = 12, big.mark = ","),
++              c("   1,234,567", "          NA", "           1"))
++    identical(format(1234567.5, nsmall = 1, width = 14, big.mark = ","),
++              "   1,234,567.5")
++    identical(formatC(1234567L, width = 12, flag = "-", big.mark = ","),
++              "1,234,567   ")
++    identical(formatC(1234567L, width = -12, big.mark = ","), "1,234,567   ")
++    identical(formatC(c(1234567L, 1L), width = 12, big.mark = ",",
++                      preserve.width = "common"),
++              c("   1,234,567", "           1"))
++    identical(prettyNum(c("  1234567", "1234567  ", "1234567"), big.mark = ","),
++              c("1,234,567", "1,234,567", "1,234,567"))
++    identical(prettyNum(c("  1234567", "1234567  "), big.mark = ",",
++                        preserve.width = "individual"),
++              c("1,234,567", "1,234,567"))
++    ## as before: no padding to drop
++    identical(formatC(1234567L, width = 12, big.mark = ","), "   1,234,567")
++    identical(format(c(1234567L, 1L), big.mark = ","), c("1,234,567", "        1"))
++    identical(format(-1234567L, width = 5, big.mark = "'"), "-1'234'567")
++    identical(prettyNum(123456789, big.mark = ","), "123,456,789")
++    identical(prettyNum("  1234567", big.mark = ",", preserve.width = "none"),
++              "  1,234,567")
++})
++
++
+ 
+ 
+ ## keep at end
+-- 
+2.55.0
+

@@ -1,0 +1,103 @@
+From c238a81f342ee7ed044d942e72e86be365760ad0 Mon Sep 17 00:00:00 2001
+From: pedrobtz <pedrobtz@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 01:49:31 +0100
+Subject: [PATCH 6/7] formatC(): keep the blank of flag " " when adding
+ big.mark
+
+With flag " ", C writes a blank where a non-negative number has no
+sign.  prettyNum(), which formatC() calls to insert big.mark, cannot
+tell that blank from padding, and drops it to keep the width:
+formatC(1234567L, flag = " ", big.mark = ",") gave "1,234,567", and
+formatC(1234567L, width = 12, flag = "- ", big.mark = ",") gave
+"1,234,567   ".  ?formatC: " " means "if the first character is not
+a sign, the space character " " will be used instead".
+
+Pass that blank to prettyNum() as a "+", which is a sign there, as
+under flag "+", and put the blank back after.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ doc/NEWS.Rd                 |  4 ++++
+ src/library/base/R/format.R | 10 +++++++++-
+ tests/reg-tests-1e.R        | 23 +++++++++++++++++++++++
+ 3 files changed, 36 insertions(+), 1 deletion(-)
+
+diff --git a/doc/NEWS.Rd b/doc/NEWS.Rd
+index 075e34deec..675000e926 100644
+--- a/doc/NEWS.Rd
++++ b/doc/NEWS.Rd
+@@ -767,6 +767,10 @@
+       = ",")} gave 14 characters.  So \code{prettyNum()} with
+       \code{preserve.width = "common"} now drops padding as
+       \code{"individual"} does, and either drops it on the right too.
++
++      \item \code{formatC(x, flag = " ", big.mark = *)} keeps the blank
++      in front of a number without a sign: \code{formatC(1234567L, flag =
++      " ", big.mark = ",")} gave \code{"1,234,567"}.
+     }
+   }
+ }
+diff --git a/src/library/base/R/format.R b/src/library/base/R/format.R
+index b576fa40d7..10c16c0417 100644
+--- a/src/library/base/R/format.R
++++ b/src/library/base/R/format.R
+@@ -222,13 +222,21 @@ formatC <- function (x, digits = NULL, width = NULL,
+     if (some.special) r[!Ok] <- format.char(rQ, width = width, flag = flag)
+ 
+     if(nzchar(big.mark) || nzchar(small.mark) || decimal.mark != "." ||
+-       !is.null(zero.print) || drop0trailing)
++       !is.null(zero.print) || drop0trailing) {
++	## The blank of flag " " stands for a sign, which prettyNum() must
++	## not drop as padding: it is a "+" there.
++	if(sp <- any(nf == " ") && !any(nf == "+")) {
++	    sp <- Ok & !grepl("^ *-", r)
++	    r[sp] <- sub("^( *) ", "\\1+", r[sp])
++	}
+ 	r <- prettyNum(r, big.mark = big.mark, big.interval = big.interval,
+ 		       small.mark = small.mark, small.interval = small.interval,
+ 		       decimal.mark = decimal.mark, input.d.mark = ".",
+ 		       preserve.width = preserve.width, zero.print = zero.print,
+ 		       replace.zero = replace.zero,
+ 		       drop0trailing = drop0trailing, is.cmplx = FALSE)
++	if(any(sp)) r[sp] <- sub("+", " ", r[sp], fixed = TRUE)
++    }
+ 
+     if (!is.null(x.atr <- attributes(x)))
+ 	attributes(r) <- x.atr
+diff --git a/tests/reg-tests-1e.R b/tests/reg-tests-1e.R
+index 1d74562f87..69cf87c900 100644
+--- a/tests/reg-tests-1e.R
++++ b/tests/reg-tests-1e.R
+@@ -5063,6 +5063,29 @@ stopifnot(exprs = {
+ })
+ 
+ 
++## With big.mark, formatC() dropped the blank of flag " " as padding
++stopifnot(exprs = {
++    identical(formatC(1234567L, flag = " ", big.mark = ","), " 1,234,567")
++    identical(formatC(c(1234567L, -1234567L, NA), width = 12, flag = " ",
++                      big.mark = ","),
++              c("   1,234,567", "  -1,234,567", "          NA"))
++    identical(formatC(1234567L, width = 12, flag = "- ", big.mark = ","),
++              " 1,234,567  ")
++    identical(formatC(c(1234567, 1), format = "f", digits = 1, flag = " ",
++                      big.mark = ","),
++              c(" 1,234,567.0", " 1.0"))
++    identical(formatC(c(1234567L, 1L), flag = " ", big.mark = ",",
++                      preserve.width = "common"),
++              c(" 1,234,567", "         1"))
++    identical(formatC(1234567L, flag = " ", big.mark = ",",
++                      preserve.width = "none"), " 1,234,567")
++    ## as before
++    identical(formatC(c(-1234567L, 1L), flag = " ", big.mark = ","),
++              c("-1,234,567", " 1"))
++    identical(formatC(1234567L, flag = "+ ", big.mark = ","), "+1,234,567")
++})
++
++
+ 
+ 
+ ## keep at end
+-- 
+2.55.0
+

@@ -20,9 +20,12 @@ name: r-patch-windows
 on:
   workflow_dispatch:
   pull_request:
+    # its own inputs only: r-patch.yml builds the later groups
     paths:
-      - "r-patches/**"
-      - "r-patches/*.diff"
+      - "r-patches/group-1-*"
+      - "r-patches/group-2-*"
+      - "r-patches/rbugs4-*"
+      - "r-patches/run-blocks.R"
       - ".github/workflows/r-patch-windows.yml"
 
 permissions:

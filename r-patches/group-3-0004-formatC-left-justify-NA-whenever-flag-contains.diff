@@ -1,0 +1,78 @@
+From f4730dc28da7e3e6dd36bc56cc30681ba4dc2d53 Mon Sep 17 00:00:00 2001
+From: pedrobtz <pedrobtz@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 01:31:30 +0100
+Subject: [PATCH 4/7] formatC(): left-justify NA whenever flag contains "-"
+
+formatC() formats NA, NaN, Inf and -Inf, and character strings, with
+its local format.char(), which chose left justification with
+flag == "-".  So any flag besides "-" right-justified them while the
+numbers were left-justified: formatC(c(1L, NA), width = 5, flag = "-+")
+gave "+1   " "   NA".
+
+Look for "-" among the flags.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ doc/NEWS.Rd                 |  5 +++++
+ src/library/base/R/format.R |  2 +-
+ tests/reg-tests-1e.R        | 15 +++++++++++++++
+ 3 files changed, 21 insertions(+), 1 deletion(-)
+
+diff --git a/doc/NEWS.Rd b/doc/NEWS.Rd
+index f9d98f8228..f5876e2999 100644
+--- a/doc/NEWS.Rd
++++ b/doc/NEWS.Rd
+@@ -754,6 +754,11 @@
+       integer or logical \code{NA} is formatted with a precision, as in
+       \code{sprintf("\%.1d", NA_integer_)}, which gave \code{"N"}.  As
+       for doubles, the precision is dropped.
++
++      \item \code{formatC()} left-justifies \code{NA}, \code{NaN},
++      \code{Inf} and character strings whenever \code{flag} contains
++      \code{"-"}, not only when it is exactly \code{"-"}: with
++      \code{flag = "-+"}, \code{NA} came out right-justified.
+     }
+   }
+ }
+diff --git a/src/library/base/R/format.R b/src/library/base/R/format.R
+index 39a9b4c0eb..66c3005a5a 100644
+--- a/src/library/base/R/format.R
++++ b/src/library/base/R/format.R
+@@ -147,7 +147,7 @@ formatC <- function (x, digits = NULL, width = NULL,
+ 	if(is.null(width)) width <- 0L
+ 	else if(width < 0L) { flag <- "-"; width <- -width }
+ 	format.default(x, width=width,
+-		       justify = if(flag=="-") "left" else "right")
++		       justify = if(grepl("-", flag, fixed=TRUE)) "left" else "right")
+     }
+ 
+     if (!(n <- length(x))) return(character())
+diff --git a/tests/reg-tests-1e.R b/tests/reg-tests-1e.R
+index 8b9a05c4dd..2d883d7284 100644
+--- a/tests/reg-tests-1e.R
++++ b/tests/reg-tests-1e.R
+@@ -5018,6 +5018,21 @@ stopifnot(exprs = {
+ })
+ 
+ 
++## formatC() left-justified NA, Inf and NaN, and strings, only when 'flag'
++## was exactly "-", not when "-" came with other flags
++stopifnot(exprs = {
++    identical(formatC(c(1L, NA), width = 5, flag = "-+"), c("+1   ", "NA   "))
++    identical(formatC(c(1.5, NA, Inf, NaN), width = 6, flag = "- "),
++              c(" 1.5  ", "NA    ", "Inf   ", "NaN   "))
++    identical(formatC(c(1, NA), width = 5, flag = "0-"), c("1    ", "NA   "))
++    identical(formatC(c("a", NA), width = 4, flag = "-0"), c("a   ", "NA  "))
++    ## as before
++    identical(formatC(c(1L, NA), width = 5, flag = "-"), c("1    ", "NA   "))
++    identical(formatC(c(1L, NA), width = -5, flag = "+"), c("+1   ", "NA   "))
++    identical(formatC(c(1L, NA), width = 5, flag = "+"), c("   +1", "   NA"))
++})
++
++
+ 
+ 
+ ## keep at end
+-- 
+2.55.0
+

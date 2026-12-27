@@ -1,0 +1,578 @@
+name: r-patch
+
+# Builds R-devel at a pinned svn revision, unpatched and with a patch
+# (R_PATCH), on each platform where the patch's bugs show: Linux x86_64
+# and aarch64 (debian:testing, GCC), Linux x86_64 with UBSan, macOS
+# arm64 and Windows x86_64 and aarch64. r-patch-windows.yml does the
+# same for group 2 (trio, Windows only), with its probes.
+#
+# Each build runs R's own checks (`make check`; `make check-all` on
+# Windows, as r-patch-windows.yml; none under UBSan), the regression
+# blocks the patch adds to tests/reg-tests-1e.R, one at a time
+# (r-patches/run-blocks.R), and the harnesses in HARNESSES. Under UBSan
+# each block runs in a process of its own and fails on a "runtime
+# error:" report, so undefined behaviour that gives the right value by
+# chance fails too.
+#
+# The compare job (r-patches/patch-compare.R) fails unless every patched
+# build passes every step and every block, its harnesses show no new
+# fingerprint and none of the drafts in FIXED, and each block fails on
+# exactly the unpatched builds BLOCK_FAILS names for it (every one by
+# default) and passes on the others.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "r-patches/**"
+      - ".github/workflows/r-patch.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: r-patch-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # r-devel/r-svn commit for svn r91163 (2026-12-26, "reproducible
+  # builds w/ c91111 and .SDE.or.file.mtime() ...").
+  R_SVN_SHA: ed1fbce219e86a2c6c3889205601ac4194b04265
+  R_SVN_REV: "91163"
+  R_SVN_DATE: "2026-12-26"
+  # Group 3 (integer coercion and formatting): texts in
+  # pedrobtz/r-findings 2026-12/
+  R_PATCH: r-patches/group-3-integer.diff
+  PLATFORMS: linux-x86_64 linux-aarch64 linux-ubsan macos-aarch64 windows-x86_64 windows-aarch64
+  # Block 1 (as.integer("NaN")): wrong only where (int) NaN is 0, and
+  # undefined (UBSan) on x86_64, where the value is NA by chance.
+  BLOCK_FAILS: "1=aarch64,linux-ubsan"
+  # The drafts (pedrobtz/r-findings issues) the patch fixes.
+  FIXED: "19 21 22 23"
+  HARNESSES: integer_parse integer_format integer_arith
+  HARNESS_SECONDS: "120"
+  HARNESS_SEED: "20261226"
+  # r-devel/actions, pinned
+  RDA_SHA: 2aa071941ea4ec0c3a52289e2bbac43a84a662d0
+
+jobs:
+  linux:
+    name: linux-${{ matrix.arch }} ${{ matrix.variant }}
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, aarch64]
+        variant: [unpatched, patched]
+    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    container:
+      image: debian:testing
+    timeout-minutes: 150
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      # containers have no /etc/localtime
+      TZ: UTC
+      LABEL: linux-${{ matrix.arch }}-${{ matrix.variant }}
+    steps:
+      - name: System dependencies (as r-devel/actions)
+        run: |
+          set -e
+          apt-get update -y
+          apt-get install -y gcc g++ gfortran make curl locales git rsync autoconf pkg-config \
+            libblas-dev liblapack-dev libbz2-dev liblzma-dev libpcre2-dev libreadline-dev \
+            libcurl4-openssl-dev zlib1g-dev libzstd-dev libdeflate-dev tzdata
+          localedef -i en_US -f UTF-8 en_US.UTF-8
+          echo "LANG=en_US.UTF-8" >> $GITHUB_ENV
+          gcc --version | head -1
+          uname -m
+
+      - name: Check out this repository
+        uses: actions/checkout@v5
+        with:
+          path: brf
+
+      - name: Check out R-devel at r${{ env.R_SVN_REV }}
+        uses: actions/checkout@v5
+        with:
+          repository: r-devel/r-svn
+          ref: ${{ env.R_SVN_SHA }}
+          path: r
+          fetch-depth: 1
+
+      - name: Prepare R source
+        shell: bash
+        working-directory: r
+        run: |
+          printf 'Revision: %s\nLast Changed Date: %s\n' "$R_SVN_REV" "$R_SVN_DATE" | tee SVNINFO > SVN-REVISION
+
+      - name: Apply the patch
+        if: matrix.variant == 'patched'
+        shell: bash
+        working-directory: r
+        run: git apply --verbose "../brf/$R_PATCH"
+
+      - name: Build R
+        id: build
+        shell: bash
+        working-directory: r
+        run: |
+          set -ex -o pipefail
+          ./configure --without-recommended-packages --with-x=no --disable-java \
+            --with-blas --with-lapack 2>&1 | tail -30
+          make -j4 2>&1 | tee build.log
+          # compiler warnings in the files the patch touches: the patched
+          # build must have none
+          if grep -E -A3 '(coerce|sprintf|summary)\.c:[0-9]+:[0-9]+: warning' build.log; then
+            [ "${{ matrix.variant }}" = unpatched ]
+          fi
+
+      - name: Run the new regression tests on their own
+        id: newtest
+        if: steps.build.outcome == 'success'
+        # expected to fail unpatched: that is the bug
+        continue-on-error: ${{ matrix.variant == 'unpatched' }}
+        shell: bash
+        run: |
+          awk '/^\+\+\+ /{f = ($2 == "b/tests/reg-tests-1e.R"); next} f && /^\+/{print substr($0, 2)}' "brf/$R_PATCH" > newtest.R
+          mkdir -p out
+          r/bin/Rscript brf/r-patches/run-blocks.R newtest.R "out/blocks-$LABEL.tsv"
+
+      - name: Run the harnesses
+        id: harness
+        if: steps.build.outcome == 'success'
+        # new fingerprints are judged by the compare job
+        continue-on-error: true
+        shell: bash
+        working-directory: brf
+        run: |
+          R=../r/bin
+          $R/Rscript -e 'install.packages("zufuzz", repos = c("https://pedrobtz.r-universe.dev", "https://cloud.r-project.org"), type = "source", Ncpus = 4L); library(zufuzz)'
+          $R/R CMD INSTALL oracle
+          status=0
+          $R/Rscript oracle/tests/integer.R || status=1
+          for h in $HARNESSES; do
+            $R/Rscript scripts/run.R "$h" "$HARNESS_SECONDS" "$HARNESS_SEED" || status=1
+            mkdir -p "../out/harness/$LABEL/$h"
+            cp run-output/"$h"/summary.md run-output/"$h"/fingerprints.tsv "../out/harness/$LABEL/$h/" 2>/dev/null || true
+          done
+          exit $status
+
+      - name: make check
+        id: check
+        if: steps.build.outcome == 'success'
+        shell: bash
+        working-directory: r
+        run: make check
+
+      - name: Print failed tests
+        if: failure() && steps.build.outcome == 'success'
+        shell: bash
+        run: |
+          for f in r/tests/*.fail; do
+            [ -f "$f" ] || continue
+            echo "::group::$f"; tail -n 100 "$f"; echo "::endgroup::"
+          done
+
+      - name: Record step outcomes
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p out/fail
+          {
+            printf 'build\t%s\n' "${{ steps.build.outcome }}"
+            printf 'newtest\t%s\n' "${{ steps.newtest.outcome }}"
+            printf 'harness\t%s\n' "${{ steps.harness.outcome }}"
+            printf 'check\t%s\n' "${{ steps.check.outcome }}"
+          } > "out/status-$LABEL.tsv"
+          cp r/tests/*.fail out/fail/ 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: patch-linux-${{ matrix.arch }}-${{ matrix.variant }}
+          path: out/
+
+  ubsan:
+    name: linux-ubsan ${{ matrix.variant }}
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [unpatched, patched]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      LABEL: linux-ubsan-${{ matrix.variant }}
+      UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=0
+    steps:
+      - name: Install the compilers and R's build libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            gcc-14 g++-14 gfortran-14 \
+            libreadline-dev libpcre2-dev libcurl4-openssl-dev libbz2-dev \
+            liblzma-dev zlib1g-dev libzstd-dev libdeflate-dev
+
+      - name: Check out this repository
+        uses: actions/checkout@v5
+        with:
+          path: brf
+
+      - name: Check out R-devel at r${{ env.R_SVN_REV }}
+        uses: actions/checkout@v5
+        with:
+          repository: r-devel/r-svn
+          ref: ${{ env.R_SVN_SHA }}
+          path: r
+          fetch-depth: 1
+
+      - name: Prepare R source
+        working-directory: r
+        run: |
+          printf 'Revision: %s\nLast Changed Date: %s\n' "$R_SVN_REV" "$R_SVN_DATE" | tee SVNINFO > SVN-REVISION
+
+      - name: Apply the patch
+        if: matrix.variant == 'patched'
+        working-directory: r
+        run: git apply --verbose "../brf/$R_PATCH"
+
+      # UBSan with float-cast-overflow, as scripts/sanitised-r.sh (Stage
+      # 10), without ASan: only undefined behaviour is looked for here.
+      - name: Build R with UBSan
+        id: build
+        working-directory: r
+        run: |
+          set -ex -o pipefail
+          san="-fsanitize=undefined,float-cast-overflow -fno-omit-frame-pointer"
+          cat > config.site <<EOF
+          CC="gcc-14 $san"
+          CXX="g++-14 $san"
+          CFLAGS="-g -O2"
+          CXXFLAGS="-g -O2"
+          FC=gfortran-14
+          FFLAGS="-g -O2"
+          MAIN_LDFLAGS="-fsanitize=undefined -pthread"
+          EOF
+          ./configure --without-recommended-packages --with-x=no --disable-java 2>&1 | tail -30
+          make -j"$(nproc)" 2>&1 | tee build.log
+          grep -E "runtime error:" build.log | sort | uniq -c | sort -rn | head -40 || true
+
+      - name: Run the new regression tests, each in a process of its own
+        id: newtest
+        if: steps.build.outcome == 'success'
+        # expected to fail unpatched: that is the bug
+        continue-on-error: ${{ matrix.variant == 'unpatched' }}
+        env:
+          RUN_BLOCKS_APART: "1"
+        run: |
+          awk '/^\+\+\+ /{f = ($2 == "b/tests/reg-tests-1e.R"); next} f && /^\+/{print substr($0, 2)}' "brf/$R_PATCH" > newtest.R
+          mkdir -p out
+          r/bin/Rscript brf/r-patches/run-blocks.R newtest.R "out/blocks-$LABEL.tsv"
+
+      - name: Record step outcomes
+        if: always()
+        run: |
+          mkdir -p out
+          {
+            printf 'build\t%s\n' "${{ steps.build.outcome }}"
+            printf 'newtest\t%s\n' "${{ steps.newtest.outcome }}"
+            printf 'harness\tskipped\n'
+            printf 'check\tskipped\n'
+          } > "out/status-$LABEL.tsv"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: patch-linux-ubsan-${{ matrix.variant }}
+          path: out/
+
+  macos:
+    name: macos-aarch64 ${{ matrix.variant }}
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [unpatched, patched]
+    runs-on: macos-latest
+    timeout-minutes: 150
+    env:
+      LABEL: macos-aarch64-${{ matrix.variant }}
+    steps:
+      - name: Check out this repository
+        uses: actions/checkout@v5
+        with:
+          path: brf
+
+      - name: Check out R-devel at r${{ env.R_SVN_REV }}
+        uses: actions/checkout@v5
+        with:
+          repository: r-devel/r-svn
+          ref: ${{ env.R_SVN_SHA }}
+          path: r
+          fetch-depth: 1
+
+      - name: Prepare R source
+        working-directory: r
+        run: |
+          printf 'Revision: %s\nLast Changed Date: %s\n' "$R_SVN_REV" "$R_SVN_DATE" | tee SVNINFO > SVN-REVISION
+
+      - name: Apply the patch
+        if: matrix.variant == 'patched'
+        working-directory: r
+        run: git apply --verbose "../brf/$R_PATCH"
+
+      - name: Set up build tools (as r-devel/actions)
+        uses: r-devel/actions/setup-macos-tools@2aa071941ea4ec0c3a52289e2bbac43a84a662d0
+
+      - name: Build R
+        id: build
+        working-directory: r
+        run: |
+          set -ex -o pipefail
+          uname -m
+          export CC=clang
+          export CPPFLAGS="-I/opt/R/$(uname -m)/include"
+          export LDFLAGS="-L/opt/R/$(uname -m)/lib"
+          export PKG_CONFIG_PATH="/opt/R/$(uname -m)/lib/pkgconfig:/opt/R/$(uname -m)/share/pkgconfig"
+          ./configure --disable-java --without-tcltk --without-x --with-aqua=no \
+            --without-recommended-packages --with-lapack --with-blas SED=/usr/bin/sed 2>&1 | tail -30
+          make -j4 2>&1 | tee build.log
+          if grep -E -A3 '(coerce|sprintf|summary)\.c:[0-9]+:[0-9]+: warning' build.log; then
+            [ "${{ matrix.variant }}" = unpatched ]
+          fi
+
+      - name: Run the new regression tests on their own
+        id: newtest
+        if: steps.build.outcome == 'success'
+        continue-on-error: ${{ matrix.variant == 'unpatched' }}
+        run: |
+          awk '/^\+\+\+ /{f = ($2 == "b/tests/reg-tests-1e.R"); next} f && /^\+/{print substr($0, 2)}' "brf/$R_PATCH" > newtest.R
+          mkdir -p out
+          r/bin/Rscript brf/r-patches/run-blocks.R newtest.R "out/blocks-$LABEL.tsv"
+
+      - name: Run the harnesses
+        id: harness
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        working-directory: brf
+        run: |
+          R=../r/bin
+          $R/Rscript -e 'install.packages("zufuzz", repos = c("https://pedrobtz.r-universe.dev", "https://cloud.r-project.org"), type = "source", Ncpus = 4L); library(zufuzz)'
+          $R/R CMD INSTALL oracle
+          status=0
+          $R/Rscript oracle/tests/integer.R || status=1
+          for h in $HARNESSES; do
+            $R/Rscript scripts/run.R "$h" "$HARNESS_SECONDS" "$HARNESS_SEED" || status=1
+            mkdir -p "../out/harness/$LABEL/$h"
+            cp run-output/"$h"/summary.md run-output/"$h"/fingerprints.tsv "../out/harness/$LABEL/$h/" 2>/dev/null || true
+          done
+          exit $status
+
+      - name: make check
+        id: check
+        if: steps.build.outcome == 'success'
+        working-directory: r
+        run: make check
+
+      - name: Print failed tests
+        if: failure() && steps.build.outcome == 'success'
+        run: |
+          for f in r/tests/*.fail; do
+            [ -f "$f" ] || continue
+            echo "::group::$f"; tail -n 100 "$f"; echo "::endgroup::"
+          done
+
+      - name: Record step outcomes
+        if: always()
+        run: |
+          mkdir -p out/fail
+          {
+            printf 'build\t%s\n' "${{ steps.build.outcome }}"
+            printf 'newtest\t%s\n' "${{ steps.newtest.outcome }}"
+            printf 'harness\t%s\n' "${{ steps.harness.outcome }}"
+            printf 'check\t%s\n' "${{ steps.check.outcome }}"
+          } > "out/status-$LABEL.tsv"
+          cp r/tests/*.fail out/fail/ 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: patch-macos-aarch64-${{ matrix.variant }}
+          path: out/
+
+  windows:
+    name: windows-${{ matrix.arch }} ${{ matrix.variant }}
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, aarch64]
+        variant: [unpatched, patched]
+    runs-on: ${{ matrix.arch == 'aarch64' && 'windows-11-arm' || 'windows-latest' }}
+    timeout-minutes: 330
+    env:
+      LABEL: windows-${{ matrix.arch }}-${{ matrix.variant }}
+    steps:
+      - name: Prepare git
+        shell: bash
+        run: git config --global core.autocrlf false
+
+      - name: Check out this repository
+        uses: actions/checkout@v5
+        with:
+          path: brf
+
+      - name: Check out R-devel at r${{ env.R_SVN_REV }}
+        uses: actions/checkout@v5
+        with:
+          repository: r-devel/r-svn
+          ref: ${{ env.R_SVN_SHA }}
+          path: r
+          fetch-depth: 1
+
+      - name: Prepare R source
+        shell: bash
+        working-directory: r
+        run: |
+          git log -1 --format='%H %s'
+          git log -1 --format=%B | grep "git-svn-id: .*@${R_SVN_REV} "
+          printf 'Revision: %s\nLast Changed Date: %s\n' "$R_SVN_REV" "$R_SVN_DATE" | tee SVNINFO > SVN-REVISION
+          tools/fetch-recommended
+
+      - name: Apply the patch
+        if: matrix.variant == 'patched'
+        shell: bash
+        working-directory: r
+        run: git apply --verbose "../brf/$R_PATCH"
+
+      - name: Apply the flang wrapper fix (as r-devel/actions does on ARM64)
+        if: matrix.arch == 'aarch64'
+        shell: bash
+        working-directory: r
+        run: |
+          curl --retry 6 --retry-delay 20 -fsSL "https://raw.githubusercontent.com/r-devel/actions/$RDA_SHA/build-r-windows/winarm64-fc.patch" -o ../winarm64-fc.patch
+          git apply --verbose ../winarm64-fc.patch
+
+      - name: Set up build tools (Rtools45 toolchain, MSYS2, TinyTeX)
+        uses: r-devel/actions/setup-windows-tools@2aa071941ea4ec0c3a52289e2bbac43a84a662d0
+
+      - name: Build R and the recommended packages
+        id: build
+        shell: msys2 {0}
+        working-directory: r
+        run: |
+          set -ex -o pipefail
+          export PATH="/c/rtools-base-toolchain/bin:/c/Users/$USER/AppData/Roaming/TinyTeX/bin/windows:$PATH"
+          export TAR="/usr/bin/tar"
+          export TAR_OPTIONS="--force-local"
+          base=https://github.com/r-windows/rtools-chocolatey/releases/download/6768
+          if [ "${{ matrix.arch }}" = aarch64 ]; then
+            tcltk=$base/tcltk-aarch64-6768-6663.zip
+            printf 'USE_LLVM = 1\nWIN =\n' > src/gnuwin32/MkRules.local
+            clang --version
+          else
+            tcltk=$base/tcltk-6768-6663.zip
+            : > src/gnuwin32/MkRules.local
+            gcc --version
+          fi
+          curl --retry 6 --retry-delay 20 -fsSL https://curl.se/ca/cacert.pem -o etc/curl-ca-bundle.crt
+          curl --retry 6 --retry-delay 20 -fsSL "$tcltk" -o ../tcltk.zip
+          unzip -q ../tcltk.zip
+          cd src/gnuwin32
+          # in sequence: 'recommended' needs the MkRules that 'all' makes
+          make -j4 all 2>&1 | tee ../../build.log
+          # as 'make distribution' does: grid's tests need png(type = "cairo")
+          make cairodevices 2>&1 | tee -a ../../build.log
+          make -j4 recommended
+          if grep -E -A3 '(coerce|sprintf|summary)\.c:[0-9]+:[0-9]+: warning' ../../build.log; then
+            [ "${{ matrix.variant }}" = unpatched ]
+          fi
+
+      - name: Run the new regression tests on their own
+        id: newtest
+        if: steps.build.outcome == 'success'
+        continue-on-error: ${{ matrix.variant == 'unpatched' }}
+        shell: bash
+        run: |
+          awk '/^\+\+\+ /{f = ($2 == "b/tests/reg-tests-1e.R"); next} f && /^\+/{print substr($0, 2)}' "brf/$R_PATCH" > newtest.R
+          mkdir -p out
+          r/bin/Rscript.exe brf/r-patches/run-blocks.R newtest.R "out/blocks-$LABEL.tsv"
+
+      - name: Run the harnesses
+        id: harness
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        shell: msys2 {0}
+        working-directory: brf
+        run: |
+          export PATH="/c/rtools-base-toolchain/bin:$PATH"
+          export TAR="/usr/bin/tar"
+          export TAR_OPTIONS="--force-local"
+          R=../r/bin
+          $R/Rscript.exe -e 'install.packages("zufuzz", repos = c("https://pedrobtz.r-universe.dev", "https://cloud.r-project.org"), type = "source"); library(zufuzz)'
+          $R/R.exe CMD INSTALL oracle
+          status=0
+          $R/Rscript.exe oracle/tests/integer.R || status=1
+          for h in $HARNESSES; do
+            $R/Rscript.exe scripts/run.R "$h" "$HARNESS_SECONDS" "$HARNESS_SEED" || status=1
+            mkdir -p "../out/harness/$LABEL/$h"
+            cp run-output/"$h"/summary.md run-output/"$h"/fingerprints.tsv "../out/harness/$LABEL/$h/" 2>/dev/null || true
+          done
+          exit $status
+
+      - name: make check-all
+        id: check
+        if: steps.build.outcome == 'success'
+        shell: msys2 {0}
+        working-directory: r/src/gnuwin32
+        run: |
+          export PATH="/c/rtools-base-toolchain/bin:/c/Users/$USER/AppData/Roaming/TinyTeX/bin/windows:$PATH"
+          export TAR="/usr/bin/tar"
+          export TAR_OPTIONS="--force-local"
+          make check-all
+
+      - name: Print failed tests
+        if: failure() && steps.build.outcome == 'success'
+        shell: bash
+        run: |
+          for f in r/tests/*.fail r/tests/*/*.fail; do
+            [ -f "$f" ] || continue
+            echo "::group::$f"; tail -n 100 "$f"; echo "::endgroup::"
+          done
+
+      - name: Record step outcomes
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p out/fail
+          {
+            printf 'build\t%s\n' "${{ steps.build.outcome }}"
+            printf 'newtest\t%s\n' "${{ steps.newtest.outcome }}"
+            printf 'harness\t%s\n' "${{ steps.harness.outcome }}"
+            printf 'check\t%s\n' "${{ steps.check.outcome }}"
+          } > "out/status-$LABEL.tsv"
+          cp r/tests/*.fail r/tests/*/*.fail out/fail/ 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: patch-windows-${{ matrix.arch }}-${{ matrix.variant }}
+          path: out/
+
+  compare:
+    name: compare
+    needs: [linux, ubsan, macos, windows]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: patch-*
+          path: out
+          merge-multiple: true
+
+      - name: Compare and write the job summary
+        run: Rscript r-patches/patch-compare.R out "$GITHUB_STEP_SUMMARY"
