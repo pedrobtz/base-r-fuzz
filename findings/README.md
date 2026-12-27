@@ -15,7 +15,7 @@ filed yet. A duplicate has the same function and the same behaviour;
 related means an earlier report on the same code or input that does
 not cover this behaviour.
 
-There are 83 bugs. 9 duplicate an open or closed report (one of
+There are 84 bugs. 9 duplicate an open or closed report (one of
 them, rbugs-59, in part), 5 are already fixed in R-devel (one of them,
 rbugs-40, duplicates a closed report too), 27 are related to an
 earlier report, and 42 have no prior report. Stage 7's four (rbugs-31
@@ -26,6 +26,8 @@ rbugs-64) and rbugs-19b, found while preparing group 3, on 2026-12-27.
 Stage 10's are undefined behaviour that R's results do not show: UBSan
 reports them on a sanitized R-devel. Stage 11's are wrong values
 against MPFR, past tolerances that each harness's header justifies.
+rbugs-66 was recorded during the pause and is not investigated or
+checked against Bugzilla.
 
 ## Catalogue
 
@@ -114,6 +116,7 @@ against MPFR, past tolerances that each harness's header justifies.
 | [rbugs-62](rbugs-62.md) | 11 | distributions | all | 4.6.2, R-devel | TOMS 708 far tails on the log scale (`pbeta`, `pbinom`, `pnbinom`, `pf`) and the quantiles that invert them; one `qbeta()` is NaN | [#62](https://github.com/pedrobtz/r-findings/issues/62) | no prior report; related to [PR#16332](https://bugs.r-project.org/show_bug.cgi?id=16332) (ASSIGNED, open) | `pedrobtz/r-findings#62` |
 | [rbugs-63](rbugs-63.md) | 11 | distributions | all | 4.6.2, R-devel | `qgamma()` and `qchisq()` take one Newton step and stop about 1e-11 off | [#63](https://github.com/pedrobtz/r-findings/issues/63) | no prior report; related to [PR#2214](https://bugs.r-project.org/show_bug.cgi?id=2214), [PR#11030](https://bugs.r-project.org/show_bug.cgi?id=11030), [PR#12324](https://bugs.r-project.org/show_bug.cgi?id=12324) (CLOSED FIXED) | `pedrobtz/r-findings#63` |
 | [rbugs-64](rbugs-64.md) | 11 | distributions | Windows x64 | 4.6.2, R-devel | nmath's `pow()` calls bypass `R_pow()`'s `powl()` workaround for mingw-w64's `pow()`: `dgeom()` 175703 ulps off | [#64](https://github.com/pedrobtz/r-findings/issues/64) | no prior report; related to [PR#18642](https://bugs.r-project.org/show_bug.cgi?id=18642) (CLOSED FIXED) and [PR#19330](https://bugs.r-project.org/show_bug.cgi?id=19330) (CONFIRMED, open) | `pedrobtz/r-findings#64` |
+| [rbugs-66](rbugs-66.md) | 12 (pause) | distributions | all | 4.6.2, R-devel | `qt()` is about 1e-9 off in the far lower log tail for df above 1e5 (recorded during the pause, not investigated) | [#66](https://github.com/pedrobtz/r-findings/issues/66) | not checked | `pedrobtz/r-findings#66` |
 
 R-devel means the CI jobs' R-devel, r91149 or later; for Stage 10, the
 sanitized build of r91162; for Stage 11, r91153 to r91163.

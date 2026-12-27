@@ -64,9 +64,12 @@ of `r-patch-windows.yml` compares it with glibc's. In
 - `platforms: double_format: deparse hexNumeric: ordinary
   1e-308..1e-23: differs on windows-x86_64` and `... ordinary
   1e23..1e307: differs on windows-x86_64`, the four-digit exponent
+- `platforms: serialize_roundtrip: serialize v2 ascii=NA: expression:
+  differs on windows-x86_64` and the same for `v3`, the four-digit
+  exponent in `serialize(ascii = NA)` (added by PR #38)
 
-The fuzz workflow's run 51992630877 found the last two as new. Its CRAN
-R 4.6.2 job on windows-latest wrote `-0x1.3a37dc6263d97p-0999`, where
+The fuzz workflow's run 51992630877 found the two `hexNumeric` rows as
+new. Its CRAN R 4.6.2 job on windows-latest wrote `-0x1.3a37dc6263d97p-0999`, where
 its R-devel job, on another machine, wrote `p-999`. So released R does
 it too, on some machines. The leading 2 of x86_64 is not a fingerprint:
 C allows any nonzero leading digit, and `harnesses/double_format.R`
@@ -81,4 +84,5 @@ counts it as documented.
 - [run 51967149733](https://github.com/pedrobtz/base-r-fuzz/actions/runs/51967149733) (PR #17, first attempt: the same on unpatched x86_64)
 - [run 51975130604](https://github.com/pedrobtz/base-r-fuzz/actions/runs/51975130604) (PR #17: the same on unpatched x86_64; patched, 0 on either architecture)
 - [run 51992630877](https://github.com/pedrobtz/base-r-fuzz/actions/runs/51992630877) (PR #17, the fuzz workflow: R 4.6.2 on windows-latest writes `p-0999` and `p+0999` in `deparse(control = "hexNumeric")`)
+- [run 52063948061](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52063948061) (PR #38: R-devel on windows-latest writes `0x1.d67f37828c774p-0999` in `serialize(ascii = NA)`)
 <!-- markdownlint-enable MD013 -->

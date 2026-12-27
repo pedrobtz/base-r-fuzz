@@ -81,6 +81,32 @@ keeps every failing input, so one run can turn up several bugs.
 - **Summary.** Each run writes one table per platform to the job summary:
   every fingerprint, its count, its first input, and known or new.
 
+## Paused on 27 December 2026
+
+Bug finding is paused at Stage 12. Stages 1 to 11 are merged. Stage 12's
+work in progress is on the branch `stage-12-regex` (head `8070a7a`), with no
+pull request.
+
+- **Done on the branch:** the PCRE2 oracle (`oracle/src/pcre.c`, interpreter
+  and a DFA mode as the TRE reference), `harnesses/lib/regex.R`, and the
+  `regex_perl` harness. The scratch driver and probes are in
+  `wip-stage-12/`; they do not belong in the final pull request.
+- **Not done:** the `regex_tre` and `regex_fixed` harnesses and the
+  `useBytes` checks; the oracle's self-test and `SystemRequirements`; PCRE2
+  installs in `fuzz.yml` and `sanitised.yml`; documentation; CI runs.
+- **Candidates seen, macOS arm64 only, Bugzilla not searched:** a stack
+  buffer overflow in `\U`/`\L` replacements (`R_pcre_string_adj`);
+  `gregexpr(perl = TRUE)` restarting inside a UTF-8 character;
+  `regmatches<-` turning `NA` into `"NA"`; TRE `gregexpr` missing the empty
+  match in `""`; TRE `strsplit` and characters outside the BMP; TRE
+  following one empty path only (`tre_match_empty`); TRE negated brackets
+  with overlapping items; and `?sub`'s wording on `\U`.
+- **To resume:** write `regex_tre.R` from `regex_perl.R`, confirm with
+  `Rscript wip-stage-12/try.R ere tre 20000 11` that no plain "differs"
+  fingerprint remains, finish the list above, dispatch `fuzz.yml` on the
+  branch, search Bugzilla, then get r-findings issue numbers before the
+  notes, rows and seeds.
+
 ## Stages
 
 Stage 1 comes first. Stages 2 to 5 are independent and can run in
