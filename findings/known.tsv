@@ -2827,6 +2827,7 @@ distributions: dweibull: infinite: parameter below 1e-3	*	pedrobtz/r-findings#59
 distributions: dweibull: NaN: far tail	*	pedrobtz/r-findings#59	intermediate overflow or underflow in Weibull, Cauchy, lnorm, df and pf (rbugs-59; Stage 11; dweibull: PR#19264)
 distributions: dweibull: NaN: ordinary	*	pedrobtz/r-findings#59	intermediate overflow or underflow in Weibull, Cauchy, lnorm, df and pf (rbugs-59; Stage 11; dweibull: PR#19264)
 distributions: dweibull: NaN: parameter above 1e5	*	pedrobtz/r-findings#59	intermediate overflow or underflow in Weibull, Cauchy, lnorm, df and pf (rbugs-59; Stage 11; dweibull: PR#19264)
+distributions: dweibull: NaN: parameter below 1e-3	*	pedrobtz/r-findings#59	intermediate overflow or underflow in Weibull, Cauchy, lnorm, df and pf (rbugs-59; Stage 11; dweibull: PR#19264)
 distributions: pbeta: more than the tolerance: far tail	*	pedrobtz/r-findings#62	TOMS 708 far tails on the log scale (pbeta, pbinom, pnbinom, pf) and the quantiles that use them (rbugs-62; Stage 11)
 distributions: pbeta: more than the tolerance: parameter above 1e5	*	pedrobtz/r-findings#62	TOMS 708 far tails on the log scale (pbeta, pbinom, pnbinom, pf) and the quantiles that use them (rbugs-62; Stage 11)
 distributions: pbinom: more than the tolerance: far tail	*	pedrobtz/r-findings#62	TOMS 708 far tails on the log scale (pbeta, pbinom, pnbinom, pf) and the quantiles that use them (rbugs-62; Stage 11)
