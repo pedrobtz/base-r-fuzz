@@ -2873,3 +2873,4 @@ special_functions: lbeta: infinite: subnormal	windows-aarch64	pedrobtz/r-finding
 special_functions: lbeta: NaN: subnormal	windows-x86_64	pedrobtz/r-findings#53	lbeta() calls the C library's lgamma() below 1e-306; mingw-w64's overflows below 1/DBL_MAX (rbugs-53; Stage 11)
 special_functions: lbeta: NaN: subnormal	windows-aarch64	pedrobtz/r-findings#53	lbeta() calls the C library's lgamma() below 1e-306; mingw-w64's overflows below 1/DBL_MAX (rbugs-53; Stage 11)
 compiler_eval: sanitizer: UBSan: float-cast-overflow: src/main/subset.c:scalarIndex	linux-x86_64	pedrobtz/r-findings#49	scalarIndex casts a huge real [ index to R_xlen_t; duplicate of PR#19051, which lists subset.c:716 (rbugs-49; Stage 11's sanitised run)
+platforms: bessel: besselY: order above 100: differs on macos-aarch64 windows-aarch64	*	pedrobtz/base-r-fuzz#39	last-bit difference between arm64 and x86_64 not yet classified; see the issue

@@ -47,6 +47,13 @@ row is updated.
 - Each harness first replays its corpus, which must pass. It then fuzzes
   for a fixed budget, and uploads any finding as an artifact.
 - A run fails only on a new finding or a corpus regression.
+- On pull requests only what the change can have caused gates (#42).
+  The fixed-seed batch uses one stable seed (`PLATFORM_SEED` 9), so it
+  is the same batch on every pull request. A new fingerprint from the
+  corpus or that batch fails the run; one from the random batches is
+  reported in the summary, marked not gating, and left to the nightly
+  (`BRF_GATE=corpus,fixed`). The nightly and manual runs draw a new
+  fixed batch each run and gate on every origin.
 - The matrix does not fail fast: every platform runs to the end.
 - After the matrix, a comparison job puts the platforms side by side.
   Every harness hashes each output over inputs that are the same on
