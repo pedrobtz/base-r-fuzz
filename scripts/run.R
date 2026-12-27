@@ -17,6 +17,13 @@
 #   $GITHUB_STEP_SUMMARY and run-output/<harness>/.
 # - The exit status is 1 only on a new fingerprint, a corpus regression or
 #   a harness that does not run.
+# - BRF_GATE, when set, lists the origins whose new fingerprints fail the
+#   run, such as "corpus,fixed" (CI sets that on pull requests). A new
+#   fingerprint whose first input came from another origin, the random
+#   "fuzz" batches, is still reported as new, marked "not gating", but
+#   does not fail the run. Unset or empty, every new fingerprint fails.
+#   One found outside an input always fails, and so does a corpus
+#   regression.
 # - Stage 9: the corpus and a fixed-seed batch of platform_inputs inputs
 #   (from the generator, 500 unless it sets platform_inputs) are run with
 #   BRF_PLATFORM_OUT set, so the harness hashes every output
@@ -44,6 +51,8 @@ name <- args[[1L]]
 budget <- as.numeric(c(args[-1L], 60)[[1L]])
 seed <- as.integer(c(args[-(1:2)], Sys.getenv("FUZZ_SEED", format(Sys.Date(), "%Y%m%d")))[[1L]])
 platform_seed <- as.integer(as.numeric(Sys.getenv("PLATFORM_SEED", "9")) %% .Machine$integer.max)
+gate_origins <- trimws(strsplit(Sys.getenv("BRF_GATE"), ",", fixed = TRUE)[[1L]])
+gate_origins <- gate_origins[nzchar(gate_origins)]
 
 harness <- file.path("harnesses", paste0(name, ".R"))
 generator <- file.path("harnesses", paste0(name, ".gen.R"))
@@ -405,7 +414,15 @@ tails <- sub(paste0("^", name, ": "), "", fps)
 is_excluded <- !is_known & tails %in% exclusions$fingerprint
 excluded_why <- exclusions$reason[match(tails, exclusions$fingerprint)]
 in_corpus <- fps %in% corpus_fingerprints
-new_fps <- fps[!is_known & !is_excluded]
+# BRF_GATE (see the header): which new fingerprints fail the run.
+origins <- vapply(rows, function(r) r$origin %||% "", "")
+is_gating <- if (length(gate_origins)) {
+  origins %in% gate_origins | !origins %in% c("corpus", "fixed", "fuzz")
+} else {
+  rep(TRUE, length(fps))
+}
+all_new_fps <- fps[!is_known & !is_excluded]
+new_fps <- fps[!is_known & !is_excluded & is_gating]
 regressions <- fps[in_corpus & !is_known & !is_excluded]
 
 # Replay the first input of each fingerprint: zufuzz must reproduce it and
@@ -502,8 +519,10 @@ table_lines <- if (length(fps)) {
         paste("known", issue_of[[i]])
       } else if (is_excluded[[i]]) {
         paste("excluded:", excluded_why[[i]])
-      } else {
+      } else if (is_gating[[i]]) {
         "**NEW**"
+      } else {
+        "**NEW** (not gating)"
       }
       first <- if (identical(row$origin, "outside an input")) "(none)" else paste0("`", describe(row$first_bytes), "`")
       row_md(
@@ -540,6 +559,12 @@ summary <- c(
   if (length(regressions)) {
     c(sprintf("Corpus regressions: %s.", paste0("`", regressions, "`", collapse = ", ")), "")
   },
+  if (length(setdiff(all_new_fps, new_fps))) {
+    c(sprintf(
+      "Not gating (BRF_GATE=%s): %d new fingerprint(s) from other origins, reported only (the nightly gates on every origin).",
+      paste(gate_origins, collapse = ","), length(setdiff(all_new_fps, new_fps))
+    ), "")
+  },
   if (length(unseen)) {
     c(
       sprintf(
@@ -569,7 +594,9 @@ if (length(fps)) {
     replays = replayed,
     status = ifelse(is_known, "known", ifelse(is_excluded, "excluded", "new")),
     issue = ifelse(is_known, issue_of, ifelse(is_excluded, excluded_why, "")),
-    zufuzz_fingerprint = vapply(rows, `[[`, "", "zufuzz")
+    zufuzz_fingerprint = vapply(rows, `[[`, "", "zufuzz"),
+    # BRF_GATE: whether a new fingerprint fails the run
+    gating = ifelse(is_known | is_excluded, NA, is_gating)
   )
   utils::write.table(tsv, file.path(out, "fingerprints.tsv"),
     sep = "\t", quote = FALSE, row.names = FALSE

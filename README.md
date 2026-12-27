@@ -141,10 +141,19 @@ nightly run for 600, and a manual run for the budget it is given. Each
 job writes its table to the job summary and uploads `run-output/` as the
 `findings-<os>-r-<version>` artifact.
 
+On pull requests only the corpus and the fixed batch gate (#42).
+`BRF_GATE=corpus,fixed` makes `scripts/run.R` report a new fingerprint
+whose first input came from the random batches as `**NEW** (not
+gating)` without failing, so a pull request fails only on what its
+change can have caused. The nightly and manual runs leave `BRF_GATE`
+unset and fail on every new fingerprint. `sanitised.yml` sets it the
+same way.
+
 The `compare platforms` job then reads every artifact and compares the
 jobs of one R version, input by input, by the hashes of each output.
 CI sets `PLATFORM_SEED` to the run id, so all jobs draw the same fixed
-batch. A difference is explained, and left out, when the platforms that
+batch; on pull requests it is 9, so every pull request draws the same
+one. A difference is explained, and left out, when the platforms that
 no check flagged and no harness accepted as documented agree, or differ
 the same way as the oracle's reference, or when only `NA` against `NaN`
 differs (`?NA`). Any other difference gets a fingerprint:

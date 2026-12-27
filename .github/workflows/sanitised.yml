@@ -134,6 +134,10 @@ jobs:
       # Pull requests get five minutes per harness, the nightly thirty.
       BUDGET: ${{ github.event_name == 'schedule' && '1800' || inputs.budget || '300' }}
       BRF_SANITIZER: "1"
+      # As in fuzz.yml (#42): on pull requests a new report from the
+      # random batches is shown but does not fail; the corpus gates, and
+      # so does a report outside any input.
+      BRF_GATE: ${{ github.event_name == 'pull_request' && 'corpus,fixed' || '' }}
     steps:
       - uses: actions/checkout@v5
 
