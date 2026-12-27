@@ -1,0 +1,81 @@
+From 1644dc4bdad7afbc1566e78f690c8c3c1366b4c6 Mon Sep 17 00:00:00 2001
+From: pedrobtz <pedrobtz@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 01:30:03 +0100
+Subject: [PATCH 1/7] as.integer(<character>): NA for "NaN" on all platforms
+
+IntegerFromString() checked the range of the value R_strtod() gives
+but not whether it is a NaN, and cast it with (int) xdouble, which C
+leaves undefined for a NaN.  arm64 converts it to 0, so on macOS and
+Windows arm64 as.integer("NaN") and as.integer(c("-nan", " NaN "))
+gave 0.  x86_64 converts it to INT_MIN, which is NA_integer_ by
+chance, and UBSan reports the cast there
+(coerce.c: "nan is outside the range of representable values of type
+'int'").
+
+Return NA_integer_ for a NaN, without a warning, as IntegerFromReal()
+does for as.integer(NaN).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ doc/NEWS.Rd          |  5 +++++
+ src/main/coerce.c    |  4 +++-
+ tests/reg-tests-1e.R | 12 ++++++++++++
+ 3 files changed, 20 insertions(+), 1 deletion(-)
+
+diff --git a/doc/NEWS.Rd b/doc/NEWS.Rd
+index 18dba450fd..8dc0ebb262 100644
+--- a/doc/NEWS.Rd
++++ b/doc/NEWS.Rd
+@@ -738,6 +738,11 @@
+       next method including the internal default method (\PR{18779}).
+       Thanks to \I{Aidan Lakshman} for investigating during the 2026
+       \I{R Project Sprint}.
++
++      \item \code{as.integer()} of the strings \code{"NaN"} and
++      \code{"-nan"} gives \code{NA}, as \code{as.integer(NaN)} does, on
++      all platforms.  It cast \code{NaN} to \code{int}, which is
++      undefined in C, and gave \code{0} on \samp{arm64}.
+     }
+   }
+ }
+diff --git a/src/main/coerce.c b/src/main/coerce.c
+index 0d324b3ce6..71d31d1079 100644
+--- a/src/main/coerce.c
++++ b/src/main/coerce.c
+@@ -163,7 +163,9 @@ attribute_hidden int IntegerFromString(SEXP x, int *warn)
+ 	    }
+ #else
+ 	    // behave the same as IntegerFromReal() etc:
+-	    if (xdouble >= INT_MAX+1. || xdouble <= INT_MIN ) {
++	    if (ISNAN(xdouble)) // "NaN": casting it to int is undefined
++		return NA_INTEGER;
++	    else if (xdouble >= INT_MAX+1. || xdouble <= INT_MIN ) {
+ 		*warn |= WARN_INT_NA;
+ 		return NA_INTEGER;
+ 	    }
+diff --git a/tests/reg-tests-1e.R b/tests/reg-tests-1e.R
+index cba952e91b..fb145e85df 100644
+--- a/tests/reg-tests-1e.R
++++ b/tests/reg-tests-1e.R
+@@ -4978,6 +4978,18 @@ stopifnot(exprs = {
+ ## same results as before, which took 2-4 times as long for the tenth name
+ 
+ 
++## as.integer(<character>) cast the value of a "NaN" string to int, which
++## is undefined in C: it gave 0 on arm64 (and NA on x86_64 by chance)
++op <- options(warn = 2) # NA without a warning, as as.integer(NaN) gives
++stopifnot(exprs = {
++    identical(as.integer(c("NaN", "-NaN", "nan", " NaN ", "1", NA)),
++              c(NA, NA, NA, NA, 1L, NA))
++    identical(as.vector(c("NaN", "-nan"), "integer"), c(NA_integer_, NA))
++    identical(as.integer(as.character(NaN)), NA_integer_)
++})
++options(op)
++
++
+ 
+ 
+ ## keep at end
+-- 
+2.55.0
+

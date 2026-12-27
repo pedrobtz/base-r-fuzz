@@ -20,9 +20,12 @@ name: r-patch-windows
 on:
   workflow_dispatch:
   pull_request:
+    # its own inputs only: r-patch.yml builds the later groups
     paths:
-      - "r-patches/**"
-      - "r-patches/*.diff"
+      - "r-patches/group-1-*"
+      - "r-patches/group-2-*"
+      - "r-patches/rbugs4-*"
+      - "r-patches/run-blocks.R"
       - ".github/workflows/r-patch-windows.yml"
 
 permissions:
@@ -190,6 +193,16 @@ jobs:
           # zufuzz and its dependencies (digest, jsonlite, processx, ps, R6),
           # all from source for this R-devel
           $R/Rscript.exe -e 'install.packages("zufuzz", repos = c("https://pedrobtz.r-universe.dev", "https://cloud.r-project.org"), type = "source"); library(zufuzz)'
+          if [ "${{ matrix.arch }}" = aarch64 ]; then
+            # Stage 11's oracle links MPFR and GMP (oracle/src/Makevars.win),
+            # which Rtools' aarch64 base toolchain lacks, unlike x86_64's:
+            # link MSYS2's DLLs (its headers declare dllimport), and put them
+            # on the PATH of the R processes that load the oracle
+            pacman -Sy --noconfirm --needed mingw-w64-clang-aarch64-mpfr mingw-w64-clang-aarch64-gmp
+            cp /clangarm64/include/mpfr.h /clangarm64/include/mpf2mpfr.h /clangarm64/include/gmp.h /c/rtools-base-toolchain/include/
+            cp /clangarm64/lib/libmpfr.dll.a /clangarm64/lib/libgmp.dll.a /c/rtools-base-toolchain/lib/
+            export PATH="$PATH:/clangarm64/bin"
+          fi
           $R/R.exe CMD INSTALL oracle
           status=0
           $R/Rscript.exe oracle/tests/oracle.R || status=1

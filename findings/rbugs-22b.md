@@ -26,6 +26,11 @@ original padding, and "individual" removes only leading blanks.
 [PR#9114](https://bugs.r-project.org/show_bug.cgi?id=9114) (fixed 2006)
 was `trim = TRUE` with `big.mark`; nothing on width.
 
+Patch ready: commit 5 of
+[pedrobtz/r-svn#16](https://github.com/pedrobtz/r-svn/pull/16), in
+group 3; its Bugzilla text is in pedrobtz/r-findings
+`2026-12/group-3-integer.md` (private).
+
 ## Fingerprints
 
 In `findings/known.tsv`: `pedrobtz/r-bugs#22` rows with note
@@ -35,3 +40,5 @@ rbugs-22c).
 ## Evidence
 
 - [run 51874124502](https://github.com/pedrobtz/base-r-fuzz/actions/runs/51874124502) (Stage 5, PR #8)
+<!-- markdownlint-disable-next-line MD013 -->
+- [run 52034607728](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52034607728) (PR #34: group 3's patch; none of rbugs-22b's fingerprints on the patched builds)

@@ -1,0 +1,370 @@
+diff --git a/doc/NEWS.Rd b/doc/NEWS.Rd
+index 18dba450fd..0a1fb057a5 100644
+--- a/doc/NEWS.Rd
++++ b/doc/NEWS.Rd
+@@ -738,6 +738,44 @@
+       next method including the internal default method (\PR{18779}).
+       Thanks to \I{Aidan Lakshman} for investigating during the 2026
+       \I{R Project Sprint}.
++
++      \item \code{as.integer()} of the strings \code{"NaN"} and
++      \code{"-nan"} gives \code{NA}, as \code{as.integer(NaN)} does, on
++      all platforms.  It cast \code{NaN} to \code{int}, which is
++      undefined in C, and gave \code{0} on \samp{arm64}.
++
++      \item \code{as.integer(z)} for a complex \code{z} with real part
++      \code{2^31} gives \code{NA} with a warning, as
++      \code{as.integer(2^31)} does.  It gave
++      \code{.Machine$integer.max} on \samp{arm64}, and \code{NA} without
++      the warning on \samp{x86_64}.
++
++      \item \code{sprintf()} no longer cuts \code{"NA"} short when an
++      integer or logical \code{NA} is formatted with a precision, as in
++      \code{sprintf("\%.1d", NA_integer_)}, which gave \code{"N"}.  As
++      for doubles, the precision is dropped.
++
++      \item \code{formatC()} left-justifies \code{NA}, \code{NaN},
++      \code{Inf} and character strings whenever \code{flag} contains
++      \code{"-"}, not only when it is exactly \code{"-"}: with
++      \code{flag = "-+"}, \code{NA} came out right-justified.
++
++      \item With \code{big.mark}, \code{format()} and \code{formatC()}
++      keep to \code{width} where they can: the marks no longer come on
++      top of the padding.  \code{format(1234567L, width = 12, big.mark =
++      ",")} and \code{formatC(1234567L, width = 12, flag = "-", big.mark
++      = ",")} gave 14 characters.  So \code{prettyNum()} with
++      \code{preserve.width = "common"} now drops padding as
++      \code{"individual"} does, and either drops it on the right too.
++
++      \item \code{formatC(x, flag = " ", big.mark = *)} keeps the blank
++      in front of a number without a sign: \code{formatC(1234567L, flag =
++      " ", big.mark = ",")} gave \code{"1,234,567"}.
++
++      \item \code{sum()} of several integer or logical arguments is
++      integer whenever the total is in the integer range, as documented,
++      also when the total of the first arguments is not:
++      \code{sum(.Machine$integer.max, 1L, -1L)} was double.
+     }
+   }
+ }
+diff --git a/src/library/base/R/format.R b/src/library/base/R/format.R
+index 39a9b4c0eb..10c16c0417 100644
+--- a/src/library/base/R/format.R
++++ b/src/library/base/R/format.R
+@@ -147,7 +147,7 @@ formatC <- function (x, digits = NULL, width = NULL,
+ 	if(is.null(width)) width <- 0L
+ 	else if(width < 0L) { flag <- "-"; width <- -width }
+ 	format.default(x, width=width,
+-		       justify = if(flag=="-") "left" else "right")
++		       justify = if(grepl("-", flag, fixed=TRUE)) "left" else "right")
+     }
+ 
+     if (!(n <- length(x))) return(character())
+@@ -222,13 +222,21 @@ formatC <- function (x, digits = NULL, width = NULL,
+     if (some.special) r[!Ok] <- format.char(rQ, width = width, flag = flag)
+ 
+     if(nzchar(big.mark) || nzchar(small.mark) || decimal.mark != "." ||
+-       !is.null(zero.print) || drop0trailing)
++       !is.null(zero.print) || drop0trailing) {
++	## The blank of flag " " stands for a sign, which prettyNum() must
++	## not drop as padding: it is a "+" there.
++	if(sp <- any(nf == " ") && !any(nf == "+")) {
++	    sp <- Ok & !grepl("^ *-", r)
++	    r[sp] <- sub("^( *) ", "\\1+", r[sp])
++	}
+ 	r <- prettyNum(r, big.mark = big.mark, big.interval = big.interval,
+ 		       small.mark = small.mark, small.interval = small.interval,
+ 		       decimal.mark = decimal.mark, input.d.mark = ".",
+ 		       preserve.width = preserve.width, zero.print = zero.print,
+ 		       replace.zero = replace.zero,
+ 		       drop0trailing = drop0trailing, is.cmplx = FALSE)
++	if(any(sp)) r[sp] <- sub("+", " ", r[sp], fixed = TRUE)
++    }
+ 
+     if (!is.null(x.atr <- attributes(x)))
+ 	attributes(r) <- x.atr
+@@ -438,17 +446,15 @@ prettyNum <-
+ 	nnc <- nchar(A., "c")
+ 	d.len <- nnc - nchar(x, "c") # extra space added by 'marks' above
+ 	if(any(ii <- d.len > 0L)) {
+-	    switch(preserve.width,
+-		   "individual" = {
+-		       ## drop initial blanks preserving original width
+-		       ## where possible:
+-		       A.[ii] <- vapply(which(ii), function(i)
+-					sub(sprintf("^ {1,%d}", d.len[i]), "",
+-					    A.[i]), "")
+-		   },
+-		   "common" = {
+-		       A. <- format(A., justify = "right")
+-		   })
++	    ## drop as many blanks of padding as the marks added, where
++	    ## possible, leading ones first, then trailing ones (as from
++	    ## formatC(*, flag = "-")), preserving the original width:
++	    a <- A.[ii]; d <- d.len[ii]
++	    nL <- pmin(d, attr(regexpr("^ *", a), "match.length"))
++	    nT <- pmin(d - nL, attr(regexpr(" *$", a), "match.length"))
++	    A.[ii] <- substr(a, nL + 1L, nnc[ii] - nT)
++	    if(preserve.width == "common")
++		A. <- format(A., justify = "right")
+ 	}
+     }
+     attributes(A.) <- attributes(x)
+diff --git a/src/main/coerce.c b/src/main/coerce.c
+index 0d324b3ce6..c400b9d563 100644
+--- a/src/main/coerce.c
++++ b/src/main/coerce.c
+@@ -136,7 +136,7 @@ attribute_hidden int IntegerFromComplex(Rcomplex x, int *warn)
+ {
+     if (ISNAN(x.r) || ISNAN(x.i))
+ 	return NA_INTEGER;
+-    else if (x.r > INT_MAX+1. || x.r <= INT_MIN ) {
++    else if (x.r >= INT_MAX+1. || x.r <= INT_MIN ) {
+ 	*warn |= WARN_INT_NA;
+ 	return NA_INTEGER;;
+     }
+@@ -163,7 +163,9 @@ attribute_hidden int IntegerFromString(SEXP x, int *warn)
+ 	    }
+ #else
+ 	    // behave the same as IntegerFromReal() etc:
+-	    if (xdouble >= INT_MAX+1. || xdouble <= INT_MIN ) {
++	    if (ISNAN(xdouble)) // "NaN": casting it to int is undefined
++		return NA_INTEGER;
++	    else if (xdouble >= INT_MAX+1. || xdouble <= INT_MIN ) {
+ 		*warn |= WARN_INT_NA;
+ 		return NA_INTEGER;
+ 	    }
+diff --git a/src/main/sprintf.c b/src/main/sprintf.c
+index 7bfb7be8a7..4603661332 100644
+--- a/src/main/sprintf.c
++++ b/src/main/sprintf.c
+@@ -60,6 +60,17 @@ static const char *findspec(const char *str)
+ }
+ 
+ 
++/* Turn the conversion fmtp into %s without its precision, so that "NA",
++   "NaN", "Inf" and "-Inf" are padded to the width but not cut short. */
++static void NA_conversion(char *fmtp)
++{
++    char *p = Rf_strchr(fmtp, '.');
++    if (p) {
++	*p++ = 's'; *p ='\0';
++    } else
++	fmtp[strlen(fmtp)-1] = 's';
++}
++
+ /*   false is success, true is an error: pattern *not* found . */
+ static bool checkfmt(const char *fmt, const char *pattern)
+ {
+@@ -411,7 +422,7 @@ attribute_hidden SEXP do_sprintf(SEXP call, SEXP op, SEXP args, SEXP env)
+ 				    error(_("invalid format '%s'; %s"), fmtp,
+ 					  _("use format %d or %i for logical objects"));
+ 				if (x == NA_LOGICAL) {
+-				    fmtp[strlen(fmtp)-1] = 's';
++				    NA_conversion(fmtp);
+ 				    _my_sprintf("NA")
+ 				} else {
+ 				    _my_sprintf(x)
+@@ -425,7 +436,7 @@ attribute_hidden SEXP do_sprintf(SEXP call, SEXP op, SEXP args, SEXP env)
+ 				    error(_("invalid format '%s'; %s"), fmtp,
+ 					  _("use format %d, %i, %o, %x or %X for integer objects"));
+ 				if (x == NA_INTEGER) {
+-				    fmtp[strlen(fmtp)-1] = 's';
++				    NA_conversion(fmtp);
+ 				    _my_sprintf("NA")
+ 				} else {
+ 				    _my_sprintf(x)
+@@ -441,11 +452,7 @@ attribute_hidden SEXP do_sprintf(SEXP call, SEXP op, SEXP args, SEXP env)
+ 				if (R_FINITE(x)) {
+ 				    _my_sprintf(x)
+ 				} else {
+-				    char *p = Rf_strchr(fmtp, '.');
+-				    if (p) {
+-					*p++ = 's'; *p ='\0';
+-				    } else
+-					fmtp[strlen(fmtp)-1] = 's';
++				    NA_conversion(fmtp);
+ 				    if (ISNA(x)) {
+ 					if (strcspn(fmtp, " ") < strlen(fmtp))
+ 					    _my_sprintf(" NA")
+diff --git a/src/main/summary.c b/src/main/summary.c
+index d75f91a0e8..f99a227d09 100644
+--- a/src/main/summary.c
++++ b/src/main/summary.c
+@@ -808,13 +808,13 @@ attribute_hidden SEXP do_summary(SEXP call, SEXP op, SEXP args, SEXP env)
+ 		    else if(updated) {
+ 			// iLtmp is LONG_INT i.e. at least 64bit
+ 			if(ans_type == INTSXP) {
+-			    s = (double) iLcum + (double) iLtmp;
+-			    if(s > INT_MAX || s < R_INT_MIN ||
+-			       iLtmp < -LONG_INT_MAX || LONG_INT_MAX < iLtmp) {
+-				ans_type = REALSXP;
+-				zcum.r = s;
+-				DbgP2(" int_1 switch: zcum.r = s = %g\n", s);
+-			    } else if(s < -(double)LONG_INT_MAX || (double)LONG_INT_MAX < s) {
++			    /* The total decides the type, at the end: a partial
++			       sum out of the integer range need not make it
++			       double.  Switch to double only where iLcum would
++			       overflow. */
++			    if((iLtmp > 0 && iLcum > LONG_INT_MAX - iLtmp) ||
++			       (iLtmp < 0 && iLcum < -LONG_INT_MAX - iLtmp)) {
++				s = (double) iLcum + (double) iLtmp;
+ 				use_isum = false;
+ 				ans_type = REALSXP;
+ 				zcum.r = s;
+@@ -964,6 +964,15 @@ attribute_hidden SEXP do_summary(SEXP call, SEXP op, SEXP args, SEXP env)
+ 	}
+     }
+ 
++#ifdef LONG_INT
++    if(iop == 0 && ans_type == INTSXP && (iLcum > INT_MAX || iLcum < R_INT_MIN)) {
++	/* sum() of integer and logical arguments is double only when the
++	   total does not fit in an integer */
++	ans_type = REALSXP;
++	zcum.r = (double) iLcum;
++	DbgP2(" int_1 switch: zcum.r = %g\n", zcum.r);
++    }
++#endif
+     ans = allocVector(ans_type, 1);
+     switch(ans_type) {
+     case INTSXP:   INTEGER(ans)[0] = (iop == 0) ? (int)iLcum : icum; break;
+diff --git a/tests/reg-tests-1e.R b/tests/reg-tests-1e.R
+index cba952e91b..1b07046201 100644
+--- a/tests/reg-tests-1e.R
++++ b/tests/reg-tests-1e.R
+@@ -4978,6 +4978,135 @@ stopifnot(exprs = {
+ ## same results as before, which took 2-4 times as long for the tenth name
+ 
+ 
++## as.integer(<character>) cast the value of a "NaN" string to int, which
++## is undefined in C: it gave 0 on arm64 (and NA on x86_64 by chance)
++op <- options(warn = 2) # NA without a warning, as as.integer(NaN) gives
++stopifnot(exprs = {
++    identical(as.integer(c("NaN", "-NaN", "nan", " NaN ", "1", NA)),
++              c(NA, NA, NA, NA, 1L, NA))
++    identical(as.vector(c("NaN", "-nan"), "integer"), c(NA_integer_, NA))
++    identical(as.integer(as.character(NaN)), NA_integer_)
++})
++options(op)
++
++
++## as.integer(<complex>) cast a real part of exactly 2^31 to int, which is
++## undefined in C: arm64 gave .Machine$integer.max, and x86_64 NA without
++## the warning that as.integer(2^31) gives
++stopifnot(exprs = {
++    identical(suppressWarnings(as.integer(complex(real = c(2^31, -2^31)))),
++              c(NA_integer_, NA))
++    identical(as.integer(complex(real = c(2^31 - 0.5, -2^31 + 0.5))),
++              c(.Machine$integer.max, -.Machine$integer.max))
++})
++tools::assertWarning(as.integer(complex(real = 2^31)), verbose = TRUE)
++
++
++## sprintf() wrote an integer or logical NA with "%s" but kept the
++## precision, which cut "NA" short: sprintf("%.1d", NA_integer_) gave "N"
++stopifnot(exprs = {
++    identical(sprintf(c("%.1d", "%.0d", "%5.1x", "%-5.3i", "%.1o", "%5d"),
++                      NA_integer_),
++              c("NA", "NA", "   NA", "NA   ", "NA", "   NA"))
++    identical(sprintf(c("%.1d", "%4.0d", "%-4.1i"), NA),
++              c("NA", "  NA", "NA  "))
++    identical(sprintf("%5.*d", 1L, NA_integer_), "   NA")
++    identical(sprintf("%2$.1d|%1$.1d", 1L, NA_integer_), "NA|1")
++    ## as for doubles
++    identical(sprintf(c("%.1f", "%6.1f", "%-6.0e"), c(NA, NaN, -Inf)),
++              c("NA", "   NaN", "-Inf  "))
++})
++
++
++## formatC() left-justified NA, Inf and NaN, and strings, only when 'flag'
++## was exactly "-", not when "-" came with other flags
++stopifnot(exprs = {
++    identical(formatC(c(1L, NA), width = 5, flag = "-+"), c("+1   ", "NA   "))
++    identical(formatC(c(1.5, NA, Inf, NaN), width = 6, flag = "- "),
++              c(" 1.5  ", "NA    ", "Inf   ", "NaN   "))
++    identical(formatC(c(1, NA), width = 5, flag = "0-"), c("1    ", "NA   "))
++    identical(formatC(c("a", NA), width = 4, flag = "-0"), c("a   ", "NA  "))
++    ## as before
++    identical(formatC(c(1L, NA), width = 5, flag = "-"), c("1    ", "NA   "))
++    identical(formatC(c(1L, NA), width = -5, flag = "+"), c("+1   ", "NA   "))
++    identical(formatC(c(1L, NA), width = 5, flag = "+"), c("   +1", "   NA"))
++})
++
++
++## With big.mark, format() and formatC() went past the width: the marks
++## went into the padded string, and preserve.width = "common" dropped no
++## padding for them, nor "individual" the padding on the right
++stopifnot(exprs = {
++    identical(format(1234567L, width = 12, big.mark = ","), "   1,234,567")
++    identical(format(c(1234567L, NA, 1L), width = 12, big.mark = ","),
++              c("   1,234,567", "          NA", "           1"))
++    identical(format(1234567.5, nsmall = 1, width = 14, big.mark = ","),
++              "   1,234,567.5")
++    identical(formatC(1234567L, width = 12, flag = "-", big.mark = ","),
++              "1,234,567   ")
++    identical(formatC(1234567L, width = -12, big.mark = ","), "1,234,567   ")
++    identical(formatC(c(1234567L, 1L), width = 12, big.mark = ",",
++                      preserve.width = "common"),
++              c("   1,234,567", "           1"))
++    identical(prettyNum(c("  1234567", "1234567  ", "1234567"), big.mark = ","),
++              c("1,234,567", "1,234,567", "1,234,567"))
++    identical(prettyNum(c("  1234567", "1234567  "), big.mark = ",",
++                        preserve.width = "individual"),
++              c("1,234,567", "1,234,567"))
++    ## as before: no padding to drop
++    identical(formatC(1234567L, width = 12, big.mark = ","), "   1,234,567")
++    identical(format(c(1234567L, 1L), big.mark = ","), c("1,234,567", "        1"))
++    identical(format(-1234567L, width = 5, big.mark = "'"), "-1'234'567")
++    identical(prettyNum(123456789, big.mark = ","), "123,456,789")
++    identical(prettyNum("  1234567", big.mark = ",", preserve.width = "none"),
++              "  1,234,567")
++})
++
++
++## With big.mark, formatC() dropped the blank of flag " " as padding
++stopifnot(exprs = {
++    identical(formatC(1234567L, flag = " ", big.mark = ","), " 1,234,567")
++    identical(formatC(c(1234567L, -1234567L, NA), width = 12, flag = " ",
++                      big.mark = ","),
++              c("   1,234,567", "  -1,234,567", "          NA"))
++    identical(formatC(1234567L, width = 12, flag = "- ", big.mark = ","),
++              " 1,234,567  ")
++    identical(formatC(c(1234567, 1), format = "f", digits = 1, flag = " ",
++                      big.mark = ","),
++              c(" 1,234,567.0", " 1.0"))
++    identical(formatC(c(1234567L, 1L), flag = " ", big.mark = ",",
++                      preserve.width = "common"),
++              c(" 1,234,567", "         1"))
++    identical(formatC(1234567L, flag = " ", big.mark = ",",
++                      preserve.width = "none"), " 1,234,567")
++    ## as before
++    identical(formatC(c(-1234567L, 1L), flag = " ", big.mark = ","),
++              c("-1,234,567", " 1"))
++    identical(formatC(1234567L, flag = "+ ", big.mark = ","), "+1,234,567")
++})
++
++
++## sum() of integer arguments turned double as soon as the total of the
++## arguments so far was out of the integer range, though ?sum says the
++## result is integer when possible
++m <- .Machine$integer.max
++stopifnot(exprs = {
++    identical(sum(m, 1L, -1L), m)
++    identical(sum(m, 1L, -2L, TRUE), m)
++    identical(sum(-m, -1L, 1L), -m)
++    identical(sum(m, m, -m, -m), 0L)
++    identical(sum(m, 1L, NA), NA_integer_) # as sum(c(m, 1L, NA))
++    identical(sum(m, 1L, -1L, NULL, integer()), m)
++    ## as before: double when the total does not fit
++    identical(sum(m, 1L), 2^31)
++    identical(sum(-m, -1L), -2^31)
++    identical(sum(c(m, 1L, -1L)), m)
++    identical(sum(m, 1L, NA, na.rm = TRUE), 2^31)
++    identical(sum(m, 1L, 0.5), 2^31 + 0.5)
++    identical(sum(m, 1L, NA_real_), NA_real_)
++})
++
++
+ 
+ 
+ ## keep at end

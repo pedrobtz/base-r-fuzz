@@ -1,0 +1,117 @@
+From cb89af69299c7ed5a42a5d213aa9a4dce38055c7 Mon Sep 17 00:00:00 2001
+From: pedrobtz <pedrobtz@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 01:49:31 +0100
+Subject: [PATCH 7/7] sum(): integer when the total of integer arguments fits
+
+do_summary() sums integer and logical arguments in a 64-bit total, but
+it made the result double as soon as the total of the arguments so far
+was out of the integer range, so the type depended on the order:
+sum(.Machine$integer.max, 1L, -1L) was double, and
+sum(c(.Machine$integer.max, 1L, -1L)) integer, both
+.Machine$integer.max.  sum(.Machine$integer.max, 1L, NA) gave
+NA_real_ where sum(c(.Machine$integer.max, 1L, NA)) gives NA_integer_.
+?sum: "If all of the ... arguments are of type integer or logical,
+then the sum is integer when possible and is double otherwise."
+
+Decide the type from the total, after the last argument.  The total
+still turns double where it would overflow the 64-bit integer.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ doc/NEWS.Rd          |  5 +++++
+ src/main/summary.c   | 23 ++++++++++++++++-------
+ tests/reg-tests-1e.R | 21 +++++++++++++++++++++
+ 3 files changed, 42 insertions(+), 7 deletions(-)
+
+diff --git a/doc/NEWS.Rd b/doc/NEWS.Rd
+index 675000e926..0a1fb057a5 100644
+--- a/doc/NEWS.Rd
++++ b/doc/NEWS.Rd
+@@ -771,6 +771,11 @@
+       \item \code{formatC(x, flag = " ", big.mark = *)} keeps the blank
+       in front of a number without a sign: \code{formatC(1234567L, flag =
+       " ", big.mark = ",")} gave \code{"1,234,567"}.
++
++      \item \code{sum()} of several integer or logical arguments is
++      integer whenever the total is in the integer range, as documented,
++      also when the total of the first arguments is not:
++      \code{sum(.Machine$integer.max, 1L, -1L)} was double.
+     }
+   }
+ }
+diff --git a/src/main/summary.c b/src/main/summary.c
+index d75f91a0e8..f99a227d09 100644
+--- a/src/main/summary.c
++++ b/src/main/summary.c
+@@ -808,13 +808,13 @@ attribute_hidden SEXP do_summary(SEXP call, SEXP op, SEXP args, SEXP env)
+ 		    else if(updated) {
+ 			// iLtmp is LONG_INT i.e. at least 64bit
+ 			if(ans_type == INTSXP) {
+-			    s = (double) iLcum + (double) iLtmp;
+-			    if(s > INT_MAX || s < R_INT_MIN ||
+-			       iLtmp < -LONG_INT_MAX || LONG_INT_MAX < iLtmp) {
+-				ans_type = REALSXP;
+-				zcum.r = s;
+-				DbgP2(" int_1 switch: zcum.r = s = %g\n", s);
+-			    } else if(s < -(double)LONG_INT_MAX || (double)LONG_INT_MAX < s) {
++			    /* The total decides the type, at the end: a partial
++			       sum out of the integer range need not make it
++			       double.  Switch to double only where iLcum would
++			       overflow. */
++			    if((iLtmp > 0 && iLcum > LONG_INT_MAX - iLtmp) ||
++			       (iLtmp < 0 && iLcum < -LONG_INT_MAX - iLtmp)) {
++				s = (double) iLcum + (double) iLtmp;
+ 				use_isum = false;
+ 				ans_type = REALSXP;
+ 				zcum.r = s;
+@@ -964,6 +964,15 @@ attribute_hidden SEXP do_summary(SEXP call, SEXP op, SEXP args, SEXP env)
+ 	}
+     }
+ 
++#ifdef LONG_INT
++    if(iop == 0 && ans_type == INTSXP && (iLcum > INT_MAX || iLcum < R_INT_MIN)) {
++	/* sum() of integer and logical arguments is double only when the
++	   total does not fit in an integer */
++	ans_type = REALSXP;
++	zcum.r = (double) iLcum;
++	DbgP2(" int_1 switch: zcum.r = %g\n", zcum.r);
++    }
++#endif
+     ans = allocVector(ans_type, 1);
+     switch(ans_type) {
+     case INTSXP:   INTEGER(ans)[0] = (iop == 0) ? (int)iLcum : icum; break;
+diff --git a/tests/reg-tests-1e.R b/tests/reg-tests-1e.R
+index 69cf87c900..1b07046201 100644
+--- a/tests/reg-tests-1e.R
++++ b/tests/reg-tests-1e.R
+@@ -5086,6 +5086,27 @@ stopifnot(exprs = {
+ })
+ 
+ 
++## sum() of integer arguments turned double as soon as the total of the
++## arguments so far was out of the integer range, though ?sum says the
++## result is integer when possible
++m <- .Machine$integer.max
++stopifnot(exprs = {
++    identical(sum(m, 1L, -1L), m)
++    identical(sum(m, 1L, -2L, TRUE), m)
++    identical(sum(-m, -1L, 1L), -m)
++    identical(sum(m, m, -m, -m), 0L)
++    identical(sum(m, 1L, NA), NA_integer_) # as sum(c(m, 1L, NA))
++    identical(sum(m, 1L, -1L, NULL, integer()), m)
++    ## as before: double when the total does not fit
++    identical(sum(m, 1L), 2^31)
++    identical(sum(-m, -1L), -2^31)
++    identical(sum(c(m, 1L, -1L)), m)
++    identical(sum(m, 1L, NA, na.rm = TRUE), 2^31)
++    identical(sum(m, 1L, 0.5), 2^31 + 0.5)
++    identical(sum(m, 1L, NA_real_), NA_real_)
++})
++
++
+ 
+ 
+ ## keep at end
+-- 
+2.55.0
+

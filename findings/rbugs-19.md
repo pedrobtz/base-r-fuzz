@@ -5,7 +5,7 @@
 | r-bugs draft | [pedrobtz/r-bugs#19](https://github.com/pedrobtz/r-bugs/issues/19) |
 | stage | 5 |
 | harness | integer_parse |
-| platforms | macOS arm64, Windows arm64 (undefined behaviour everywhere: UBSan reports it on Linux x86_64) |
+| platforms | macOS arm64, Linux arm64, Windows arm64 (undefined behaviour everywhere: UBSan reports it on Linux x86_64) |
 | R versions | 4.6.2, R-devel |
 | Bugzilla | no prior report; checked 2026-12-26 |
 
@@ -36,9 +36,15 @@ coerce.c:172:3: runtime error: nan is outside the range of representable values 
 
 No report on `IntegerFromString()` or `as.integer("NaN")`.
 
+Patch ready: commit 1 of
+[pedrobtz/r-svn#16](https://github.com/pedrobtz/r-svn/pull/16), in
+group 3; its Bugzilla text is in pedrobtz/r-findings
+`2026-12/group-3-integer.md` (private).
+
 ## Fingerprints
 
-In `findings/known.tsv`: `pedrobtz/r-bugs#19` (3 rows: macos-aarch64 and
+In `findings/known.tsv`: `pedrobtz/r-bugs#19` (4 rows: macos-aarch64,
+linux-aarch64 (first seen in PR #34's unpatched Linux arm64 build) and
 windows-aarch64, and from Stage 10 `integer_parse: sanitizer: UBSan:
 float-cast-overflow: src/main/coerce.c:Rf_IntegerFromString` for
 linux-x86_64, from the corpus seed `r-bugs-19-nan`).
@@ -47,3 +53,5 @@ linux-x86_64, from the corpus seed `r-bugs-19-nan`).
 
 - [run 51874124502](https://github.com/pedrobtz/base-r-fuzz/actions/runs/51874124502) (Stage 5, PR #8)
 - [run 51992463029](https://github.com/pedrobtz/base-r-fuzz/actions/runs/51992463029) (Stage 10, the sanitized integer_parse job) and [run 52007768876](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52007768876) (the report above, in the build job)
+<!-- markdownlint-disable-next-line MD013 -->
+- [run 52034607728](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52034607728) (PR #34: group 3's patch; none of rbugs-19's fingerprints on the patched builds)
