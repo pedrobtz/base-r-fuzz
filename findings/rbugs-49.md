@@ -40,13 +40,24 @@ R-devel's NEWS has no entry.
 
 ## Fingerprints
 
-In `findings/known.tsv`: `pedrobtz/r-findings#49`, 1 row for
-`linux-x86_64`: `compiler_eval: sanitizer: UBSan: float-cast-overflow:
-src/main/subscript.c:Rf_get1index`. Corpus seed:
-`corpus/compiler_eval/r-findings-49-huge-index`, the generated program
-that found it.
+In `findings/known.tsv`: `pedrobtz/r-findings#49`, 2 rows for
+`linux-x86_64`:
+
+- `compiler_eval: sanitizer: UBSan: float-cast-overflow:
+  src/main/subscript.c:Rf_get1index`
+- `compiler_eval: sanitizer: UBSan: float-cast-overflow:
+  src/main/subset.c:scalarIndex`, found in Stage 11's sanitised run:
+  `scalarIndex()` (`src/main/subset.c`, line 716, reached from
+  `do_subset_dflt()`) casts a real `[` index of 1e308 to `R_xlen_t`.
+  PR#19051's report lists `subset.c:716` among its sites, so it is
+  the same bug.
+
+Corpus seeds: `corpus/compiler_eval/r-findings-49-huge-index` and
+`corpus/compiler_eval/r-findings-49-scalar-index`, the generated
+programs that found them.
 
 ## Evidence
 
 - [CI run 51992463029](https://github.com/pedrobtz/base-r-fuzz/actions/runs/51992463029) (the compiler_eval job) and [run 52002786396](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52002786396)
 - [CI run 52007768876](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52007768876): the reproduction above, in the build job
+- [CI run 52026721953](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52026721953) (Stage 11's sanitised run, R-devel r91163): the `scalarIndex` report

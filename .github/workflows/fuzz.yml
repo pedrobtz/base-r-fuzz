@@ -52,6 +52,18 @@ jobs:
           install.packages("zufuzz", repos = c("https://pedrobtz.r-universe.dev", "https://cloud.r-project.org"))
           library(zufuzz)
 
+      # Stage 11: the oracle's references come from MPFR (with GMP).
+      # Rtools ships both on Windows, x86_64 and aarch64.
+      - name: Install MPFR
+        if: runner.os != 'Windows'
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends libmpfr-dev libgmp-dev
+          else
+            brew install mpfr
+          fi
+
       - name: Install the oracle package
         run: R CMD INSTALL oracle
 
@@ -63,6 +75,9 @@ jobs:
 
       - name: Check the oracle's integer conversions
         run: Rscript oracle/tests/integer.R
+
+      - name: Check the oracle's MPFR references
+        run: Rscript oracle/tests/mpfr.R
 
       - name: Run every harness
         run: |
