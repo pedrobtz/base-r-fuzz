@@ -15,17 +15,17 @@ filed yet. A duplicate has the same function and the same behaviour;
 related means an earlier report on the same code or input that does
 not cover this behaviour.
 
-There are 82 bugs. 9 duplicate an open or closed report (one of
+There are 83 bugs. 9 duplicate an open or closed report (one of
 them, rbugs-59, in part), 5 are already fixed in R-devel (one of them,
 rbugs-40, duplicates a closed report too), 27 are related to an
-earlier report, and 41 have no prior report. Stage 7's four (rbugs-31
+earlier report, and 42 have no prior report. Stage 7's four (rbugs-31
 to rbugs-34), Stage 8's seven (rbugs-35 to rbugs-40), Stage 9's three
 (rbugs-41 to rbugs-43) and Stage 10's five (rbugs-47a to rbugs-50) were
 checked on 2026-12-26 as well, and Stage 11's thirteen (rbugs-52 to
-rbugs-64) on 2026-12-27. Stage 10's are undefined behaviour that R's
-results do not show: UBSan reports them on a sanitized R-devel. Stage
-11's are wrong values against MPFR, past tolerances that each
-harness's header justifies.
+rbugs-64) and rbugs-19b, found while preparing group 3, on 2026-12-27.
+Stage 10's are undefined behaviour that R's results do not show: UBSan
+reports them on a sanitized R-devel. Stage 11's are wrong values
+against MPFR, past tolerances that each harness's header justifies.
 
 ## Catalogue
 
@@ -64,13 +64,14 @@ harness's header justifies.
 | [rbugs-16f](rbugs-16f.md) | 3 | none (seen while triaging Stage 3) | all | 4.6.2 | Malformed special forms deparse as valid ones: `` `if`(1) `` becomes `if (1) NULL` | [#16](https://github.com/pedrobtz/r-bugs/issues/16) | no prior report | none: the generator does not build malformed special forms |
 | [rbugs-17](rbugs-17.md) | 3 | serialize_roundtrip, deparse_roundtrip (the comparator) | all | 4.6.2, R-devel | `identical()` errors with protect stack overflow on two self-attributed environments | [#17](https://github.com/pedrobtz/r-bugs/issues/17) | no prior report; related to [PR#16441](https://bugs.r-project.org/show_bug.cgi?id=16441) | none: the generator now avoids these environments |
 | [rbugs-18](rbugs-18.md) | 3 | serialize_roundtrip, deparse_roundtrip (the generator) | all | 4.6.2, R-devel | Assigning a self-attributed environment into a list overflows the C stack and kills R | [#18](https://github.com/pedrobtz/r-bugs/issues/18) | no prior report; related to [PR#16441](https://bugs.r-project.org/show_bug.cgi?id=16441) | none: the generator now avoids these environments |
-| [rbugs-19](rbugs-19.md) | 5 | integer_parse | macOS arm64, Windows arm64 (undefined behaviour everywhere; UBSan on Linux x86_64, Stage 10) | 4.6.2, R-devel | arm64: `as.integer("NaN")` is 0 instead of NA | [#19](https://github.com/pedrobtz/r-bugs/issues/19) | no prior report | `pedrobtz/r-bugs#19` |
+| [rbugs-19](rbugs-19.md) | 5 | integer_parse | macOS arm64, Linux arm64, Windows arm64 (undefined behaviour everywhere; UBSan on Linux x86_64, Stage 10) | 4.6.2, R-devel | arm64: `as.integer("NaN")` is 0 instead of NA | [#19](https://github.com/pedrobtz/r-bugs/issues/19) | no prior report; patch ready: [pedrobtz/r-svn#16](https://github.com/pedrobtz/r-svn/pull/16) | `pedrobtz/r-bugs#19` |
+| [rbugs-19b](rbugs-19b.md) | 5 | none (found while preparing group 3) | arm64 (the value), x86_64 (no warning) | 4.6.2, R-devel | `as.integer(complex(real = 2^31))` is `.Machine$integer.max` on arm64, `NA` without a warning on x86_64 | [#19](https://github.com/pedrobtz/r-findings/issues/19) | no prior report; patch ready: [pedrobtz/r-svn#16](https://github.com/pedrobtz/r-svn/pull/16) | none: no harness converts complex numbers to integer |
 | [rbugs-20](rbugs-20.md) | 5 | integer_parse | all | 4.6.2, R-devel | `R_strtod`'s hex branch accepts strings with no hex digits or two points | [#20](https://github.com/pedrobtz/r-bugs/issues/20) | no prior report; related to [PR#18805](https://bugs.r-project.org/show_bug.cgi?id=18805) and [PR#18819](https://bugs.r-project.org/show_bug.cgi?id=18819); patch ready: [pedrobtz/r-svn#14](https://github.com/pedrobtz/r-svn/pull/14) | `pedrobtz/r-bugs#20` |
-| [rbugs-21](rbugs-21.md) | 5 | integer_format | all | 4.6.2, R-devel | `sprintf()` truncates `NA_integer_` to the precision: `"%.1d"` gives `"N"` | [#21](https://github.com/pedrobtz/r-bugs/issues/21) | no prior report | `pedrobtz/r-bugs#21` |
-| [rbugs-22a](rbugs-22a.md) | 5 | integer_format | all | 4.6.2, R-devel | `formatC()` right-justifies NA unless `flag` is exactly `"-"` | [#22](https://github.com/pedrobtz/r-bugs/issues/22) | no prior report | `pedrobtz/r-bugs#22` rows with note "formatC() left-justifies NA ..." |
-| [rbugs-22b](rbugs-22b.md) | 5 | integer_format | all | 4.6.2, R-devel | With `big.mark`, `format()` and `formatC()` exceed the requested width | [#22](https://github.com/pedrobtz/r-bugs/issues/22) | no prior report; related to [PR#9114](https://bugs.r-project.org/show_bug.cgi?id=9114) | `pedrobtz/r-bugs#22` rows with note "prettyNum() inserts big.mark after padding ..." |
-| [rbugs-22c](rbugs-22c.md) | 5 | integer_format | all | 4.6.2, R-devel | With `big.mark`, `formatC()` drops the blank of the `" "` flag | [#22](https://github.com/pedrobtz/r-bugs/issues/22) | no prior report | `pedrobtz/r-bugs#22` rows with note "prettyNum() ..." and the space flag |
-| [rbugs-23](rbugs-23.md) | 5 | integer_arith | all | 4.6.2, R-devel | `sum()` of several integer arguments returns double when a partial sum overflows | [#23](https://github.com/pedrobtz/r-bugs/issues/23) | no prior report; related to [PR#17372](https://bugs.r-project.org/show_bug.cgi?id=17372) | `pedrobtz/r-bugs#23` |
+| [rbugs-21](rbugs-21.md) | 5 | integer_format | all | 4.6.2, R-devel | `sprintf()` truncates `NA_integer_` to the precision: `"%.1d"` gives `"N"` | [#21](https://github.com/pedrobtz/r-bugs/issues/21) | no prior report; patch ready: [pedrobtz/r-svn#16](https://github.com/pedrobtz/r-svn/pull/16) | `pedrobtz/r-bugs#21` |
+| [rbugs-22a](rbugs-22a.md) | 5 | integer_format | all | 4.6.2, R-devel | `formatC()` right-justifies NA unless `flag` is exactly `"-"` | [#22](https://github.com/pedrobtz/r-bugs/issues/22) | no prior report; patch ready: [pedrobtz/r-svn#16](https://github.com/pedrobtz/r-svn/pull/16) | `pedrobtz/r-bugs#22` rows with note "formatC() left-justifies NA ..." |
+| [rbugs-22b](rbugs-22b.md) | 5 | integer_format | all | 4.6.2, R-devel | With `big.mark`, `format()` and `formatC()` exceed the requested width | [#22](https://github.com/pedrobtz/r-bugs/issues/22) | no prior report; related to [PR#9114](https://bugs.r-project.org/show_bug.cgi?id=9114); patch ready: [pedrobtz/r-svn#16](https://github.com/pedrobtz/r-svn/pull/16) | `pedrobtz/r-bugs#22` rows with note "prettyNum() inserts big.mark after padding ..." |
+| [rbugs-22c](rbugs-22c.md) | 5 | integer_format | all | 4.6.2, R-devel | With `big.mark`, `formatC()` drops the blank of the `" "` flag | [#22](https://github.com/pedrobtz/r-bugs/issues/22) | no prior report; patch ready: [pedrobtz/r-svn#16](https://github.com/pedrobtz/r-svn/pull/16) | `pedrobtz/r-bugs#22` rows with note "prettyNum() ..." and the space flag |
+| [rbugs-23](rbugs-23.md) | 5 | integer_arith | all | 4.6.2, R-devel | `sum()` of several integer arguments returns double when a partial sum overflows | [#23](https://github.com/pedrobtz/r-bugs/issues/23) | no prior report; related to [PR#17372](https://bugs.r-project.org/show_bug.cgi?id=17372); patch ready: [pedrobtz/r-svn#16](https://github.com/pedrobtz/r-svn/pull/16) | `pedrobtz/r-bugs#23` |
 | [rbugs-24](rbugs-24.md) | 5 | integer_format | Windows x64, Windows arm64 | 4.6.2, R-devel | Windows: `sprintf()` applies the space flag to `%o`/`%x`/`%X` | [#24](https://github.com/pedrobtz/r-bugs/issues/24) | no prior report; patch ready: [pedrobtz/r-svn#15](https://github.com/pedrobtz/r-svn/pull/15) | `pedrobtz/r-bugs#24` |
 | [rbugs-24b](rbugs-24b.md) | 5 | integer_format | Windows x64, Windows arm64 | 4.6.2, R-devel | Windows: `sprintf("%-#.3o", 1L)` writes `"0001"` | [#24](https://github.com/pedrobtz/r-findings/issues/24) | no prior report; patch ready: [pedrobtz/r-svn#15](https://github.com/pedrobtz/r-svn/pull/15) | `pedrobtz/r-bugs#24` (shared with rbugs-24) |
 | [rbugs-25](rbugs-25.md) | 6 | posixct_zones | macOS, Windows | 4.6.2, R-devel | `as.POSIXct(<character>)`: one time in a DST gap drops the time of day from every element | [#25](https://github.com/pedrobtz/r-bugs/issues/25) | duplicate of [PR#14845](https://bugs.r-project.org/show_bug.cgi?id=14845) (CLOSED FIXED, but the one reply calls it documented behaviour) | `pedrobtz/r-bugs#25` |

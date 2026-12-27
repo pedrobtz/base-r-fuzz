@@ -312,6 +312,7 @@ integer_parse: as.integer: rounding: decimal fraction	windows-aarch64	pedrobtz/r
 integer_parse: as.integer: rounding: decimal fraction near +-2^31	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
 integer_parse: as.integer warning: missing: decimal fraction near +-2^31	windows-aarch64	pedrobtz/r-bugs#4	R_strtod accumulates in long double, which is double here
 integer_parse: as.integer: convert: special	macos-aarch64	pedrobtz/r-bugs#19	IntegerFromString casts NaN to int, which gives 0 on arm64
+integer_parse: as.integer: convert: special	linux-aarch64	pedrobtz/r-bugs#19	IntegerFromString casts NaN to int, which gives 0 on arm64 (seen on Linux in group 3's patch CI)
 integer_parse: as.integer: convert: special	windows-aarch64	pedrobtz/r-bugs#19	IntegerFromString casts NaN to int, which gives 0 on arm64
 integer_parse: as.integer: syntax: invalid hex	*	pedrobtz/r-bugs#20	the hex branch of R_strtod accepts no digits and several points
 integer_parse: as.integer warning: missing: invalid hex	*	pedrobtz/r-bugs#20	the hex branch of R_strtod accepts no digits and several points
