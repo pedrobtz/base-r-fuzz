@@ -137,7 +137,11 @@ its findings as above before the next starts.
 - **Stage 11: Maths and distributions.** `gamma`, `lgamma`, `beta`, `lbeta`,
   `log1p`, `expm1`, the Bessel functions, and `d`/`p`/`q` of the main
   distributions, against MPFR in `oracle` (ulp error with a recorded
-  tolerance), plus `q(p(x))` round trips.
+  tolerance), plus `q(p(x))` round trips. The error is mixed
+  forward-backward, so an ill-conditioned input is not blamed on R;
+  each tolerance cites R's documented accuracy or the algorithm's own
+  target, and three harnesses (`special_functions`, `bessel`,
+  `distributions`) share `harnesses/lib/maths.R`.
 - **Stage 12: Regular expressions.** `perl = TRUE` against PCRE2 called
   directly, TRE against PCRE2 on the syntax both accept, `fixed =
   TRUE` against a plain search, and `useBytes` consistency, through

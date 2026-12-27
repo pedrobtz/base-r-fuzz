@@ -15,14 +15,17 @@ filed yet. A duplicate has the same function and the same behaviour;
 related means an earlier report on the same code or input that does
 not cover this behaviour.
 
-There are 69 bugs. 8 duplicate an open or closed report,
-5 are already fixed in R-devel (one of them, rbugs-40, duplicates a
-closed report too), 19 are related to an earlier report, and
-37 have no prior report. Stage 7's four (rbugs-31 to rbugs-34),
-Stage 8's seven (rbugs-35 to rbugs-40), Stage 9's three (rbugs-41
-to rbugs-43) and Stage 10's five (rbugs-47a to rbugs-50) were checked
-on 2026-12-26 as well. Stage 10's are undefined behaviour that R's
-results do not show: UBSan reports them on a sanitized R-devel.
+There are 82 bugs. 9 duplicate an open or closed report (one of
+them, rbugs-59, in part), 5 are already fixed in R-devel (one of them,
+rbugs-40, duplicates a closed report too), 27 are related to an
+earlier report, and 41 have no prior report. Stage 7's four (rbugs-31
+to rbugs-34), Stage 8's seven (rbugs-35 to rbugs-40), Stage 9's three
+(rbugs-41 to rbugs-43) and Stage 10's five (rbugs-47a to rbugs-50) were
+checked on 2026-12-26 as well, and Stage 11's thirteen (rbugs-52 to
+rbugs-64) on 2026-12-27. Stage 10's are undefined behaviour that R's
+results do not show: UBSan reports them on a sanitized R-devel. Stage
+11's are wrong values against MPFR, past tolerances that each
+harness's header justifies.
 
 ## Catalogue
 
@@ -97,9 +100,22 @@ results do not show: UBSan reports them on a sanitized R-devel.
 | [rbugs-48](rbugs-48.md) | 10 | compiler_eval | all (UBSan, Linux x86_64) | R-devel | `z^y` for complex `z` casts a NaN or huge real `y` to `int` in `mycpow()` before checking its range | [#48](https://github.com/pedrobtz/r-findings/issues/48) | no prior report | `pedrobtz/r-findings#48` |
 | [rbugs-49](rbugs-49.md) | 10 | compiler_eval | all (UBSan, Linux x86_64) | R-devel | `x[[i]]` with a real `i` of 2^63 or more casts it to `R_xlen_t` out of range in `get1index()` | [#49](https://github.com/pedrobtz/r-findings/issues/49) | duplicate of [PR#19051](https://bugs.r-project.org/show_bug.cgi?id=19051) (NEW, open; patch attached) | `pedrobtz/r-findings#49` |
 | [rbugs-50](rbugs-50.md) | 10 | integer_arith, compiler_eval | all (UBSan, Linux x86_64) | R-devel | Integer `*` overflows `int`, which is undefined, in `R_integer_times()` before the overflow check | [#50](https://github.com/pedrobtz/r-findings/issues/50) | duplicate of [PR#19096](https://bugs.r-project.org/show_bug.cgi?id=19096) (NEW, open) | `pedrobtz/r-findings#50` |
+| [rbugs-52](rbugs-52.md) | 11 | special_functions | all | 4.6.2, R-devel | `gamma()` is Inf below 2.2e-308 and 0 below -170.57, so `beta()` is Inf or NaN with a subnormal argument | [#52](https://github.com/pedrobtz/r-findings/issues/52) | no prior report; related to [PR#15075](https://bugs.r-project.org/show_bug.cgi?id=15075) (CLOSED FIXED) | `pedrobtz/r-findings#52` |
+| [rbugs-53](rbugs-53.md) | 11 | special_functions | Windows x64, Windows arm64 | 4.6.2, R-devel | `lbeta()` below 1e-306 calls the C library's `lgamma()`, which mingw-w64 overflows below 1/DBL_MAX: Inf or NaN | [#53](https://github.com/pedrobtz/r-findings/issues/53) | no prior report | `pedrobtz/r-findings#53` |
+| [rbugs-54](rbugs-54.md) | 11 | special_functions | all | 4.6.2, R-devel | `beta()` for a + b < 171.6 multiplies three `gammafn()` values: up to about 1600 ulps off | [#54](https://github.com/pedrobtz/r-findings/issues/54) | no prior report | `pedrobtz/r-findings#54` |
+| [rbugs-55](rbugs-55.md) | 11 | bessel | all | 4.6.2, R-devel | `besselK()` is 0 past x = 705.3 and `besselI()` Inf past 709, and both `besselI()` and `besselJ()` give 0 for values down to 1e-300 | [#55](https://github.com/pedrobtz/r-findings/issues/55) | no prior report; related to [PR#2179](https://bugs.r-project.org/show_bug.cgi?id=2179) (CLOSED FIXED) and [PR#15554](https://bugs.r-project.org/show_bug.cgi?id=15554) (ASSIGNED, open) | `pedrobtz/r-findings#55` |
+| [rbugs-56](rbugs-56.md) | 11 | bessel | all | 4.6.2, R-devel | `besselI()` of non-integer order loses about x·ε (5825 ulps at x = 3000); `besselK()` near 0 | [#56](https://github.com/pedrobtz/r-findings/issues/56) | no prior report; related to [PR#15529](https://bugs.r-project.org/show_bug.cgi?id=15529) (CLOSED FIXED) | `pedrobtz/r-findings#56` |
+| [rbugs-57](rbugs-57.md) | 11 | distributions | all | 4.6.2, R-devel | `qnbinom()` searches a heavy tail by steps of 1 from 0 and runs for hours | [#57](https://github.com/pedrobtz/r-findings/issues/57) | no prior report; related to [PR#18095](https://bugs.r-project.org/show_bug.cgi?id=18095), [PR#19397](https://bugs.r-project.org/show_bug.cgi?id=19397), [PR#19399](https://bugs.r-project.org/show_bug.cgi?id=19399) (CLOSED FIXED) | `pedrobtz/r-findings#57` |
+| [rbugs-58](rbugs-58.md) | 11 | distributions | all | 4.6.2, R-devel | `qhyper()` and `qt()` for df < 1 convert p to the lower tail and lose far upper tails and the log scale | [#58](https://github.com/pedrobtz/r-findings/issues/58) | no prior report; related to [PR#502](https://bugs.r-project.org/show_bug.cgi?id=502), [PR#6772](https://bugs.r-project.org/show_bug.cgi?id=6772), [PR#18360](https://bugs.r-project.org/show_bug.cgi?id=18360), [PR#2991](https://bugs.r-project.org/show_bug.cgi?id=2991) (CLOSED FIXED) | `pedrobtz/r-findings#58` |
+| [rbugs-59](rbugs-59.md) | 11 | distributions | all | 4.6.2, R-devel | Intermediate overflow or underflow in `pweibull()`, `dweibull()`, `dcauchy()`, `dlnorm()`, `df()` and `pf()` gives 0, ±Inf or NaN | [#59](https://github.com/pedrobtz/r-findings/issues/59) | duplicate in part: the `dweibull()` cases are [PR#19264](https://bugs.r-project.org/show_bug.cgi?id=19264) (UNCONFIRMED, open); related to [PR#9080](https://bugs.r-project.org/show_bug.cgi?id=9080), [PR#15162](https://bugs.r-project.org/show_bug.cgi?id=15162) (CLOSED FIXED) | `pedrobtz/r-findings#59` |
+| [rbugs-60](rbugs-60.md) | 11 | distributions | all | 4.6.2, R-devel | `df()` loses n when n ≪ m (1% off); `qf()` cancels in `1/qbeta - 1` and gives 0 | [#60](https://github.com/pedrobtz/r-findings/issues/60) | no prior report | `pedrobtz/r-findings#60` |
+| [rbugs-61](rbugs-61.md) | 11 | distributions | all | 4.6.2, R-devel | `dnbinom(mu =)` is up to 3.7e7 ulps off for x < 1e-10·size; `dhyper()`/`phyper()` 500 to 2000 ulps | [#61](https://github.com/pedrobtz/r-findings/issues/61) | no prior report | `pedrobtz/r-findings#61` |
+| [rbugs-62](rbugs-62.md) | 11 | distributions | all | 4.6.2, R-devel | TOMS 708 far tails on the log scale (`pbeta`, `pbinom`, `pnbinom`, `pf`) and the quantiles that invert them; one `qbeta()` is NaN | [#62](https://github.com/pedrobtz/r-findings/issues/62) | no prior report; related to [PR#16332](https://bugs.r-project.org/show_bug.cgi?id=16332) (ASSIGNED, open) | `pedrobtz/r-findings#62` |
+| [rbugs-63](rbugs-63.md) | 11 | distributions | all | 4.6.2, R-devel | `qgamma()` and `qchisq()` take one Newton step and stop about 1e-11 off | [#63](https://github.com/pedrobtz/r-findings/issues/63) | no prior report; related to [PR#2214](https://bugs.r-project.org/show_bug.cgi?id=2214), [PR#11030](https://bugs.r-project.org/show_bug.cgi?id=11030), [PR#12324](https://bugs.r-project.org/show_bug.cgi?id=12324) (CLOSED FIXED) | `pedrobtz/r-findings#63` |
+| [rbugs-64](rbugs-64.md) | 11 | distributions | Windows x64 | 4.6.2, R-devel | nmath's `pow()` calls bypass `R_pow()`'s `powl()` workaround for mingw-w64's `pow()`: `dgeom()` 175703 ulps off | [#64](https://github.com/pedrobtz/r-findings/issues/64) | no prior report; related to [PR#18642](https://bugs.r-project.org/show_bug.cgi?id=18642) (CLOSED FIXED) and [PR#19330](https://bugs.r-project.org/show_bug.cgi?id=19330) (CONFIRMED, open) | `pedrobtz/r-findings#64` |
 
 R-devel means the CI jobs' R-devel, r91149 or later; for Stage 10, the
-sanitized build of r91162.
+sanitized build of r91162; for Stage 11, r91153 to r91163.
 
 ## Not R bugs
 
@@ -176,7 +192,16 @@ sanitized build of r91162.
   `sprintf("%.15g")` and parsed them back (rbugs-4a, rbugs-4b), and
   translated latin1 identifiers with CP1252's undefined bytes, so
   they are now built from bits, by exact IEEE steps and without those
-  bytes).
+  bytes), and Stage 11's pull request (a value within its tolerance
+  that was not bit for bit the MPFR reference was not marked
+  documented, so 239 last-bit differences between C libraries came out
+  as unexplained platform differences).
+- **C library accuracy that R does not depend on for a result** is not
+  a finding: `harnesses/lib/maths.R` accepts any value within the
+  tolerance, so last-bit differences between libms pass. Where a C
+  library defect does change R's result past the tolerance, and R
+  could avoid it, it is an R bug: rbugs-53 (mingw-w64's `lgamma()`)
+  and rbugs-64 (mingw-w64's `pow()`).
 
 ## Documented behaviour left out
 
