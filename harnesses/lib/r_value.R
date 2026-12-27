@@ -243,7 +243,9 @@ gen_identifier <- function(state) {
           s <- rawToChar(b[!b %in% as.raw(c(0x81, 0x8d, 0x8f, 0x90, 0x9d))])
           Encoding(s) <- "latin1"
         }
-        enc2utf8(s)
+        # a string of only those bytes leaves nothing, and as.name("")
+        # is an error
+        if (nzchar(s)) enc2utf8(s) else "a b"
       }
     },
     dots = state$fdp$pick_value(c("...", "..1", "..2", "_x", "1x", "if", "function", "TRUE"))
