@@ -1,5 +1,5 @@
 From b21fae3ed03c1e501a94467781208eeb93e437da Mon Sep 17 00:00:00 2001
-From: pedrobtz <pedrobtz@gmail.com>
+From: pedrobtz <pedrobtz@users.noreply.github.com>
 Date: Sat, 26 Dec 2026 08:25:30 +0100
 Subject: [PATCH 2/5] R_strtod(): round correctly on every platform (PR#19091
  comment 8)

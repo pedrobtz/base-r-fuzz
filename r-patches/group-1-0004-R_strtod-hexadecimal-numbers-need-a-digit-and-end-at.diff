@@ -1,5 +1,5 @@
 From 52c8b80af40742ef6b37c09376e6344fbed6de18 Mon Sep 17 00:00:00 2001
-From: pedrobtz <pedrobtz@gmail.com>
+From: pedrobtz <pedrobtz@users.noreply.github.com>
 Date: Sat, 26 Dec 2026 08:36:11 +0100
 Subject: [PATCH 4/5] R_strtod(): hexadecimal numbers need a digit, and end at
  a second point

@@ -1,5 +1,5 @@
 From 1b753342588ed9971042947fbcba52cd45bcc4cd Mon Sep 17 00:00:00 2001
-From: pedrobtz <pedrobtz@gmail.com>
+From: pedrobtz <pedrobtz@users.noreply.github.com>
 Date: Sat, 26 Dec 2026 08:03:31 +0100
 Subject: [PATCH 1/5] R_strtod(): round correctly where long double is double
  (PR#19091)
