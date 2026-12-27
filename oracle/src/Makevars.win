@@ -1,2 +1,5 @@
 # Stage 11: Rtools ships MPFR and GMP in its toolchain.
+# Both are linked statically. A gmp.h from a build that also made DLLs, as
+# MSYS2's, declares dllimport symbols unless told so, and the link fails.
+PKG_CPPFLAGS = -DGMP_STATICLIB
 PKG_LIBS = -lmpfr -lgmp
