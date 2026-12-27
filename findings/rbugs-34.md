@@ -52,10 +52,16 @@ unchanged.
 
 ## Fingerprints
 
-In `findings/known.tsv`: `pedrobtz/r-bugs#34` (147 rows, `*`): the
-`compiler_eval` fingerprints of kind `zero sign` or `value` whose class
-names one of these functions.
+In `findings/known.tsv`: `pedrobtz/r-bugs#34` (147 rows, `*`) and
+`pedrobtz/r-findings#34` (7 rows, `*`): the `compiler_eval` fingerprints
+of kind `zero sign` or `value` whose class names one of these functions.
+The 7 are `value: zero sign: sin`, which PR #38's fixed batch drew on
+all eight jobs: `{ v3 <- -0; sin(v3) }`, whose `-0` the summary prints
+as `0`.
 
 ## Evidence
 
 - Local runs on macOS arm64, R 4.6.2 (Stage 7, PR #14)
+- [run 52063948061](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52063948061)
+  (PR #38: `value: zero sign: sin` on every platform, R 4.6.2 and
+  R-devel; reproduced locally on macOS arm64, R 4.6.2)
