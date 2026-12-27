@@ -79,7 +79,8 @@ jobs:
           apt-get update -y
           apt-get install -y gcc g++ gfortran make curl locales git rsync autoconf pkg-config \
             libblas-dev liblapack-dev libbz2-dev liblzma-dev libpcre2-dev libreadline-dev \
-            libcurl4-openssl-dev zlib1g-dev libzstd-dev libdeflate-dev tzdata
+            libcurl4-openssl-dev zlib1g-dev libzstd-dev libdeflate-dev tzdata \
+            libmpfr-dev libgmp-dev
           localedef -i en_US -f UTF-8 en_US.UTF-8
           echo "LANG=en_US.UTF-8" >> $GITHUB_ENV
           gcc --version | head -1
@@ -506,6 +507,14 @@ jobs:
           export TAR_OPTIONS="--force-local"
           R=../r/bin
           $R/Rscript.exe -e 'install.packages("zufuzz", repos = c("https://pedrobtz.r-universe.dev", "https://cloud.r-project.org"), type = "source"); library(zufuzz)'
+          if [ "${{ matrix.arch }}" = aarch64 ]; then
+            # Stage 11's oracle links MPFR and GMP (oracle/src/Makevars.win),
+            # which Rtools' aarch64 base toolchain lacks, unlike x86_64's:
+            # put MSYS2's static builds in it
+            pacman -Sy --noconfirm --needed mingw-w64-clang-aarch64-mpfr mingw-w64-clang-aarch64-gmp
+            cp /clangarm64/include/mpfr.h /clangarm64/include/mpf2mpfr.h /clangarm64/include/gmp.h /c/rtools-base-toolchain/include/
+            cp /clangarm64/lib/libmpfr.a /clangarm64/lib/libgmp.a /c/rtools-base-toolchain/lib/
+          fi
           $R/R.exe CMD INSTALL oracle
           status=0
           $R/Rscript.exe oracle/tests/integer.R || status=1
