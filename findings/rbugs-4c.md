@@ -67,6 +67,8 @@ of `r-patch-windows.yml` compares it with glibc's. In
 - `platforms: serialize_roundtrip: serialize v2 ascii=NA: expression:
   differs on windows-x86_64` and the same for `v3`, the four-digit
   exponent in `serialize(ascii = NA)` (added by PR #38)
+- the same two for `double`, from run 53004953079: its 3.2e-301 ends in
+  `p-0999`, confirmed by the hash of the text
 
 The fuzz workflow's run 51992630877 found the two `hexNumeric` rows as
 new. Its CRAN R 4.6.2 job on windows-latest wrote `-0x1.3a37dc6263d97p-0999`, where
