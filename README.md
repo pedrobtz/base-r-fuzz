@@ -8,7 +8,7 @@ To triage a finding, follow `findings/README.md` on `main`: copy its input to
 moves it off this list. If the harness was wrong, fix it and delete the
 finding's rows from `findings.tsv`.
 
-## To triage: 190 fingerprints from 113 inputs
+## To triage: 190 fingerprints from 112 inputs
 
 | fingerprint | platforms | first input | files | first seen | last run | runs |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -109,7 +109,6 @@ finding's rows from `findings.tsv`.
 | `distributions: qnbinom: below the quantile: parameter below 1e-3` | linux-x86_64 | `nbinom: x = 11438123645, parameters 6.111219325219281, 3.9816489878384195e-10` | [input](inputs/distributions-7e8c38c429b41af295f5aea9e0ec6fbc29d1cfe8) | 2026-12-27 | [53004953079](https://github.com/pedrobtz/base-r-fuzz/actions/runs/53004953079) | 8 |
 | `distributions: qnbinom: below the quantile: parameter below 1e-3` | macos-aarch64 | `nbinom: x = 2880304184064, parameters 7.3515561394160613, 7.6496228831459167e-16` | [input](inputs/distributions-64ee4d203ead444e1386d1dc6042fe66ce4ae5db) | 2026-12-27 | [52951829056](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52951829056) | 4 |
 | `distributions: qnbinom: below the quantile: parameter below 1e-3` | windows-aarch64 | `nbinom: x = 876533212416, parameters 3.7253057858906686, 1.609559858319328e-16` | [input](inputs/distributions-2da0f3bfb7ca337ad5b848e5525737c70a4b2143) | 2026-12-29 | [52951829056](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52951829056) | 2 |
-| `distributions: qnbinom: below the quantile: parameter below 1e-3` | windows-x86_64 | `nbinom: x = 6, parameters 58.596536755561829, 9.1865556697712236e-05` | [input](inputs/distributions-164ed7525a1e107a48c03bfeb03edae5b24d8f75) | 2026-12-31 | [52951829056](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52951829056) | 1 |
 | `distributions: qt: more than the tolerance from the quantile: far tail` | linux-x86_64, macos-aarch64 | `t: x = -202.26695901155472, parameters 29674.795696258545` | [input](inputs/distributions-a12b329f4e3078514042b787302707102cf716fd) | 2026-12-27 | [52733533635](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52733533635) | 4 |
 | `distributions: qt: more than the tolerance from the quantile: far tail` | windows-aarch64, windows-x86_64 | `t: x = -449.90780019760132, parameters 3902.0091776847839` | [input](inputs/distributions-46cc38c09dbe1277f11b8c787eeca7adea7c1cfb) | 2026-12-30 | [52733533635](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52733533635) | 1 |
 | `distributions: qunif: more than the tolerance from the quantile: ordinary` | linux-x86_64, macos-aarch64, windows-aarch64, windows-x86_64 | `unif: x = -0.0091073666810190107, parameters -1, -0.0090918566419375679` | [input](inputs/distributions-6e56b24b9ce6085dbe6ae8e6753f4fc14b6ccbfb) | 2026-12-29 | [52535788662](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52535788662) | 2 |
