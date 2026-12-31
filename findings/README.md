@@ -27,7 +27,8 @@ Stage 10's are undefined behaviour that R's results do not show: UBSan
 reports them on a sanitized R-devel. Stage 11's are wrong values
 against MPFR, past tolerances that each harness's header justifies.
 rbugs-66 was recorded during the pause and is not investigated or
-checked against Bugzilla.
+checked against Bugzilla. rbugs-67 to rbugs-70, found on 2026-12-31, are
+not in these counts.
 
 ## Catalogue
 
@@ -118,6 +119,9 @@ checked against Bugzilla.
 | [rbugs-64](rbugs-64.md) | 11 | distributions | Windows x64 | 4.6.2, R-devel | nmath's `pow()` calls bypass `R_pow()`'s `powl()` workaround for mingw-w64's `pow()`: `dgeom()` 175703 ulps off | [#64](https://github.com/pedrobtz/r-findings/issues/64) | no prior report; related to [PR#18642](https://bugs.r-project.org/show_bug.cgi?id=18642) (CLOSED FIXED) and [PR#19330](https://bugs.r-project.org/show_bug.cgi?id=19330) (CONFIRMED, open) | `pedrobtz/r-findings#64` |
 | [rbugs-66](rbugs-66.md) | 12 (pause) | distributions | all | 4.6.2, R-devel | `qt()` is about 1e-9 off in the far lower log tail for df above 1e5 (recorded during the pause, not investigated) | [#66](https://github.com/pedrobtz/r-findings/issues/66) | not checked | `pedrobtz/r-findings#66` |
 | [rbugs-67](rbugs-67.md) | after 12 | distributions | macOS x86_64 (others expected) | 4.6.2 | `qgamma()` and `qchisq()` give `-Inf`, `NaN` or `Inf` in upper log tails below about -1e206 | [#67](https://github.com/pedrobtz/r-findings/issues/67) | no prior report found | `pedrobtz/r-findings#67` |
+| [rbugs-68](rbugs-68.md) | after 12 | exact_tests | all | 4.6.2, R-devel | `ansari.test()`'s exact upper tail is `1 - pansari()`: small p-values come out as 0 or wrong | [#68](https://github.com/pedrobtz/r-findings/issues/68) | no prior report found | `pedrobtz/r-findings#68` |
+| [rbugs-69](rbugs-69.md) | after 12 | exact_tests | all | 4.6.2, R-devel | `qwilcox()` and `qsignrank()` are wrong for p below about 1e-15 and in small upper tails | [#69](https://github.com/pedrobtz/r-findings/issues/69) | no prior report found | `pedrobtz/r-findings#69` |
+| [rbugs-70](rbugs-70.md) | after 12 | exact_tests | macOS arm64, Windows arm64 | 4.6.2, R-devel | `ks.test()`'s exact p-value is 0 when the samples do not overlap: D sums to 1 + 2^-52 | [#70](https://github.com/pedrobtz/r-findings/issues/70) | no prior report found | `pedrobtz/r-findings#70` |
 
 R-devel means the CI jobs' R-devel, r91149 or later; for Stage 10, the
 sanitized build of r91162; for Stage 11, r91153 to r91163.

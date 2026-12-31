@@ -314,6 +314,16 @@ MPFR comes from `apt-get install libmpfr-dev` on Linux, `brew install
 mpfr` on macOS and Rtools on Windows; `fuzz.yml` and `sanitised.yml`
 install it.
 
+## Exact tests
+
+`exact_tests` checks the Wilcoxon and signed rank distributions and the
+exact p-values of `cor.test()` (Kendall and Spearman), `ansari.test()`,
+`ks.test()` and `fisher.test()`. Its oracle is counting, in plain R
+(`harnesses/lib/exact_counts.R`): the sizes are kept where every count is
+a whole number below 2^53, so a reference is one count over another,
+correctly rounded. `Rscript harnesses/lib/test_exact_counts.R` checks the
+counts against brute force on small cases.
+
 ## Stage 3 R bugs
 
 `serialize_roundtrip` and `deparse_roundtrip` found these on R 4.6.2, on
