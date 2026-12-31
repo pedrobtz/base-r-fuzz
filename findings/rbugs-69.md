@@ -5,8 +5,8 @@
 | r-findings draft | [pedrobtz/r-findings#69](https://github.com/pedrobtz/r-findings/issues/69) |
 | stage | after 12 |
 | harness | exact_tests |
-| platforms | found on macOS x86_64; expected on all |
-| R versions | 4.6.2; same code in R-devel |
+| platforms | all |
+| R versions | 4.6.2, R-devel |
 | Bugzilla | no report of this found; [PR#19375](https://bugs.r-project.org/show_bug.cgi?id=19375) (CLOSED) is about vectors of sizes; checked 2026-12-31 |
 
 ## Reproduction

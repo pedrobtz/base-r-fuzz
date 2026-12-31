@@ -5,8 +5,8 @@
 | r-findings draft | [pedrobtz/r-findings#68](https://github.com/pedrobtz/r-findings/issues/68) |
 | stage | after 12 |
 | harness | exact_tests |
-| platforms | found on macOS x86_64; expected on all |
-| R versions | 4.6.2; same code in R-devel |
+| platforms | all |
+| R versions | 4.6.2, R-devel |
 | Bugzilla | no matching title; checked 2026-12-31 |
 
 ## Reproduction
