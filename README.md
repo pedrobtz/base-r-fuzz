@@ -301,6 +301,15 @@ For the platform comparison, a value within its tolerance that is not
 bit for bit the oracle's is marked documented, since C libraries
 differ in the last bits.
 
+MPFR has no tails or fractional-order Bessel functions, so
+`oracle/src/mpfr.c` builds them itself. `scripts/audit/` checks that code
+against Arb, which has its own formulas and proven error bounds. On
+2026-12-31, over 30,522 references from the corpus and generated inputs,
+30,281 were the same double, 3 differed in the last bit (`pexp()`, at an
+exact tie; the tolerance is 16) and 238 were undecided, 196 of them
+boundary values of 0, 1 or infinity. Run it after changing the oracle; CI
+does not.
+
 MPFR comes from `apt-get install libmpfr-dev` on Linux, `brew install
 mpfr` on macOS and Rtools on Windows; `fuzz.yml` and `sanitised.yml`
 install it.

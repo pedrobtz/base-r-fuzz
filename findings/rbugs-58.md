@@ -12,7 +12,7 @@
 ## Reproduction
 
 ```r
-p <- phyper(6989, 7135, 29783, 33044, lower.tail = FALSE)  # 8.8738359443983776e-200
+p <- phyper(6989, 7135, 29783, 33044, lower.tail = FALSE)  # 8.8738359443983776e-200; MPFR 8.8738359443971743e-200
 qhyper(p, 7135, 29783, 33044, lower.tail = FALSE)          # 6540, whose upper tail is 5.3e-12
 qt(pt(180126531.3125, 0.999969482421875, lower.tail = FALSE),
    0.999969482421875, lower.tail = FALSE)                  # 180126533.91285253 (1.4e-8 off)
@@ -60,3 +60,5 @@ Corpus seeds: `corpus/distributions/r-findings-58-*` (8 files).
 
 - [CI run 52026719172](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52026719172) and [run 52034606631](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52034606631) (fuzz.yml, budget 120 s, all eight jobs)
 - [CI run 52026721953](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52026721953) (sanitised.yml): the same fingerprints on R-devel r91163 with ASan and UBSan, and no sanitizer report
+- Arb confirms the case (2026-12-31, `scripts/audit/`): the upper tail at
+  6540 is 5.2693e-12, and `pt()` at R's `qt()` is 1.4e-8 off p

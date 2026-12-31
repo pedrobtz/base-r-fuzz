@@ -16,7 +16,7 @@ pweibull(1e-200, 2, log.p = TRUE)   # -Inf; MPFR -921.03403719761832
 dweibull(1e-200, 3, log = TRUE)     # -Inf; MPFR -919.93542490895015
 dweibull(1.3494840856874362, 918.84048795700073, 0.5)  # NaN; MPFR 0
 dcauchy(1e160, log = TRUE)          # -Inf; MPFR -737.97195964394405
-dlnorm(4.6663180925160944e-302, 0, 17)  # 0; MPFR 9.5271938344541287e-63
+dlnorm(4.6663180925160944e-302, 0, 17)  # 0; MPFR 9.5271938344541448e-63
 df(1e-310, 0.5, 10)                 # Inf; MPFR 6.0511245236186004e+231
 df(1e-318, 1e-5, 27)                # NaN, "NaNs produced"; MPFR Inf
 pf(1e-318, 1e-5, 27)                # 0;   MPFR 0.99628746647791644
@@ -90,3 +90,5 @@ Corpus seeds: `corpus/distributions/r-findings-59-*` (16 files).
 
 - [CI run 52026719172](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52026719172) and [run 52034606631](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52034606631) (fuzz.yml, budget 120 s, all eight jobs)
 - [CI run 52026721953](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52026721953) (sanitised.yml): the same fingerprints on R-devel r91163 with ASan and UBSan, and no sanitizer report
+- Arb, independently of MPFR, gives the same reference for every value quoted
+  above (2026-12-31, `scripts/audit/`)

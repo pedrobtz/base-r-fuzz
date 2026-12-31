@@ -13,7 +13,7 @@
 
 ```r
 beta(148.0000268, 6.08e-13)    # 1644736842099.6372; MPFR 1644736842099.6921 (225 ulps)
-beta(0.99999862449855215, 28.068491237936541)  # 0.035627330185646025; MPFR ...6282 (37 ulps)
+beta(0.99999862449855215, 28.068491237936541)  # 0.035627330185646025; MPFR 0.035627330185646268 (35 ulps)
 lbeta(148.0000268, 6.08e-13)   # within 0.03 ulps of MPFR
 ```
 
@@ -52,3 +52,5 @@ Corpus seeds: `corpus/special_functions/r-findings-54-beta-tol-a-b-below-171.6`.
 
 - [CI run 52026719172](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52026719172) and [run 52034606631](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52034606631) (fuzz.yml, budget 120 s, all eight jobs)
 - [CI run 52026721953](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52026721953) (sanitised.yml): the same fingerprints on R-devel r91163 with ASan and UBSan, and no sanitizer report
+- Arb, independently of MPFR, gives the same reference for every value quoted
+  above (2026-12-31, `scripts/audit/`)

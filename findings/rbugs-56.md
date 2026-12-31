@@ -15,7 +15,7 @@
 besselI(1000, 0.3, TRUE)   # 0.012616672408665704;  MPFR 0.012616672408666615 (525 ulps)
 besselI(3000, 8.1, TRUE)   # 0.0072047304631547892; MPFR 0.0072047304631497368 (5825 ulps)
 besselI(3000, 8, TRUE)     # 0.0072066643119856324; MPFR ...56298 (3 ulps)
-besselK(6.9069350797567805e-13, 0.5127)  # 2118468.3256549253; MPFR 2118468.3256542059 (1547 ulps)
+besselK(6.9069350797567805e-13, 0.5127)  # 2118468.3256549253; MPFR 2118468.3256542063 (1544 ulps)
 ```
 
 The references are MPFR's (`oracle::mp_special()`, `mp_bessel()`,
@@ -62,3 +62,5 @@ Corpus seeds: `corpus/bessel/r-findings-56-*` (8 files).
 
 - [CI run 52026719172](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52026719172) and [run 52034606631](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52034606631) (fuzz.yml, budget 120 s, all eight jobs)
 - [CI run 52026721953](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52026721953) (sanitised.yml): the same fingerprints on R-devel r91163 with ASan and UBSan, and no sanitizer report
+- Arb, independently of MPFR, gives the same reference for every value quoted
+  above (2026-12-31, `scripts/audit/`)

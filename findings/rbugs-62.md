@@ -71,3 +71,6 @@ Corpus seeds: `corpus/distributions/r-findings-62-*` (12 files).
 
 - [CI run 52026719172](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52026719172) and [run 52034606631](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52034606631) (fuzz.yml, budget 120 s, all eight jobs)
 - [CI run 52026721953](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52026721953) (sanitised.yml): the same fingerprints on R-devel r91163 with ASan and UBSan, and no sanitizer report
+- Arb gives the same references for `pbeta()`, `pbinom()` and `pnbinom()`,
+  and a finite log tail, -1132.64, for the `qbeta()` case (2026-12-31,
+  `scripts/audit/`)

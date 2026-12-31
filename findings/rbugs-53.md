@@ -54,3 +54,5 @@ Only the Windows jobs show these two fingerprints, so the rows are for `windows-
 ## Evidence
 
 - [CI run 52026719172](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52026719172) and [run 52034606631](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52034606631) (fuzz.yml, budget 120 s): the Windows jobs only; the Linux, macOS and sanitised jobs are clean
+- Arb, independently of MPFR, gives the same reference for every value quoted
+  above (2026-12-31, `scripts/audit/`)
