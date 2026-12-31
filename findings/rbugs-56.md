@@ -44,7 +44,7 @@ not cover the normalisation. R-devel's NEWS has no entry for it.
 
 ## Fingerprints
 
-In `findings/known.tsv`: `pedrobtz/r-findings#56`, 7 rows, platform `*`:
+In `findings/known.tsv`: `pedrobtz/r-findings#56`, 8 rows, platform `*`:
 
 - `bessel: besselI scaled: more than the tolerance: negative order`
 - `bessel: besselI scaled: more than the tolerance: order above 100`
@@ -53,8 +53,10 @@ In `findings/known.tsv`: `pedrobtz/r-findings#56`, 7 rows, platform `*`:
 - `bessel: besselI scaled: more than the tolerance: x above 705`
 - `bessel: besselK: more than the tolerance: negative order`
 - `bessel: besselK: more than the tolerance: ordinary`
+- `bessel: besselK scaled: more than the tolerance: ordinary` (run
+  53004953079)
 
-Corpus seeds: `corpus/bessel/r-findings-56-*` (7 files).
+Corpus seeds: `corpus/bessel/r-findings-56-*` (8 files).
 
 ## Evidence
 

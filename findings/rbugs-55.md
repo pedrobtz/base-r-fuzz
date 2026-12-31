@@ -18,6 +18,7 @@ besselI(713.66814648034051, 0.80525478115305305)  # Inf; MPFR 1.3067079073481811
 besselJ(1.068540227599442, 145.99619779037312)    # 0;   MPFR 1.5540984703047678e-294
 besselI(1.2292188891649403e-05, 46.319364025257528)  # 0; MPFR 2.1759985370779879e-300
 besselI(4.0851256869700592e-05, 50.24674772284925, TRUE)  # 0; MPFR 2.8049739585891411e-301
+besselI(100001, 0.5, TRUE)  # 0, no warning; 1 / sqrt(2 * pi * x) is 0.00126156
 ```
 
 The references are MPFR's (`oracle::mp_special()`, `mp_bessel()`,
@@ -38,6 +39,11 @@ The references are MPFR's (`oracle::mp_special()`, `mp_bessel()`,
   to about 1e-300 come out as 0 with no warning; `J_bessel()` gives 0
   in the same region, probably through a similar cut in its series
   (not traced).
+- With `expon.scaled = TRUE`, `I_bessel()` (line 264) gives 0 with no
+  warning for every x above `xlrg_BESS_IJ` = 1e5 (`bessel.h`), a limit
+  on the length of the recursion, though the scaled value only falls as
+  1 / sqrt(2 pi x). `harnesses/bessel.gen.R` stops at 1e5, so this was
+  found by trying the ranges r-devel/r-oss-fuzz covers.
 
 Lines are those of trunk r91162.
 
@@ -50,8 +56,9 @@ same functions. Neither covers these cuts. R-devel's NEWS has no entry for it.
 
 ## Fingerprints
 
-In `findings/known.tsv`: `pedrobtz/r-findings#55`, 9 rows, platform `*`:
+In `findings/known.tsv`: `pedrobtz/r-findings#55`, 10 rows, platform `*`:
 
+- `bessel: besselI scaled: zero: x above 705`
 - `bessel: besselI scaled: zero: ordinary`
 - `bessel: besselI: infinite: negative order`
 - `bessel: besselI: infinite: order above 100`
@@ -62,7 +69,7 @@ In `findings/known.tsv`: `pedrobtz/r-findings#55`, 9 rows, platform `*`:
 - `bessel: besselK: zero: order above 100`
 - `bessel: besselK: zero: x above 705`
 
-Corpus seeds: `corpus/bessel/r-findings-55-*` (9 files).
+Corpus seeds: `corpus/bessel/r-findings-55-*` (10 files).
 
 ## Evidence
 

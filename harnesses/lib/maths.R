@@ -623,13 +623,15 @@ dist_checks <- function(dist, x, pars, tol) {
     # q at the reference probability, when it is strictly inside (0, 1)
     # a p below DBL_MIN has lost its relative precision (C11 7.12.1p6):
     # its quantile is compared between platforms only
+    # t is p's tolerance as judged above, with dist_tol()'s share: off the
+    # log scale R's p(x) = 2e-229 may be 1e-13 off, and q() of it is still x
     open01 <- function(p) is.finite(p) && (if (v$log) p < 0 else p >= .Machine$double.xmin && p < 1)
     qname <- paste(fname("q"), v$name)
     tq <- tol("q", dist, v$name)
     if (inside && open01(ref) && !is.null(tq) && !slow) {
       rq <- maths_call(spec$q(ref, pars, v$lower, v$log))
       slow <- rq$slow
-      j <- q_judge(dist, pars, v, ref, rq, sup, tq, tol("p", dist, v$name))
+      j <- q_judge(dist, pars, v, ref, rq, sup, tq, t)
       add(out = qname, fp = fname("q"), value = rq$value, reference = j$best, err = j$err, tol = tq, how = j$how,
         class = dist_class(spec, pars, ref, v$log), warnings = rq$warnings)
     }
@@ -642,7 +644,7 @@ dist_checks <- function(dist, x, pars, tol) {
     if (inside && !r$failed && open01(pr) && !is.null(trt) && !slow) {
       rr <- maths_call(spec$q(pr, pars, v$lower, v$log))
       slow <- rr$slow
-      j <- q_judge(dist, pars, v, pr, rr, sup, trt, tol("p", dist, v$name))
+      j <- q_judge(dist, pars, v, pr, rr, sup, trt, t)
       add(out = rtname, fp = fname("q"), value = rr$value, reference = j$best, err = j$err, tol = trt, how = j$how,
         class = dist_class(spec, pars, pr, v$log), warnings = rr$warnings)
     }
