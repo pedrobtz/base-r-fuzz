@@ -44,7 +44,8 @@ row is updated.
   random inputs; `sanitised.yml` monthly), and dispatchable to search for
   new bugs or to check an R release (README, "When each runs").
 - The matrix: Linux x86_64, macOS arm64, Windows x86_64 and Windows arm64
-  (`windows-11-arm`), on R release and R-devel.
+  (`windows-11-arm`), on R release and R-devel. A push to a pull request
+  runs Linux on R release only; the label `full-ci` runs all of it.
 - zufuzz is installed from pedrobtz.r-universe.dev.
 - Each harness first replays its corpus, which must pass. It then fuzzes
   for a fixed budget, and uploads any finding as an artifact.

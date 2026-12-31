@@ -157,8 +157,9 @@ which is how a fix in R-devel shows up.
 
 `.github/workflows/fuzz.yml` runs every harness on Linux x86_64, macOS
 arm64, Windows x86_64 and Windows arm64, each on R release and R-devel,
-without failing fast. Pull requests fuzz for 60 seconds per harness and
-a manual run for the budget it is given. The weekly run takes R-devel
+without failing fast. A push to a pull request runs one of those jobs,
+Linux on R release, and the label `full-ci` runs them all. Pull requests
+fuzz for 60 seconds per harness and a manual run for the budget it is given. The weekly run takes R-devel
 only and draws no random inputs. Each job writes its table to the job
 summary and uploads `run-output/` as the `findings-<os>-r-<version>`
 artifact.
@@ -171,7 +172,7 @@ what its change can have caused, and a scheduled run on what a change in
 R or the platform can have. Manual runs leave `BRF_GATE` unset and fail
 on every new fingerprint. `sanitised.yml` sets it the same way.
 
-The `compare platforms` job then reads every artifact and compares the
+When the whole matrix ran, the `compare platforms` job then reads every artifact and compares the
 jobs of one R version, input by input, by the hashes of each output. CI
 sets `PLATFORM_SEED` to 9, so every job and every run draws the same
 fixed batch; on manual runs it is the run id, so each draws a new one. A
@@ -204,6 +205,8 @@ something changed under the same inputs, so the two are kept apart:
 | a change in R-devel, or a fix | weekly | `fuzz.yml`: R-devel, the corpus and the fixed batch |
 | memory errors and undefined behaviour | monthly | `sanitised.yml` |
 | a new R release | when it comes out | `gh workflow run fuzz.yml -f r=release` |
+| a change to a harness | each push to a pull request | `fuzz.yml`: one Ubuntu job on R release |
+| the same on every platform | before merging what can differ by platform | the label `full-ci` on the pull request |
 | new bugs | when there is time to triage them | `gh workflow run fuzz.yml -f budget=500` |
 
 ## Findings log
