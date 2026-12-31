@@ -2902,3 +2902,5 @@ bessel: besselK scaled: more than the tolerance: ordinary	*	pedrobtz/r-findings#
 bessel: besselI scaled: zero: x above 705	*	pedrobtz/r-findings#55	besselI(expon.scaled = TRUE) gives 0 above xlrg_BESS_IJ = 1e5 (rbugs-55)
 platforms: serialize_roundtrip: serialize v2 ascii=NA: double: differs on windows-x86_64	*	pedrobtz/r-findings#4	Windows x64 pads %a's exponent to four digits (p-0999); seen through the platform comparison (rbugs-4c)
 platforms: serialize_roundtrip: serialize v3 ascii=NA: double: differs on windows-x86_64	*	pedrobtz/r-findings#4	Windows x64 pads %a's exponent to four digits (p-0999); seen through the platform comparison (rbugs-4c)
+distributions: qgamma: more than the tolerance from the quantile: far tail	*	pedrobtz/r-findings#67	qgamma()'s starting value overflows for log p below about -1e206 (rbugs-67)
+distributions: qchisq: more than the tolerance from the quantile: far tail	*	pedrobtz/r-findings#67	qgamma()'s starting value overflows for log p below about -1e206 (rbugs-67)
