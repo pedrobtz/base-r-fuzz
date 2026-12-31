@@ -66,7 +66,7 @@ checked against Bugzilla.
 | [rbugs-16f](rbugs-16f.md) | 3 | none (seen while triaging Stage 3) | all | 4.6.2 | Malformed special forms deparse as valid ones: `` `if`(1) `` becomes `if (1) NULL` | [#16](https://github.com/pedrobtz/r-bugs/issues/16) | no prior report | none: the generator does not build malformed special forms |
 | [rbugs-17](rbugs-17.md) | 3 | serialize_roundtrip, deparse_roundtrip (the comparator) | all | 4.6.2, R-devel | `identical()` errors with protect stack overflow on two self-attributed environments | [#17](https://github.com/pedrobtz/r-bugs/issues/17) | no prior report; related to [PR#16441](https://bugs.r-project.org/show_bug.cgi?id=16441) | none: the generator now avoids these environments |
 | [rbugs-18](rbugs-18.md) | 3 | serialize_roundtrip, deparse_roundtrip (the generator) | all | 4.6.2, R-devel | Assigning a self-attributed environment into a list overflows the C stack and kills R | [#18](https://github.com/pedrobtz/r-bugs/issues/18) | no prior report; related to [PR#16441](https://bugs.r-project.org/show_bug.cgi?id=16441) | none: the generator now avoids these environments |
-| [rbugs-19](rbugs-19.md) | 5 | integer_parse | macOS arm64, Linux arm64, Windows arm64 (undefined behaviour everywhere; UBSan on Linux x86_64, Stage 10) | 4.6.2, R-devel | arm64: `as.integer("NaN")` is 0 instead of NA | [#19](https://github.com/pedrobtz/r-bugs/issues/19) | no prior report; patch ready: [pedrobtz/r-svn#16](https://github.com/pedrobtz/r-svn/pull/16) | `pedrobtz/r-bugs#19` |
+| [rbugs-19](rbugs-19.md) | 5 | integer_parse, altrep_compare, compiler_eval | macOS arm64, Linux arm64, Windows arm64 (undefined behaviour everywhere; UBSan on Linux x86_64, Stage 10) | 4.6.2, R-devel | arm64: `as.integer("NaN")` is 0 instead of NA | [#19](https://github.com/pedrobtz/r-bugs/issues/19) | no prior report; patch ready: [pedrobtz/r-svn#16](https://github.com/pedrobtz/r-svn/pull/16) | `pedrobtz/r-bugs#19` |
 | [rbugs-19b](rbugs-19b.md) | 5 | none (found while preparing group 3) | arm64 (the value), x86_64 (no warning) | 4.6.2, R-devel | `as.integer(complex(real = 2^31))` is `.Machine$integer.max` on arm64, `NA` without a warning on x86_64 | [#19](https://github.com/pedrobtz/r-findings/issues/19) | no prior report; patch ready: [pedrobtz/r-svn#16](https://github.com/pedrobtz/r-svn/pull/16) | none: no harness converts complex numbers to integer |
 | [rbugs-20](rbugs-20.md) | 5 | integer_parse | all | 4.6.2, R-devel | `R_strtod`'s hex branch accepts strings with no hex digits or two points | [#20](https://github.com/pedrobtz/r-bugs/issues/20) | no prior report; related to [PR#18805](https://bugs.r-project.org/show_bug.cgi?id=18805) and [PR#18819](https://bugs.r-project.org/show_bug.cgi?id=18819); patch ready: [pedrobtz/r-svn#14](https://github.com/pedrobtz/r-svn/pull/14) | `pedrobtz/r-bugs#20` |
 | [rbugs-21](rbugs-21.md) | 5 | integer_format | all | 4.6.2, R-devel | `sprintf()` truncates `NA_integer_` to the precision: `"%.1d"` gives `"N"` | [#21](https://github.com/pedrobtz/r-bugs/issues/21) | no prior report; patch ready: [pedrobtz/r-svn#16](https://github.com/pedrobtz/r-svn/pull/16) | `pedrobtz/r-bugs#21` |
@@ -199,7 +199,10 @@ sanitized build of r91162; for Stage 11, r91153 to r91163.
   bytes), and Stage 11's pull request (a value within its tolerance
   that was not bit for bit the MPFR reference was not marked
   documented, so 239 last-bit differences between C libraries came out
-  as unexplained platform differences).
+  as unexplained platform differences), and PR #45 (`serialize_roundtrip`
+  looked for subnormals with `vapply()` on a list of class "Date", whose
+  `as.list()` method set the class of an environment in the list, so the
+  value changed between two `serialize()` calls).
 - **C library accuracy that R does not depend on for a result** is not
   a finding: `harnesses/lib/maths.R` accepts any value within the
   tolerance, so last-bit differences between libms pass. Where a C

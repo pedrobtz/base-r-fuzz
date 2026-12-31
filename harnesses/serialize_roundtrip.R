@@ -136,6 +136,9 @@ subnormal_text <- function(stream) {
 
 # Whether a value holds a subnormal double anywhere: in a double or
 # complex vector, a list element, an attribute or a language object.
+# unclass() first: vapply() calls as.list() on an object, and
+# as.list.Date() sets the class of every element, which for an environment
+# changes the value under test itself.
 has_subnormal <- function(x, depth = 0L) {
   if (depth > 20L) {
     return(FALSE)
@@ -145,9 +148,9 @@ has_subnormal <- function(x, depth = 0L) {
     double = sub(x),
     complex = sub(Re(x)) || sub(Im(x)),
     list = ,
-    expression = any(vapply(x, has_subnormal, NA, depth = depth + 1L)),
+    expression = any(vapply(unclass(x), has_subnormal, NA, depth = depth + 1L)),
     language = ,
-    pairlist = any(vapply(as.list(x), has_subnormal, NA, depth = depth + 1L)),
+    pairlist = any(vapply(as.list(unclass(x)), has_subnormal, NA, depth = depth + 1L)),
     closure = has_subnormal(formals(x), depth + 1L) || has_subnormal(body(x), depth + 1L),
     FALSE
   )

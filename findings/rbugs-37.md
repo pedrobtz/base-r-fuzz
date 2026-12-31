@@ -45,11 +45,15 @@ ALTREP, Get_region). `formatRealS()` is the same in trunk r91162.
 
 ## Fingerprints
 
-In `findings/known.tsv`: `pedrobtz/r-findings#37` (`*`), 3 rows: the
+In `findings/known.tsv`: `pedrobtz/r-findings#37` (`*`), 4 rows: the
 `altrep_compare` fingerprints `print: value: value` of a
-`compact_realseq`, with no edge, integer limits or past 2^53.
+`compact_realseq`, with no edge, integer limits or past 2^53, and
+`print: value: length`, where the narrower columns fit more numbers on a
+line, so the output has fewer lines (corpus seed
+`r-findings-37-print-length`: 147 lines against 171).
 
 ## Evidence
 
 - Local runs on macOS arm64, R 4.6.2 (Stage 8, PR #21)
 - [CI run 51937244321](https://github.com/pedrobtz/base-r-fuzz/actions/runs/51937244321) (PR #21): all eight jobs, R 4.6.2 and R-devel
+- [run 52973120199](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52973120199) (31 December): `print: value: length`

@@ -173,6 +173,28 @@ Its rows in `findings/known.tsv` use the platform `*`, `r-release` or
 `r-devel`. The job writes `summary.md` and `differences.tsv` to the
 `compare-platforms` artifact, and fails only on a new fingerprint.
 
+## Findings log
+
+Artifacts expire after 90 days, so the last job of every scheduled and
+manual run, `record findings`, adds the run to the
+[`findings-log`](https://github.com/pedrobtz/base-r-fuzz/tree/findings-log)
+branch (`scripts/record.R`). Its README lists the fingerprints to triage,
+one row per input. The branch keeps:
+
+- `findings.tsv`: each new fingerprint and platform, when it was first and
+  last seen, in how many runs, and its first input;
+- `inputs/`: those inputs, named for the harness, ready to copy to
+  `corpus/<harness>/`, with the sanitizer's report where there is one;
+- `runs.tsv`: every harness run, with its verdict, R version and
+  executions. A harness with no result did not run or was cut off.
+
+A finding leaves the list once `findings/known.tsv` has its row and the
+next run is recorded; delete the rows of a harness mistake once it is
+fixed. Pull requests are not recorded. To add a run by
+hand, download its artifacts with `gh run download <id> -D artifacts` and
+run `RUN_ID=<id> RUN_DATE=<date> WORKFLOW=<fuzz|sanitised> Rscript
+scripts/record.R artifacts <checkout of findings-log>`.
+
 ## Sanitised R
 
 `.github/workflows/sanitised.yml` (Stage 10) runs every harness on
