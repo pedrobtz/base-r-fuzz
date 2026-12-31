@@ -136,27 +136,29 @@ which is how a fix in R-devel shows up.
 
 `.github/workflows/fuzz.yml` runs every harness on Linux x86_64, macOS
 arm64, Windows x86_64 and Windows arm64, each on R release and R-devel,
-without failing fast. Pull requests fuzz for 60 seconds per harness, the
-nightly run for 600, and a manual run for the budget it is given. Each
-job writes its table to the job summary and uploads `run-output/` as the
-`findings-<os>-r-<version>` artifact.
+without failing fast. It runs weekly while bug finding is paused. Pull
+requests fuzz for 60 seconds per harness, the weekly run for 400, and a
+manual run for the budget it is given. Each job writes its table to the
+job summary and uploads `run-output/` as the `findings-<os>-r-<version>`
+artifact.
 
-On pull requests only the corpus and the fixed batch gate (#42).
-`BRF_GATE=corpus,fixed` makes `scripts/run.R` report a new fingerprint
-whose first input came from the random batches as `**NEW** (not
-gating)` without failing, so a pull request fails only on what its
-change can have caused. The nightly and manual runs leave `BRF_GATE`
-unset and fail on every new fingerprint. `sanitised.yml` sets it the
-same way.
+On pull requests and in the weekly run only the corpus and the fixed
+batch gate (#42). `BRF_GATE=corpus,fixed` makes `scripts/run.R` report a
+new fingerprint whose first input came from the random batches as
+`**NEW** (not gating)` without failing, so a pull request fails only on
+what its change can have caused, and the weekly run on what a change in
+R can have. Read the weekly summary for the new fingerprints. Manual
+runs leave `BRF_GATE` unset and fail on every new fingerprint.
+`sanitised.yml` sets it the same way.
 
 The `compare platforms` job then reads every artifact and compares the
-jobs of one R version, input by input, by the hashes of each output.
-CI sets `PLATFORM_SEED` to the run id, so all jobs draw the same fixed
-batch; on pull requests it is 9, so every pull request draws the same
-one. A difference is explained, and left out, when the platforms that
-no check flagged and no harness accepted as documented agree, or differ
-the same way as the oracle's reference, or when only `NA` against `NaN`
-differs (`?NA`). Any other difference gets a fingerprint:
+jobs of one R version, input by input, by the hashes of each output. CI
+sets `PLATFORM_SEED` to 9, so every job and every run draws the same
+fixed batch; on manual runs it is the run id, so each draws a new one. A
+difference is explained, and left out, when the platforms that no check
+flagged and no harness accepted as documented agree, or differ the same
+way as the oracle's reference, or when only `NA` against `NaN` differs
+(`?NA`). Any other difference gets a fingerprint:
 
 ```text
 platforms: deparse_roundtrip: deparse exact: double: differs on windows-aarch64
@@ -179,8 +181,8 @@ Linux x86_64, so memory errors and undefined behaviour are findings too.
 One job builds R from trunk (`scripts/sanitised-r.sh`), keeps the build
 per svn revision in the Actions cache, and installs zufuzz. Then one job
 per harness, at most seven at a time, fuzzes it: 300 seconds on pull
-requests and 1800 nightly. Each job writes its table to the job summary
-and uploads `run-output/` as `findings-sanitised-<harness>`.
+requests and 1800 in the weekly run. Each job writes its table to the
+job summary and uploads `run-output/` as `findings-sanitised-<harness>`.
 
 R is built here because no image instruments it with both sanitizers:
 `rocker/r-devel-san` has built R with UBSan only since 2018, and r-hub's

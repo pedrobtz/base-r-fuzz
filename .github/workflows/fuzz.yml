@@ -2,7 +2,8 @@ name: fuzz
 
 on:
   schedule:
-    - cron: "17 3 * * *"
+    # weekly, on Saturday, while bug finding is paused (PLAN.md)
+    - cron: "17 3 * * 6"
   workflow_dispatch:
     inputs:
       budget:
@@ -26,25 +27,26 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest, windows-11-arm]
         r: [release, devel]
     runs-on: ${{ matrix.os }}
-    # The nightly spends 600 s on each harness, and every stage adds some:
-    # Stage 5's five took eleven harnesses past two hours.
+    # The weekly run spends 400 s on each harness: 24 harnesses take 2 h 40
+    # min. At 600 s they took the whole four hours and were cancelled.
+    # A stage that adds harnesses must check this again.
     timeout-minutes: 240
     defaults:
       run:
         shell: bash
     env:
-      # Pull requests get a short run; the nightly spends ten minutes per harness.
-      BUDGET: ${{ github.event_name == 'schedule' && '600' || inputs.budget || '60' }}
+      # Pull requests get a short run; the weekly run spends 400 s per harness.
+      BUDGET: ${{ github.event_name == 'schedule' && '400' || inputs.budget || '60' }}
       # Every job of a run draws the same fixed-seed inputs, so the compare
-      # job can put their outputs side by side. Pull requests use one
-      # stable seed, so a new fingerprint from that batch, or a new
-      # platform difference, comes from the change and not from the draw
-      # (#42); the nightly and manual runs draw a new batch each run.
-      PLATFORM_SEED: ${{ github.event_name == 'pull_request' && '9' || github.run_id }}
-      # On pull requests only the corpus and the fixed batch gate: a new
-      # fingerprint from the random batches is reported, marked "not
-      # gating", and left to the nightly, which gates on everything.
-      BRF_GATE: ${{ github.event_name == 'pull_request' && 'corpus,fixed' || '' }}
+      # job can put their outputs side by side. Pull requests and the weekly
+      # run use one stable seed, so a new fingerprint from that batch, or a
+      # new platform difference, comes from a change (here or in R) and not
+      # from the draw (#42); manual runs draw a new batch each run.
+      PLATFORM_SEED: ${{ github.event_name == 'workflow_dispatch' && github.run_id || '9' }}
+      # On pull requests and in the weekly run only the corpus and the fixed
+      # batch gate: a new fingerprint from the random batches is reported,
+      # marked "not gating". A manual run gates on everything.
+      BRF_GATE: ${{ github.event_name != 'workflow_dispatch' && 'corpus,fixed' || '' }}
     steps:
       - uses: actions/checkout@v5
 
@@ -53,10 +55,12 @@ jobs:
           r-version: ${{ matrix.r }}
           use-public-rspm: true
 
+      # From Posit's CRAN mirror: cloud.r-project.org's index has listed
+      # versions whose tarballs were a 404.
       - name: Install zufuzz
         shell: Rscript {0}
         run: |
-          install.packages("zufuzz", repos = c("https://pedrobtz.r-universe.dev", "https://cloud.r-project.org"))
+          install.packages("zufuzz", repos = c("https://pedrobtz.r-universe.dev", "https://packagemanager.posit.co/cran/latest"))
           library(zufuzz)
 
       # Stage 11: the oracle's references come from MPFR (with GMP).
