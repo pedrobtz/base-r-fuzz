@@ -7,8 +7,8 @@ name: sanitised
 
 on:
   schedule:
-    # weekly, on Sunday, while bug finding is paused (PLAN.md)
-    - cron: "41 5 * * 0"
+    # monthly, on the 1st (README, "When each runs")
+    - cron: "41 5 1 * *"
   workflow_dispatch:
     inputs:
       budget:
@@ -59,7 +59,7 @@ jobs:
         run: echo "rev=$(bash scripts/sanitised-r.sh checkout)" >> "$GITHUB_OUTPUT"
 
       # A build is kept per revision and configuration. Pull requests take
-      # the newest one there is; the weekly and manual runs build trunk's.
+      # the newest one there is; the monthly and manual runs build trunk's.
       - uses: actions/cache/restore@v4
         id: cache
         with:
@@ -133,10 +133,10 @@ jobs:
       matrix:
         harness: ${{ fromJSON(needs.build.outputs.harnesses) }}
     env:
-      # Pull requests get five minutes per harness, the weekly run thirty.
+      # Pull requests get five minutes per harness, the monthly run thirty.
       BUDGET: ${{ github.event_name == 'schedule' && '1800' || inputs.budget || '300' }}
       BRF_SANITIZER: "1"
-      # As in fuzz.yml (#42): on pull requests and in the weekly run a new
+      # As in fuzz.yml (#42): on pull requests and in the monthly run a new
       # report from the random batches is shown but does not fail; the
       # corpus gates, and so does a report outside any input. A manual run
       # gates on everything.

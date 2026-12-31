@@ -40,15 +40,16 @@ row is updated.
 
 ## CI
 
-- Scheduled weekly while bug finding is paused (nightly before that), and
-  dispatchable.
+- Scheduled to notice changes in R (`fuzz.yml` weekly on R-devel, without
+  random inputs; `sanitised.yml` monthly), and dispatchable to search for
+  new bugs or to check an R release (README, "When each runs").
 - The matrix: Linux x86_64, macOS arm64, Windows x86_64 and Windows arm64
   (`windows-11-arm`), on R release and R-devel.
 - zufuzz is installed from pedrobtz.r-universe.dev.
 - Each harness first replays its corpus, which must pass. It then fuzzes
   for a fixed budget, and uploads any finding as an artifact.
 - A manual run fails only on a new finding or a corpus regression.
-- On pull requests and in the weekly run only what a change can have
+- On pull requests and in the scheduled runs only what a change can have
   caused gates (#42).
   The fixed-seed batch uses one stable seed (`PLATFORM_SEED` 9), so it
   is the same batch on every such run. A new fingerprint from the
