@@ -6,6 +6,27 @@ on fuzzed inputs and compares the result with an oracle that knows the
 answer. Confirmed differences are drafted as R bug reports in
 pedrobtz/r-bugs. [PLAN.md](PLAN.md) has the design and the stages.
 
+## Related work
+
+[r-devel/r-oss-fuzz](https://github.com/r-devel/r-oss-fuzz) fuzzes base R
+continuously on [OSS-Fuzz](https://github.com/google/oss-fuzz/tree/master/projects/r).
+Its C harnesses are guided by coverage and look mainly for crashes, memory
+errors and hangs in R trunk on Linux, under AddressSanitizer. Both projects
+reach dates, number parsing and formatting, distributions, `iconv()`,
+serialization and the byte code compiler, but ask different questions: there,
+whether a call is safe on any input; here, whether its answer is right, and
+the same on every platform.
+
+So this repository puts its effort into oracles and the comparison of
+platforms, and leaves the long search for crashes to OSS-Fuzz. The monthly
+sanitised run adds UndefinedBehaviorSanitizer and this repository's own
+inputs. Before reporting a crash or a hang, check whether r-oss-fuzz already
+carries a fix in its `patches/`.
+
+For packages rather than base R, see
+[CBTF](https://github.com/mcol/caught-by-the-fuzz) and
+[RcppDeepState](https://github.com/akhikolla/RcppDeepState).
+
 ## Layout
 
 - `harnesses/<name>.R`: one target and its oracle. It defines
