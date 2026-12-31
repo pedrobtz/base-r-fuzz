@@ -4,7 +4,7 @@
 | --- | --- |
 | r-bugs draft | [pedrobtz/r-bugs#19](https://github.com/pedrobtz/r-bugs/issues/19) |
 | stage | 5 |
-| harness | integer_parse |
+| harness | integer_parse, altrep_compare, compiler_eval |
 | platforms | macOS arm64, Linux arm64, Windows arm64 (undefined behaviour everywhere: UBSan reports it on Linux x86_64) |
 | R versions | 4.6.2, R-devel |
 | Bugzilla | no prior report; checked 2026-12-26 |
@@ -43,11 +43,14 @@ group 3; its Bugzilla text is in pedrobtz/r-findings
 
 ## Fingerprints
 
-In `findings/known.tsv`: `pedrobtz/r-bugs#19` (4 rows: macos-aarch64,
+In `findings/known.tsv`: `pedrobtz/r-bugs#19` (6 rows: macos-aarch64,
 linux-aarch64 (first seen in PR #34's unpatched Linux arm64 build) and
 windows-aarch64, and from Stage 10 `integer_parse: sanitizer: UBSan:
 float-cast-overflow: src/main/coerce.c:Rf_IntegerFromString` for
-linux-x86_64, from the corpus seed `r-bugs-19-nan`).
+linux-x86_64, from the corpus seed `r-bugs-19-nan`, and the same report
+under `altrep_compare` and `compiler_eval`, whose programs reach
+`as.integer("NaN")` too. Those two have no corpus seed: the result differs
+between arm64 and x86_64, which the compare job would report as new).
 
 ## Evidence
 
@@ -55,3 +58,4 @@ linux-x86_64, from the corpus seed `r-bugs-19-nan`).
 - [run 51992463029](https://github.com/pedrobtz/base-r-fuzz/actions/runs/51992463029) (Stage 10, the sanitized integer_parse job) and [run 52007768876](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52007768876) (the report above, in the build job)
 <!-- markdownlint-disable-next-line MD013 -->
 - [run 52034607728](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52034607728) (PR #34: group 3's patch; none of rbugs-19's fingerprints on the patched builds)
+- [run 52973120199](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52973120199) (31 December, sanitised): the `altrep_compare` report

@@ -2090,6 +2090,7 @@ altrep_compare: step sort (na.last NA): value: attributes: wrap_real (sorted) of
 altrep_compare: print: value: value: compact_realseq	*	pedrobtz/r-findings#37	formatRealS keeps the digits of the first 512-element region
 altrep_compare: print: value: value: compact_realseq, integer limits	*	pedrobtz/r-findings#37	formatRealS keeps the digits of the first 512-element region
 altrep_compare: print: value: value: compact_realseq, past 2^53	*	pedrobtz/r-findings#37	formatRealS keeps the digits of the first 512-element region
+altrep_compare: print: value: length: compact_realseq	*	pedrobtz/r-findings#37	formatRealS keeps the digits of the first 512-element region: narrower columns, so fewer lines
 altrep_compare: unique: value: length: compact_realseq, past 2^53	*	pedrobtz/r-findings#38	compact_realseq_Get_region rounds n1 + k + i twice, Elt rounds n1 + inc * i once
 altrep_compare: unique: value: length: wrap_real of compact_realseq, past 2^53	*	pedrobtz/r-findings#38	compact_realseq_Get_region rounds n1 + k + i twice, Elt rounds n1 + inc * i once
 altrep_compare: unique: value: length: wrap_real (sorted) of compact_realseq, past 2^53	*	pedrobtz/r-findings#38	compact_realseq_Get_region rounds n1 + k + i twice, Elt rounds n1 + inc * i once
@@ -2159,6 +2160,7 @@ altrep_compare: serialize: original: unreadable: wrap_real (sorted) of wrapper, 
 altrep_compare: serialize: original: unreadable: wrap_real (sorted) of wrapper, empty	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
 altrep_compare: serialize: original: unreadable: wrap_real (sorted) of wrapper, length 1	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
 altrep_compare: serialize: original: unreadable: wrap_real (sorted) of wrapper, with attributes	*	pedrobtz/r-findings#40	R 4.6.2 only, duplicate of PR#19354, fixed in R-devel r90948: wrapper_Serialized_state() raises the wrapped REFCNT
+altrep_compare: sanitizer: UBSan: float-cast-overflow: src/main/coerce.c:Rf_IntegerFromString	linux-x86_64	pedrobtz/r-bugs#19	IntegerFromString casts NaN to int: undefined on x86_64 too, where it gives NA by luck (Stage 10)
 platforms: deparse_roundtrip: deparse all: double: differs on windows-aarch64	*	pedrobtz/r-bugs#4	trio (Stage 9): Windows prints the digits of a double wrongly past about 15 significant digits; the text differs, the value round trips
 platforms: deparse_roundtrip: deparse all: double: differs on windows-x86_64	*	pedrobtz/r-bugs#4	trio (Stage 9): Windows prints the digits of a double wrongly past about 15 significant digits; the text differs, the value round trips
 platforms: deparse_roundtrip: deparse all: double: differs on windows-aarch64 windows-x86_64	*	pedrobtz/r-bugs#4	trio (Stage 9): Windows prints the digits of a double wrongly past about 15 significant digits; the text differs, the value round trips
@@ -2892,6 +2894,7 @@ compiler_eval: compile O1: first: value: zero sign: sin	*	pedrobtz/r-findings#34
 compiler_eval: compile O2: first: value: zero sign: sin	*	pedrobtz/r-findings#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
 compiler_eval: compile O3: first: value: zero sign: sin	*	pedrobtz/r-findings#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
 compiler_eval: jit: second: value: zero sign: sin	*	pedrobtz/r-findings#34	R 4.6.0 math1_ari() gives +0 for -0 (sin, tan, ...); byte code's scalar MATH1 calls libm
+compiler_eval: sanitizer: UBSan: float-cast-overflow: src/main/coerce.c:Rf_IntegerFromString	linux-x86_64	pedrobtz/r-bugs#19	IntegerFromString casts NaN to int: undefined on x86_64 too, where it gives NA by luck (Stage 10)
 platforms: serialize_roundtrip: serialize v2 ascii=NA: expression: differs on windows-x86_64	*	pedrobtz/r-findings#4	Windows x86_64 on some machines writes the %a exponents 999 and -999 with four digits (0x1p+0999): trio counted the exponent's digits with log10l(), which gives more than 3 for 1000 there (rbugs-4c); seen through the platform comparison
 platforms: serialize_roundtrip: serialize v3 ascii=NA: expression: differs on windows-x86_64	*	pedrobtz/r-findings#4	Windows x86_64 on some machines writes the %a exponents 999 and -999 with four digits (0x1p+0999): trio counted the exponent's digits with log10l(), which gives more than 3 for 1000 there (rbugs-4c); seen through the platform comparison
 distributions: qt: more than the tolerance from the quantile: parameter above 1e5	*	pedrobtz/r-findings#66	qt() is about 1e-9 off in the far lower log tail for df above 1e5 (rbugs-66; recorded during the pause, not investigated)

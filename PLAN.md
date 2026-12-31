@@ -102,6 +102,8 @@ pull request.
   match in `""`; TRE `strsplit` and characters outside the BMP; TRE
   following one empty path only (`tre_match_empty`); TRE negated brackets
   with overlapping items; and `?sub`'s wording on `\U`.
+- **To triage:** what the scheduled runs find while paused is on the
+  `findings-log` branch (README, "Findings log").
 - **To resume:** write `regex_tre.R` from `regex_perl.R`, confirm with
   `Rscript wip-stage-12/try.R ere tre 20000 11` that no plain "differs"
   fingerprint remains, finish the list above, dispatch `fuzz.yml` on the
