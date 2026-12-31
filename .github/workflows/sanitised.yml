@@ -14,7 +14,10 @@ on:
       budget:
         description: Seconds of fuzzing per harness
         default: "600"
+  # Only with the label `full-ci`: the harness jobs take about 170
+  # runner-minutes a push.
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
 
 permissions:
   contents: read
@@ -33,6 +36,8 @@ env:
 jobs:
   build:
     name: R-devel with ASan and UBSan
+    # `fuzz` needs this job, so it is skipped too.
+    if: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     outputs:
