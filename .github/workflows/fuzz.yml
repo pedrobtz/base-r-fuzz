@@ -2,13 +2,20 @@ name: fuzz
 
 on:
   schedule:
-    # weekly, on Saturday, while bug finding is paused (PLAN.md)
+    # Weekly, on Saturday: R-devel on the corpus and the fixed batch, with no
+    # random inputs, so a failure means that R or the platform changed.
+    # Searching for new bugs is a manual run (README, "When each runs").
     - cron: "17 3 * * 6"
   workflow_dispatch:
     inputs:
       budget:
-        description: Seconds of fuzzing per harness
+        description: Seconds of fuzzing per harness (500 at most, or the jobs time out)
         default: "300"
+      r:
+        description: R versions
+        type: choice
+        options: [both, release, devel]
+        default: both
   pull_request:
 
 permissions:
@@ -25,18 +32,18 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest, windows-11-arm]
-        r: [release, devel]
+        r: ${{ fromJSON((github.event_name == 'schedule' || inputs.r == 'devel') && '["devel"]' || inputs.r == 'release' && '["release"]' || '["release", "devel"]') }}
     runs-on: ${{ matrix.os }}
-    # The weekly run spends 400 s on each harness: 24 harnesses take 2 h 40
-    # min. At 600 s they took the whole four hours and were cancelled.
-    # A stage that adds harnesses must check this again.
+    # A job runs its harnesses one after the other: at 600 s each, 24 took
+    # the whole four hours and were cancelled. A stage that adds harnesses
+    # lowers the largest budget a manual run can have.
     timeout-minutes: 240
     defaults:
       run:
         shell: bash
     env:
-      # Pull requests get a short run; the weekly run spends 400 s per harness.
-      BUDGET: ${{ github.event_name == 'schedule' && '400' || inputs.budget || '60' }}
+      # Pull requests get a short run; the weekly run draws no random inputs.
+      BUDGET: ${{ github.event_name == 'schedule' && '0' || inputs.budget || '60' }}
       # Every job of a run draws the same fixed-seed inputs, so the compare
       # job can put their outputs side by side. Pull requests and the weekly
       # run use one stable seed, so a new fingerprint from that batch, or a

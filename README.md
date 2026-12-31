@@ -136,20 +136,19 @@ which is how a fix in R-devel shows up.
 
 `.github/workflows/fuzz.yml` runs every harness on Linux x86_64, macOS
 arm64, Windows x86_64 and Windows arm64, each on R release and R-devel,
-without failing fast. It runs weekly while bug finding is paused. Pull
-requests fuzz for 60 seconds per harness, the weekly run for 400, and a
-manual run for the budget it is given. Each job writes its table to the
-job summary and uploads `run-output/` as the `findings-<os>-r-<version>`
+without failing fast. Pull requests fuzz for 60 seconds per harness and
+a manual run for the budget it is given. The weekly run takes R-devel
+only and draws no random inputs. Each job writes its table to the job
+summary and uploads `run-output/` as the `findings-<os>-r-<version>`
 artifact.
 
-On pull requests and in the weekly run only the corpus and the fixed
+On pull requests and in the scheduled runs only the corpus and the fixed
 batch gate (#42). `BRF_GATE=corpus,fixed` makes `scripts/run.R` report a
 new fingerprint whose first input came from the random batches as
 `**NEW** (not gating)` without failing, so a pull request fails only on
-what its change can have caused, and the weekly run on what a change in
-R can have. Read the weekly summary for the new fingerprints. Manual
-runs leave `BRF_GATE` unset and fail on every new fingerprint.
-`sanitised.yml` sets it the same way.
+what its change can have caused, and a scheduled run on what a change in
+R or the platform can have. Manual runs leave `BRF_GATE` unset and fail
+on every new fingerprint. `sanitised.yml` sets it the same way.
 
 The `compare platforms` job then reads every artifact and compares the
 jobs of one R version, input by input, by the hashes of each output. CI
@@ -172,6 +171,19 @@ partition and the values.
 Its rows in `findings/known.tsv` use the platform `*`, `r-release` or
 `r-devel`. The job writes `summary.md` and `differences.tsv` to the
 `compare-platforms` artifact, and fails only on a new fingerprint.
+
+### When each runs
+
+Repeating a run finds more only by drawing more random inputs, and then
+the total time counts, not how often. A schedule is for noticing that
+something changed under the same inputs, so the two are kept apart:
+
+| purpose | when | how |
+| --- | --- | --- |
+| a change in R-devel, or a fix | weekly | `fuzz.yml`: R-devel, the corpus and the fixed batch |
+| memory errors and undefined behaviour | monthly | `sanitised.yml` |
+| a new R release | when it comes out | `gh workflow run fuzz.yml -f r=release` |
+| new bugs | when there is time to triage them | `gh workflow run fuzz.yml -f budget=500` |
 
 ## Findings log
 
@@ -203,7 +215,7 @@ Linux x86_64, so memory errors and undefined behaviour are findings too.
 One job builds R from trunk (`scripts/sanitised-r.sh`), keeps the build
 per svn revision in the Actions cache, and installs zufuzz. Then one job
 per harness, at most seven at a time, fuzzes it: 300 seconds on pull
-requests and 1800 in the weekly run. Each job writes its table to the
+requests and 1800 in the monthly run. Each job writes its table to the
 job summary and uploads `run-output/` as `findings-sanitised-<harness>`.
 
 R is built here because no image instruments it with both sanitizers:
