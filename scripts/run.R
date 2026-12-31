@@ -18,7 +18,7 @@
 # - The exit status is 1 only on a new fingerprint, a corpus regression or
 #   a harness that does not run.
 # - BRF_GATE, when set, lists the origins whose new fingerprints fail the
-#   run, such as "corpus,fixed" (CI sets that on pull requests). A new
+#   run, such as "corpus,fixed" (CI sets that on all but manual runs). A new
 #   fingerprint whose first input came from another origin, the random
 #   "fuzz" batches, is still reported as new, marked "not gating", but
 #   does not fail the run. Unset or empty, every new fingerprint fails.
@@ -561,7 +561,7 @@ summary <- c(
   },
   if (length(setdiff(all_new_fps, new_fps))) {
     c(sprintf(
-      "Not gating (BRF_GATE=%s): %d new fingerprint(s) from other origins, reported only (the nightly gates on every origin).",
+      "Not gating (BRF_GATE=%s): %d new fingerprint(s) from other origins, reported only (a manual run gates on every origin).",
       paste(gate_origins, collapse = ","), length(setdiff(all_new_fps, new_fps))
     ), "")
   },
