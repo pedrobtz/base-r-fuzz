@@ -97,6 +97,9 @@ jobs:
       - name: Check the oracle's MPFR references
         run: Rscript oracle/tests/mpfr.R
 
+      - name: Test the exact counts
+        run: Rscript harnesses/lib/test_exact_counts.R
+
       - name: Run every harness
         run: |
           status=0
