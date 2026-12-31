@@ -206,7 +206,7 @@ something changed under the same inputs, so the two are kept apart:
 | memory errors and undefined behaviour | monthly | `sanitised.yml` |
 | a new R release | when it comes out | `gh workflow run fuzz.yml -f r=release` |
 | a change to a harness | each push to a pull request | `fuzz.yml`: one Ubuntu job on R release |
-| the same on every platform | before merging what can differ by platform | the label `full-ci` on the pull request |
+| the same on every platform, and under the sanitizers | before merging what can differ there | the label `full-ci` on the pull request |
 | new bugs | when there is time to triage them | `gh workflow run fuzz.yml -f budget=500` |
 
 ## Findings log
@@ -239,7 +239,8 @@ Linux x86_64, so memory errors and undefined behaviour are findings too.
 One job builds R from trunk (`scripts/sanitised-r.sh`), keeps the build
 per svn revision in the Actions cache, and installs zufuzz. Then one job
 per harness, at most seven at a time, fuzzes it: 300 seconds on pull
-requests and 1800 in the monthly run. Each job writes its table to the
+requests and 1800 in the monthly run. A pull request runs it only with
+the label `full-ci`. Each job writes its table to the
 job summary and uploads `run-output/` as `findings-sanitised-<harness>`.
 
 R is built here because no image instruments it with both sanitizers:
