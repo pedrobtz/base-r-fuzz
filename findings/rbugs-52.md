@@ -14,7 +14,7 @@
 ```r
 gamma(1e-308)          # Inf, "value out of range in 'gammafn'"; MPFR 1e308
 gamma(-171.0001)       # 0;   MPFR 8.0537561394733233e-306
-beta(9.8822335302829742, 1.5725689049818871e-308)  # Inf; MPFR 6.3590218325696729e+307
+beta(9.8822335302829742, 1.5725689049818871e-308)  # Inf; MPFR 6.3590218325696709e+307
 beta(2.569141358374482e-322, 1.1562197958571211e-313)  # NaN, "NaNs produced"; MPFR Inf
 ```
 
@@ -61,3 +61,5 @@ Corpus seeds: `corpus/special_functions/r-findings-52-*` (4 files).
 
 - [CI run 52026719172](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52026719172) and [run 52034606631](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52034606631) (fuzz.yml, budget 120 s, all eight jobs)
 - [CI run 52026721953](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52026721953) (sanitised.yml): the same fingerprints on R-devel r91163 with ASan and UBSan, and no sanitizer report
+- Arb, independently of MPFR, gives the same reference for every value quoted
+  above (2026-12-31, `scripts/audit/`)

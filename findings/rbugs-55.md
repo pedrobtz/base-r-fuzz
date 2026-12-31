@@ -16,7 +16,7 @@ besselK(745, 300)          # 0;   MPFR 9.7812784307475617e-300
 besselK(720, 1000)         # 0;   MPFR 6.4205871253072073e-46
 besselI(713.66814648034051, 0.80525478115305305)  # Inf; MPFR 1.3067079073481811e+308
 besselJ(1.068540227599442, 145.99619779037312)    # 0;   MPFR 1.5540984703047678e-294
-besselI(1.2292188891649403e-05, 46.319364025257528)  # 0; MPFR 2.1759985370779879e-300
+besselI(1.2292188891649403e-05, 46.319364025257528)  # 0; MPFR 2.175998537077974e-300
 besselI(4.0851256869700592e-05, 50.24674772284925, TRUE)  # 0; MPFR 2.8049739585891411e-301
 besselI(100001, 0.5, TRUE)  # 0, no warning; 1 / sqrt(2 * pi * x) is 0.00126156
 ```
@@ -75,3 +75,5 @@ Corpus seeds: `corpus/bessel/r-findings-55-*` (10 files).
 
 - [CI run 52026719172](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52026719172) and [run 52034606631](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52034606631) (fuzz.yml, budget 120 s, all eight jobs)
 - [CI run 52026721953](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52026721953) (sanitised.yml): the same fingerprints on R-devel r91163 with ASan and UBSan, and no sanitizer report
+- Arb, independently of MPFR, gives the same reference for every value quoted
+  above (2026-12-31, `scripts/audit/`)

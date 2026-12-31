@@ -57,3 +57,5 @@ Only the Windows x64 jobs show the fingerprint, so its row is for `windows-x86_6
 ## Evidence
 
 - [CI run 52026719172](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52026719172) and [run 52034606631](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52034606631) (fuzz.yml, budget 120 s): the Windows x64 jobs only; the other platforms and the sanitised jobs are clean
+- Arb, independently of MPFR, gives the same reference for every value quoted
+  above (2026-12-31, `scripts/audit/`)

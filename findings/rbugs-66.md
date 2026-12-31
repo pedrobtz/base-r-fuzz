@@ -36,4 +36,6 @@ Corpus seed: `corpus/distributions/r-findings-66-qt-tol-q-par-above-1e5`.
 
 <!-- markdownlint-disable MD013 -->
 - [run 52069997800](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52069997800) (PR #38, the fixed batch: all eight jobs)
+- Arb gives the same log tail for `pt()`, and at R's `qt()` a log tail 3.8e-10
+  off, relatively (2026-12-31, `scripts/audit/`)
 <!-- markdownlint-enable MD013 -->
