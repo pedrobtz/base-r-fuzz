@@ -1319,3 +1319,28 @@ date	run	workflow	job	harness	verdict	new	r_version	seconds	executions
 2026-12-31	53004953079	fuzz	windows-latest-r-release	utf8_decode	pass	0	R version 4.6.2 (2026-10-29 ucrt)	23	1473
 2026-12-31	53004953079	fuzz	windows-latest-r-release	utf8_encode	pass	0	R version 4.6.2 (2026-10-29 ucrt)	26	1567
 2026-12-31	53004953079	fuzz	windows-latest-r-release	utf8_iconv	pass	0	R version 4.6.2 (2026-10-29 ucrt)	43	508
+2027-01-01	53148087823	sanitised	sanitised	accumulators	pass	0	R Under development (unstable) (2026-12-31 r91207)	1804	605064
+2027-01-01	53148087823	sanitised	sanitised	altrep_compare	pass	0	R Under development (unstable) (2026-12-31 r91207)	1846	43551
+2027-01-01	53148087823	sanitised	sanitised	bessel	pass	3	R Under development (unstable) (2026-12-31 r91207)	1821	380904
+2027-01-01	53148087823	sanitised	sanitised	compiler_eval	pass	0	R Under development (unstable) (2026-12-31 r91207)	2018	10756
+2027-01-01	53148087823	sanitised	sanitised	date_civil	pass	0	R Under development (unstable) (2026-12-31 r91207)	1833	139315
+2027-01-01	53148087823	sanitised	sanitised	decimal_parse	pass	0	R Under development (unstable) (2026-12-31 r91207)	1811	261134
+2027-01-01	53148087823	sanitised	sanitised	deparse_roundtrip	pass	0	R Under development (unstable) (2026-12-31 r91207)	2294	63276
+2027-01-01	53148087823	sanitised	sanitised	difftime_arith	pass	0	R Under development (unstable) (2026-12-31 r91207)	1801	591152
+2027-01-01	53148087823	sanitised	sanitised	distributions	pass	26	R Under development (unstable) (2026-12-31 r91207)	1945	47595
+2027-01-01	53148087823	sanitised	sanitised	double_format	pass	0	R Under development (unstable) (2026-12-31 r91207)	1801	503976
+2027-01-01	53148087823	sanitised	sanitised	double_roundtrip	pass	0	R Under development (unstable) (2026-12-31 r91207)	1801	541592
+2027-01-01	53148087823	sanitised	sanitised	exact_tests	pass	1	R Under development (unstable) (2026-12-31 r91207)	1815	46484
+2027-01-01	53148087823	sanitised	sanitised	integer_arith	pass	0	R Under development (unstable) (2026-12-31 r91207)	1806	366827
+2027-01-01	53148087823	sanitised	sanitised	integer_bitwise	pass	0	R Under development (unstable) (2026-12-31 r91207)	1801	672972
+2027-01-01	53148087823	sanitised	sanitised	integer_format	pass	0	R Under development (unstable) (2026-12-31 r91207)	1820	190305
+2027-01-01	53148087823	sanitised	sanitised	integer_parse	pass	0	R Under development (unstable) (2026-12-31 r91207)	1803	520004
+2027-01-01	53148087823	sanitised	sanitised	integer_strtoi	pass	0	R Under development (unstable) (2026-12-31 r91207)	1803	493007
+2027-01-01	53148087823	sanitised	sanitised	posixct_utc	pass	0	R Under development (unstable) (2026-12-31 r91207)	1831	198489
+2027-01-01	53148087823	sanitised	sanitised	posixct_zones	pass	0	R Under development (unstable) (2026-12-31 r91207)	1806	92927
+2027-01-01	53148087823	sanitised	sanitised	round_signif	pass	0	R Under development (unstable) (2026-12-31 r91207)	1804	575331
+2027-01-01	53148087823	sanitised	sanitised	serialize_roundtrip	pass	0	R Under development (unstable) (2026-12-31 r91207)	1803	25888
+2027-01-01	53148087823	sanitised	sanitised	special_functions	pass	1	R Under development (unstable) (2026-12-31 r91207)	1808	367820
+2027-01-01	53148087823	sanitised	sanitised	utf8_decode	pass	0	R Under development (unstable) (2026-12-31 r91207)	1805	191392
+2027-01-01	53148087823	sanitised	sanitised	utf8_encode	pass	0	R Under development (unstable) (2026-12-31 r91207)	1919	46585
+2027-01-01	53148087823	sanitised	sanitised	utf8_iconv	pass	0	R Under development (unstable) (2026-12-31 r91207)	1862	41752
