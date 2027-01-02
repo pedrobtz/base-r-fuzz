@@ -132,6 +132,7 @@ Counts of harness runs, over all of the run's jobs.
 
 | date | workflow | run | jobs | pass | FAIL | no result |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 | fuzz | [53285218734](https://github.com/pedrobtz/base-r-fuzz/actions/runs/53285218734) | 4 | 100 | 0 | 0 |
 | 2027-01-01 | sanitised | [53148087823](https://github.com/pedrobtz/base-r-fuzz/actions/runs/53148087823) | 1 | 25 | 0 | 0 |
 | 2026-12-31 | fuzz | [53004953079](https://github.com/pedrobtz/base-r-fuzz/actions/runs/53004953079) | 8 | 187 | 5 | 0 |
 | 2026-12-31 | sanitised | [52973120199](https://github.com/pedrobtz/base-r-fuzz/actions/runs/52973120199) | 1 | 17 | 7 | 0 |

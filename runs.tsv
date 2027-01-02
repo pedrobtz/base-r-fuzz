@@ -1344,3 +1344,103 @@ date	run	workflow	job	harness	verdict	new	r_version	seconds	executions
 2027-01-01	53148087823	sanitised	sanitised	utf8_decode	pass	0	R Under development (unstable) (2026-12-31 r91207)	1805	191392
 2027-01-01	53148087823	sanitised	sanitised	utf8_encode	pass	0	R Under development (unstable) (2026-12-31 r91207)	1919	46585
 2027-01-01	53148087823	sanitised	sanitised	utf8_iconv	pass	0	R Under development (unstable) (2026-12-31 r91207)	1862	41752
+2027-01-02	53285218734	fuzz	macos-latest-r-devel	accumulators	pass	0	R Under development (unstable) (2027-01-01 r91210)	2	397
+2027-01-02	53285218734	fuzz	macos-latest-r-devel	altrep_compare	pass	0	R Under development (unstable) (2027-01-01 r91210)	37	513
+2027-01-02	53285218734	fuzz	macos-latest-r-devel	bessel	pass	0	R Under development (unstable) (2027-01-01 r91210)	10	436
+2027-01-02	53285218734	fuzz	macos-latest-r-devel	compiler_eval	pass	0	R Under development (unstable) (2027-01-01 r91210)	31	513
+2027-01-02	53285218734	fuzz	macos-latest-r-devel	date_civil	pass	0	R Under development (unstable) (2027-01-01 r91210)	6	509
+2027-01-02	53285218734	fuzz	macos-latest-r-devel	decimal_parse	pass	0	R Under development (unstable) (2027-01-01 r91210)	9	506
+2027-01-02	53285218734	fuzz	macos-latest-r-devel	deparse_roundtrip	pass	0	R Under development (unstable) (2027-01-01 r91210)	44	506
+2027-01-02	53285218734	fuzz	macos-latest-r-devel	difftime_arith	pass	0	R Under development (unstable) (2027-01-01 r91210)	2	503
+2027-01-02	53285218734	fuzz	macos-latest-r-devel	distributions	pass	0	R Under development (unstable) (2027-01-01 r91210)	61	498
+2027-01-02	53285218734	fuzz	macos-latest-r-devel	double_format	pass	0	R Under development (unstable) (2027-01-01 r91210)	7	507
+2027-01-02	53285218734	fuzz	macos-latest-r-devel	double_roundtrip	pass	0	R Under development (unstable) (2027-01-01 r91210)	8	502
+2027-01-02	53285218734	fuzz	macos-latest-r-devel	exact_tests	pass	0	R Under development (unstable) (2027-01-01 r91210)	14	518
+2027-01-02	53285218734	fuzz	macos-latest-r-devel	integer_arith	pass	0	R Under development (unstable) (2027-01-01 r91210)	4	506
+2027-01-02	53285218734	fuzz	macos-latest-r-devel	integer_bitwise	pass	0	R Under development (unstable) (2027-01-01 r91210)	2	505
+2027-01-02	53285218734	fuzz	macos-latest-r-devel	integer_format	pass	0	R Under development (unstable) (2027-01-01 r91210)	10	509
+2027-01-02	53285218734	fuzz	macos-latest-r-devel	integer_parse	pass	0	R Under development (unstable) (2027-01-01 r91210)	3	493
+2027-01-02	53285218734	fuzz	macos-latest-r-devel	integer_strtoi	pass	0	R Under development (unstable) (2027-01-01 r91210)	1	506
+2027-01-02	53285218734	fuzz	macos-latest-r-devel	posixct_utc	pass	0	R Under development (unstable) (2027-01-01 r91210)	10	509
+2027-01-02	53285218734	fuzz	macos-latest-r-devel	posixct_zones	pass	0	R Under development (unstable) (2027-01-01 r91210)	15	505
+2027-01-02	53285218734	fuzz	macos-latest-r-devel	round_signif	pass	0	R Under development (unstable) (2027-01-01 r91210)	2	607
+2027-01-02	53285218734	fuzz	macos-latest-r-devel	serialize_roundtrip	pass	0	R Under development (unstable) (2027-01-01 r91210)	9	508
+2027-01-02	53285218734	fuzz	macos-latest-r-devel	special_functions	pass	0	R Under development (unstable) (2027-01-01 r91210)	3	405
+2027-01-02	53285218734	fuzz	macos-latest-r-devel	utf8_decode	pass	0	R Under development (unstable) (2027-01-01 r91210)	2	505
+2027-01-02	53285218734	fuzz	macos-latest-r-devel	utf8_encode	pass	0	R Under development (unstable) (2027-01-01 r91210)	5	422
+2027-01-02	53285218734	fuzz	macos-latest-r-devel	utf8_iconv	pass	0	R Under development (unstable) (2027-01-01 r91210)	18	509
+2027-01-02	53285218734	fuzz	ubuntu-latest-r-devel	accumulators	pass	0	R Under development (unstable) (2026-12-30 r91200)	3	397
+2027-01-02	53285218734	fuzz	ubuntu-latest-r-devel	altrep_compare	pass	0	R Under development (unstable) (2026-12-30 r91200)	33	513
+2027-01-02	53285218734	fuzz	ubuntu-latest-r-devel	bessel	pass	0	R Under development (unstable) (2026-12-30 r91200)	8	436
+2027-01-02	53285218734	fuzz	ubuntu-latest-r-devel	compiler_eval	pass	0	R Under development (unstable) (2026-12-30 r91200)	30	513
+2027-01-02	53285218734	fuzz	ubuntu-latest-r-devel	date_civil	pass	0	R Under development (unstable) (2026-12-30 r91200)	6	509
+2027-01-02	53285218734	fuzz	ubuntu-latest-r-devel	decimal_parse	pass	0	R Under development (unstable) (2026-12-30 r91200)	3	506
+2027-01-02	53285218734	fuzz	ubuntu-latest-r-devel	deparse_roundtrip	pass	0	R Under development (unstable) (2026-12-30 r91200)	32	506
+2027-01-02	53285218734	fuzz	ubuntu-latest-r-devel	difftime_arith	pass	0	R Under development (unstable) (2026-12-30 r91200)	1	503
+2027-01-02	53285218734	fuzz	ubuntu-latest-r-devel	distributions	pass	0	R Under development (unstable) (2026-12-30 r91200)	49	498
+2027-01-02	53285218734	fuzz	ubuntu-latest-r-devel	double_format	pass	0	R Under development (unstable) (2026-12-30 r91200)	2	507
+2027-01-02	53285218734	fuzz	ubuntu-latest-r-devel	double_roundtrip	pass	0	R Under development (unstable) (2026-12-30 r91200)	1	502
+2027-01-02	53285218734	fuzz	ubuntu-latest-r-devel	exact_tests	pass	0	R Under development (unstable) (2026-12-30 r91200)	10	518
+2027-01-02	53285218734	fuzz	ubuntu-latest-r-devel	integer_arith	pass	0	R Under development (unstable) (2026-12-30 r91200)	3	506
+2027-01-02	53285218734	fuzz	ubuntu-latest-r-devel	integer_bitwise	pass	0	R Under development (unstable) (2026-12-30 r91200)	1	505
+2027-01-02	53285218734	fuzz	ubuntu-latest-r-devel	integer_format	pass	0	R Under development (unstable) (2026-12-30 r91200)	9	509
+2027-01-02	53285218734	fuzz	ubuntu-latest-r-devel	integer_parse	pass	0	R Under development (unstable) (2026-12-30 r91200)	2	493
+2027-01-02	53285218734	fuzz	ubuntu-latest-r-devel	integer_strtoi	pass	0	R Under development (unstable) (2026-12-30 r91200)	2	506
+2027-01-02	53285218734	fuzz	ubuntu-latest-r-devel	posixct_utc	pass	0	R Under development (unstable) (2026-12-30 r91200)	9	509
+2027-01-02	53285218734	fuzz	ubuntu-latest-r-devel	posixct_zones	pass	0	R Under development (unstable) (2026-12-30 r91200)	5	505
+2027-01-02	53285218734	fuzz	ubuntu-latest-r-devel	round_signif	pass	0	R Under development (unstable) (2026-12-30 r91200)	2	607
+2027-01-02	53285218734	fuzz	ubuntu-latest-r-devel	serialize_roundtrip	pass	0	R Under development (unstable) (2026-12-30 r91200)	8	508
+2027-01-02	53285218734	fuzz	ubuntu-latest-r-devel	special_functions	pass	0	R Under development (unstable) (2026-12-30 r91200)	3	405
+2027-01-02	53285218734	fuzz	ubuntu-latest-r-devel	utf8_decode	pass	0	R Under development (unstable) (2026-12-30 r91200)	3	505
+2027-01-02	53285218734	fuzz	ubuntu-latest-r-devel	utf8_encode	pass	0	R Under development (unstable) (2026-12-30 r91200)	4	422
+2027-01-02	53285218734	fuzz	ubuntu-latest-r-devel	utf8_iconv	pass	0	R Under development (unstable) (2026-12-30 r91200)	20	509
+2027-01-02	53285218734	fuzz	windows-11-arm-r-devel	accumulators	pass	0	R Under development (unstable) (2026-12-31 r91209 ucrt)	5	397
+2027-01-02	53285218734	fuzz	windows-11-arm-r-devel	altrep_compare	pass	0	R Under development (unstable) (2026-12-31 r91209 ucrt)	48	513
+2027-01-02	53285218734	fuzz	windows-11-arm-r-devel	bessel	pass	0	R Under development (unstable) (2026-12-31 r91209 ucrt)	14	436
+2027-01-02	53285218734	fuzz	windows-11-arm-r-devel	compiler_eval	pass	0	R Under development (unstable) (2026-12-31 r91209 ucrt)	45	513
+2027-01-02	53285218734	fuzz	windows-11-arm-r-devel	date_civil	pass	0	R Under development (unstable) (2026-12-31 r91209 ucrt)	13	509
+2027-01-02	53285218734	fuzz	windows-11-arm-r-devel	decimal_parse	pass	0	R Under development (unstable) (2026-12-31 r91209 ucrt)	17	506
+2027-01-02	53285218734	fuzz	windows-11-arm-r-devel	deparse_roundtrip	pass	0	R Under development (unstable) (2026-12-31 r91209 ucrt)	61	506
+2027-01-02	53285218734	fuzz	windows-11-arm-r-devel	difftime_arith	pass	0	R Under development (unstable) (2026-12-31 r91209 ucrt)	5	503
+2027-01-02	53285218734	fuzz	windows-11-arm-r-devel	distributions	pass	0	R Under development (unstable) (2026-12-31 r91209 ucrt)	61	498
+2027-01-02	53285218734	fuzz	windows-11-arm-r-devel	double_format	pass	0	R Under development (unstable) (2026-12-31 r91209 ucrt)	33	507
+2027-01-02	53285218734	fuzz	windows-11-arm-r-devel	double_roundtrip	pass	0	R Under development (unstable) (2026-12-31 r91209 ucrt)	19	502
+2027-01-02	53285218734	fuzz	windows-11-arm-r-devel	exact_tests	pass	0	R Under development (unstable) (2026-12-31 r91209 ucrt)	19	518
+2027-01-02	53285218734	fuzz	windows-11-arm-r-devel	integer_arith	pass	0	R Under development (unstable) (2026-12-31 r91209 ucrt)	8	506
+2027-01-02	53285218734	fuzz	windows-11-arm-r-devel	integer_bitwise	pass	0	R Under development (unstable) (2026-12-31 r91209 ucrt)	5	505
+2027-01-02	53285218734	fuzz	windows-11-arm-r-devel	integer_format	pass	0	R Under development (unstable) (2026-12-31 r91209 ucrt)	22	509
+2027-01-02	53285218734	fuzz	windows-11-arm-r-devel	integer_parse	pass	0	R Under development (unstable) (2026-12-31 r91209 ucrt)	8	493
+2027-01-02	53285218734	fuzz	windows-11-arm-r-devel	integer_strtoi	pass	0	R Under development (unstable) (2026-12-31 r91209 ucrt)	5	506
+2027-01-02	53285218734	fuzz	windows-11-arm-r-devel	posixct_utc	pass	0	R Under development (unstable) (2026-12-31 r91209 ucrt)	16	509
+2027-01-02	53285218734	fuzz	windows-11-arm-r-devel	posixct_zones	pass	0	R Under development (unstable) (2026-12-31 r91209 ucrt)	27	505
+2027-01-02	53285218734	fuzz	windows-11-arm-r-devel	round_signif	pass	0	R Under development (unstable) (2026-12-31 r91209 ucrt)	7	607
+2027-01-02	53285218734	fuzz	windows-11-arm-r-devel	serialize_roundtrip	pass	0	R Under development (unstable) (2026-12-31 r91209 ucrt)	23	508
+2027-01-02	53285218734	fuzz	windows-11-arm-r-devel	special_functions	pass	0	R Under development (unstable) (2026-12-31 r91209 ucrt)	7	405
+2027-01-02	53285218734	fuzz	windows-11-arm-r-devel	utf8_decode	pass	0	R Under development (unstable) (2026-12-31 r91209 ucrt)	11	505
+2027-01-02	53285218734	fuzz	windows-11-arm-r-devel	utf8_encode	pass	0	R Under development (unstable) (2026-12-31 r91209 ucrt)	8	422
+2027-01-02	53285218734	fuzz	windows-11-arm-r-devel	utf8_iconv	pass	0	R Under development (unstable) (2026-12-31 r91209 ucrt)	36	509
+2027-01-02	53285218734	fuzz	windows-latest-r-devel	accumulators	pass	0	R Under development (unstable) (2027-01-01 r91210 ucrt)	5	397
+2027-01-02	53285218734	fuzz	windows-latest-r-devel	altrep_compare	pass	0	R Under development (unstable) (2027-01-01 r91210 ucrt)	42	513
+2027-01-02	53285218734	fuzz	windows-latest-r-devel	bessel	pass	0	R Under development (unstable) (2027-01-01 r91210 ucrt)	10	436
+2027-01-02	53285218734	fuzz	windows-latest-r-devel	compiler_eval	pass	0	R Under development (unstable) (2027-01-01 r91210 ucrt)	38	513
+2027-01-02	53285218734	fuzz	windows-latest-r-devel	date_civil	pass	0	R Under development (unstable) (2027-01-01 r91210 ucrt)	10	509
+2027-01-02	53285218734	fuzz	windows-latest-r-devel	decimal_parse	pass	0	R Under development (unstable) (2027-01-01 r91210 ucrt)	8	506
+2027-01-02	53285218734	fuzz	windows-latest-r-devel	deparse_roundtrip	pass	0	R Under development (unstable) (2027-01-01 r91210 ucrt)	44	506
+2027-01-02	53285218734	fuzz	windows-latest-r-devel	difftime_arith	pass	0	R Under development (unstable) (2027-01-01 r91210 ucrt)	5	503
+2027-01-02	53285218734	fuzz	windows-latest-r-devel	distributions	pass	0	R Under development (unstable) (2027-01-01 r91210 ucrt)	53	498
+2027-01-02	53285218734	fuzz	windows-latest-r-devel	double_format	pass	0	R Under development (unstable) (2027-01-01 r91210 ucrt)	8	507
+2027-01-02	53285218734	fuzz	windows-latest-r-devel	double_roundtrip	pass	0	R Under development (unstable) (2027-01-01 r91210 ucrt)	4	502
+2027-01-02	53285218734	fuzz	windows-latest-r-devel	exact_tests	pass	0	R Under development (unstable) (2027-01-01 r91210 ucrt)	15	518
+2027-01-02	53285218734	fuzz	windows-latest-r-devel	integer_arith	pass	0	R Under development (unstable) (2027-01-01 r91210 ucrt)	7	506
+2027-01-02	53285218734	fuzz	windows-latest-r-devel	integer_bitwise	pass	0	R Under development (unstable) (2027-01-01 r91210 ucrt)	6	505
+2027-01-02	53285218734	fuzz	windows-latest-r-devel	integer_format	pass	0	R Under development (unstable) (2027-01-01 r91210 ucrt)	21	509
+2027-01-02	53285218734	fuzz	windows-latest-r-devel	integer_parse	pass	0	R Under development (unstable) (2027-01-01 r91210 ucrt)	4	493
+2027-01-02	53285218734	fuzz	windows-latest-r-devel	integer_strtoi	pass	0	R Under development (unstable) (2027-01-01 r91210 ucrt)	4	506
+2027-01-02	53285218734	fuzz	windows-latest-r-devel	posixct_utc	pass	0	R Under development (unstable) (2027-01-01 r91210 ucrt)	14	509
+2027-01-02	53285218734	fuzz	windows-latest-r-devel	posixct_zones	pass	0	R Under development (unstable) (2027-01-01 r91210 ucrt)	33	505
+2027-01-02	53285218734	fuzz	windows-latest-r-devel	round_signif	pass	0	R Under development (unstable) (2027-01-01 r91210 ucrt)	14	607
+2027-01-02	53285218734	fuzz	windows-latest-r-devel	serialize_roundtrip	pass	0	R Under development (unstable) (2027-01-01 r91210 ucrt)	20	508
+2027-01-02	53285218734	fuzz	windows-latest-r-devel	special_functions	pass	0	R Under development (unstable) (2027-01-01 r91210 ucrt)	5	405
+2027-01-02	53285218734	fuzz	windows-latest-r-devel	utf8_decode	pass	0	R Under development (unstable) (2027-01-01 r91210 ucrt)	9	505
+2027-01-02	53285218734	fuzz	windows-latest-r-devel	utf8_encode	pass	0	R Under development (unstable) (2027-01-01 r91210 ucrt)	7	422
+2027-01-02	53285218734	fuzz	windows-latest-r-devel	utf8_iconv	pass	0	R Under development (unstable) (2027-01-01 r91210 ucrt)	29	509
